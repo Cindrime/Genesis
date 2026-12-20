@@ -1,0 +1,56 @@
+// Orthographic diagnostic rasterizer. Outputs raw RGB24, 1280x480 at 30 Hz.
+import Foundation
+let width = 1280, height = 480
+var dna = DNA(), forms = [Anatomy]()
+for level in 0...9 {
+    if [0,1,5,9].contains(level) { forms.append(Anatomy(parts:dna.anatomy(),detailed:true)) }
+    if level<9 {
+        let g:[Gene] = [.fin,.tendril,.shell,.volt,.antenna,.veil,.repair,.thorn,.fin]
+        dna.ranks[g[level].rawValue] += 1
+    }
+}
+let palette:[V3] = [[15,170,182],[255,238,140],[50,118,219],[37,96,132],[241,112,71],[160,95,255],[78,145,164],[103,244,152]]
+func project(_ p: V3,_ yaw: Float) -> V3 {
+    let x = cos(yaw)*p.x+sin(yaw)*p.z, z = -sin(yaw)*p.x+cos(yaw)*p.z
+    return V3(x,z*0.91-p.y*0.415,p.y*0.91+z*0.415)
+}
+func edge(_ a: V3,_ b: V3) -> Float { a.x*b.y-a.y*b.x }
+for frame in 0..<180 {
+    let time = Float(frame)/30
+    var colors = Array(repeating:V3(4,17,33),count:width*height)
+    var depth = Array(repeating:Float(-1000),count:width*height)
+    for k in forms.indices {
+        forms[k].pose(time,.swim,0,0.5*sin(time*2))
+        let mesh = forms[k], yaw = 0.28*sin(time*1.6)
+        let points = mesh.vertices.map { project($0.p,yaw)*Float(74+k*2)+V3(Float(k*320+160),221,0) }
+        let normals = mesh.vertices.map { project($0.n,yaw) }
+        for i in stride(from:0,to:mesh.indices.count,by:3) {
+            let ia = Int(mesh.indices[i]), ib = Int(mesh.indices[i+1]), ic = Int(mesh.indices[i+2])
+            let a = points[ia], b = points[ib], c = points[ic]
+            let ab = b-a, ac = c-a, area = edge(ab,ac)
+            if abs(area)<0.001 { continue }
+            let pigment = Int(mesh.vertices[ia].uv.x)
+            for y in Int(min(a.y,b.y,c.y))...Int(max(a.y,b.y,c.y)) where y>=0 && y<height {
+                for x in Int(min(a.x,b.x,c.x))...Int(max(a.x,b.x,c.x)) where x>=0 && x<width {
+                    let diff = V3(Float(x)+0.5,Float(y)+0.5,0)-a
+                    let u = edge(diff,ac)/area, v = edge(ab,diff)/area
+                    if u<0 || v<0 || u+v>1 { continue }
+                    let idx = y*width+x, z = a.z+u*ab.z+v*ac.z
+                    if z<=depth[idx] { continue }
+                    depth[idx] = z
+                    let n = normals[ia]*(1-u-v)+normals[ib]*u+normals[ic]*v
+                    let ring = pow(max(0,1-abs(n.z)),2)
+                    let lum = 0.46+0.4*abs(n.z)-0.25*n.x-0.18*n.y+ring
+                    let tex = 0.1*sin(z*0.33+time*3)
+                    colors[idx] = palette[pigment]*(lum+tex)+V3(repeating:ring*78)
+                }
+            }
+        }
+    }
+    var data = [UInt8]()
+    data.reserveCapacity(width*height*3)
+    for p in colors {
+        for j in 0..<3 { data.append(UInt8(clamping:Int(p[j]))) }
+    }
+    FileHandle.standardOutput.write(Data(data))
+}

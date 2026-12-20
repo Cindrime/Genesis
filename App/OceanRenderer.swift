@@ -124,7 +124,7 @@ final class OceanRenderer {
     func paint(_ name: String,_ value: SIMD4<Float>) throws -> CustomMaterial {
         var m = try CustomMaterial(surfaceShader:.init(named:name,in:library),lightingModel:.unlit)
         m.custom.value = value
-        if name != "trench" { m.blending = .transparent(opacity:1) }
+        if name != "trench" { m.blending = .transparent(opacity:1.0) }
         return m
     }
     func halo(_ width: Float,_ color: SIMD4<Float>) throws -> ModelEntity {
@@ -138,7 +138,7 @@ final class OceanRenderer {
         habitat.isEnabled = !show
         let center = V3(hero.pos.x,0,hero.pos.y)
         let look = center + V3(hero.vel.x,0,hero.vel.y)*0.18
-        let zoom = show ? 4.25*hero.size : 8.6+hero.dna[.antenna]*1.3+hero.size
+        let zoom = show ? 5.3*hero.size : 8.6+hero.dna[.antenna]*1.3+hero.size
         let shift: Float = mode == .genes ? 0.53 : mode == .menu ? -0.5 : 0
         let target = show ? center+V3(zoom*shift,0,0) : look
         if frame == 1 || simd_distance(focus,target)>6 { focus = target }
@@ -152,8 +152,14 @@ final class OceanRenderer {
             }
             let detailed = i == 0 || (high && (a.pos-hero.pos).length < 4)
             if skins[i]?.dna != a.dna || skins[i]?.detailed != detailed {
+                let old = skins[i]?.surface.parts ?? []
                 skins[i]?.model.removeFromParent()
                 let skin = try Skin(a.dna,detailed,paint("chromatophore",.zero))
+                if i == 0 && mode == .molt {
+                    for (index,part) in skin.surface.parts.enumerated() where !old.contains(part) {
+                        skin.surface.budding.insert(index)
+                    }
+                }
                 root.addChild(skin.model)
                 skins[i] = skin
             }

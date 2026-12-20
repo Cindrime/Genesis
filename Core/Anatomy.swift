@@ -9,7 +9,7 @@ struct Vertex {
     var n: V3
     var uv: SIMD2<Float>
 }
-struct Tissue {
+struct Tissue: Equatable {
     let origin: V3
     let extent: V3
     let width, thickness, pigment, phase: Float
@@ -18,6 +18,7 @@ struct Tissue {
 }
 struct Anatomy {
     var parts: [Tissue] = []
+    var budding = Set<Int>()
     var indices: [UInt32] = []
     var vertices: [Vertex] = []
     let rows, sides: Int
@@ -26,12 +27,13 @@ struct Anatomy {
         self.parts = parts
         rows = detailed ? 20 : 10
         sides = detailed ? 14 : 7
-        for _ in parts {
-            let base = indices.count / 6 / rows / sides * (rows+1)*sides
+        for k in parts.indices {
+            let base = k*(rows+1)*sides
             for i in 0..<rows {
                 for j in 0..<sides {
                     let a = base+i*sides+j, b = base+i*sides+(j+1)%sides
-                    indices += [a,b,a+sides,b,b+sides,a+sides].map(UInt32.init)
+                    if i > 0 { indices += [a,b,a+sides].map(UInt32.init) }
+                    if i < rows-1 { indices += [b,b+sides,a+sides].map(UInt32.init) }
                 }
             }
         }
@@ -59,9 +61,15 @@ struct Anatomy {
         let stride = (rows+1)*sides
         for (k,o) in parts.enumerated() {
             let base = k*stride
+            let angle = atan2(o.extent.x,o.extent.z)
+            let pitch = atan2(o.extent.y,hypot(o.extent.x,o.extent.z))
+            let lateral = V3(cos(angle),0,-sin(angle))
+            let vertical = V3(-sin(angle)*sin(pitch),cos(pitch),-cos(angle)*sin(pitch))
+            let u = min(1,progress*1.25)
+            let growth: Float = action == .molt && budding.contains(k) ? max(0.012,u*u*(3-2*u)) : 1
             for r in 0...rows {
                 let t = Float(r)/Float(rows)
-                var c = o.origin + o.extent*t
+                var c = o.origin + o.extent*(t*growth)
                 let z = c.z
                 let wave = sin(6*time-3*z)
                 c.x += max(0,z+0.6)*(0.11*pace*wave + bend*0.23*z)
@@ -71,8 +79,8 @@ struct Anatomy {
                 if !o.axial {
                     let side: Float = o.extent.x < 0 ? -1 : 1
                     let ripple = sin(time*7+o.phase-t*5)
-                    c.x += t*t*side*(0.15*ripple*pace + bloom*0.32 - decay*0.4)
-                    c.y += t*(0.08+pace*0.18)*cos(time*5+o.phase-t*4)
+                    c.x += growth*t*t*side*(0.15*ripple*pace + bloom*0.32 - decay*0.4)
+                    c.y += growth*t*(0.08+pace*0.18)*cos(time*5+o.phase-t*4)
                     if o.jaw {
                         c.x += side*t*(0.13*gulp-0.24*snap)
                         c.z -= t*snap*0.32
@@ -82,12 +90,12 @@ struct Anatomy {
                 var radius = pow(s,o.axial ? 0.56 : 0.7)*(1.23-0.61*t)
                 radius *= 1+0.054*sin(time*3-5*t)+0.26*bloom+0.2*shock-0.72*decay
                 radius *= 1+gulp*0.32*(1-t)
-                let angle = atan2(o.extent.x,o.extent.z)
+                radius *= growth
                 for j in 0..<sides {
                     let a = 2*Float.pi*Float(j)/Float(sides)
                     let x = cos(a)*radius*o.width*(1+0.055*cos(5*a+4*t))
                     let y = sin(a)*radius*o.thickness
-                    let p = c + V3(x*cos(angle),y,-x*sin(angle))
+                    let p = c + lateral*x + vertical*y
                     vertices[base+r*sides+j] = Vertex(p:p,n:.zero,uv:[o.pigment,t])
                 }
             }

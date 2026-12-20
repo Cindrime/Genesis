@@ -23,7 +23,7 @@ struct DNA: Codable, Equatable, Hashable {
     func anatomy() -> [Tissue] {
         var p = Morph.larva(fins:ranks[0])
         func add(_ a: V3,_ b: V3,_ w: Float,_ h: Float,_ color: Float,_ jaw: Bool = false,_ axial: Bool = false) {
-            p.append(Tissue(origin:a,extent:b,width:w,thickness:h,pigment:color,phase:Float(p.count)*1.7,axial:axial,jaw:jaw))
+            p.append(Tissue(origin:a,extent:b,width:w,thickness:h,pigment:color,phase:a.x*4+a.z*2+color,axial:axial,jaw:jaw))
         }
         for i in 0..<stage {
             let f = Float(i)
@@ -34,7 +34,7 @@ struct DNA: Codable, Equatable, Hashable {
             if stage > 1 { add([x*0.05,0,0.94],[x*0.57,0,0.99],0.18,0.055,2) }
             if stage > 2 {
                 add([x*0.24,0.07,-0.51],[x*1.25,0,0.5],0.33,0.09,3)
-                add([x*0.3,0.14,-0.51],[x*1.3,0,0.27],0.065,0.062,1)
+                add([x*0.23,0.08,-0.51],[x*1.16,0,0.41],0.065,0.062,1)
             }
             for gene in Gene.allCases {
                 for i in 0..<ranks[gene.rawValue] {
@@ -48,7 +48,7 @@ struct DNA: Codable, Equatable, Hashable {
                     case .volt: add([x*0.39,0.16,-0.45+f*0.42],[x*0.19,0,0.51],0.12,0.145,5)
                     case .veil: add([x*0.19,-0.11,-0.31+f*0.39],[x*0.48,0,1.53],0.33,0.033,6)
                     case .antenna: add([x*0.16,0.13,-0.44],[x*(0.53+f*0.34),0.26,-0.63],0.034,0.04,1)
-                    case .repair: add([x*0.14,0.24,0.03+f*0.28],[x*0.12,0.17,0.44],0.093,0.11,7)
+                    case .repair: add([x*0.11,0.19,0.31+f*0.26],[x*0.04,0.15,0.36],0.093,0.11,7)
                     }
                 }
             }
