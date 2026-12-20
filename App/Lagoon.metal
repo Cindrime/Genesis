@@ -25,6 +25,10 @@ using namespace metal;
     float3 glow = col*light+float3(0.2,0.38,0.38)*rim;
     glow += max(0.,ink.w)*float3(0.38,0.72,1.);
     glow = mix(glow,float3(1.,0.21,0.14),saturate(-ink.w));
+    // Submerge colonies below the swimming plane in blue scattering.
+    float depth = smoothstep(0.35,3.8,-g.world_position().y);
+    float3 fog = float3(0.008,0.058,0.093);
+    glow = mix(glow,fog,depth*0.94);
     p.surface().set_emissive_color(half3(glow));
     p.surface().set_opacity(half(organ==6 ? 0.35 : (organ==0 || organ==2 ? 0.72+0.28*rim : 1.)));
 }
@@ -49,6 +53,13 @@ using namespace metal;
     float r = 0.78+0.11*sin(p.uniforms().time()*3.);
     float a = saturate(1.-d);
     float ring = exp(-48.*abs(d-r));
+    if (ink.w > 1.5) {
+        float2 delta = p.geometry().uv0()-0.5;
+        float heading = atan2(delta.y,delta.x);
+        float phase = p.uniforms().time()*19.;
+        float arc = r+0.048*sin(heading*17.+phase)+0.029*sin(heading*39.-phase);
+        ring = max(ring,exp(-72.*abs(d-arc)));
+    }
     p.surface().set_emissive_color(half3(ink.xyz));
     p.surface().set_opacity(half(saturate(a*a*1.3+ring*ink.w)));
 }
