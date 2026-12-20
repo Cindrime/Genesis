@@ -15,26 +15,14 @@ final class Synth {
       let voice = AVAudioPlayerNode()
       engine.attach(voice)
       engine.connect(voice, to: engine.mainMixerNode, format: format)
-      let i = sound.rawValue
-      let duration: Double = [0.24, 0.44, 0.22, 0.36, 1.58, 0.9, 2.7][i]
-      let f: Double = [530, 135, 190, 88, 215, 132, 76][i]
-      let sweep: Double = [1.4, -0.6, -0.75, -0.49, 2.1, 0.28, 0.13][i]
-      let n = AVAudioFrameCount(duration * 44100)
+      let waveform = sound.render()
+      let n = AVAudioFrameCount(waveform.count)
       guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: n),
         let data = buffer.floatChannelData?[0]
       else { return }
       buffer.frameLength = n
-      var phase = 0.0
-      for k in 0..<Int(n) {
-        let t = Double(k) / Double(n)
-        phase += 2 * Double.pi * f * (1 + sweep * t) / 44100
-        let envelope = sin(t * Double.pi) * (1 - t)
-        var sample = sin(phase + 0.38 * sin(phase * 1.52)) + 0.32 * sin(phase * 2.01)
-        if sound == .hit || sound == .dash || sound == .bite {
-          sample += Double.random(in: -0.32...0.32)
-        }
-        if sound == .molt { sample += sin(phase * 1.5) * 0.45 + sin(phase * 1.25) * 0.5 }
-        data[k] = Float(sample * envelope * 0.23)
+      waveform.withUnsafeBufferPointer { source in
+        if let base = source.baseAddress { data.update(from: base, count: source.count) }
       }
       samples.append(buffer)
       voices.append(voice)
