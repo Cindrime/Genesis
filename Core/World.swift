@@ -9,6 +9,7 @@ struct World: Codable {
     var player: Animal { animals[0] }
     var threats: Bool = false
     static let vents: [V] = [[8,5],[-10,-4],[0,-15],[13,-10],[-6,13]]
+    var requiredKills: Int { player.dna.total >= 8 ? 5 : player.dna.total >= 4 ? 2 : 0 }
     var dead: Bool { player.hp <= 0 }
     init(seed: UInt64) {
         self.seed = seed
@@ -30,7 +31,7 @@ struct World: Codable {
     func current(_ p: V) -> V { V(sin(0.32*p.y+clock*0.23),cos(p.x*0.27))*0.43 }
     @discardableResult mutating func evolve(_ g: Gene) -> Bool {
         let cost = player.dna.price(g)
-        guard !dead,player.dna[g] < 2,mass >= cost else { return false }
+        guard kills >= requiredKills,!dead,player.dna[g] < 2,mass >= cost else { return false }
         mass -= cost
         animals[0].dna.ranks[g.rawValue] += 1
         animals[0].play(.molt,1.6)
@@ -38,6 +39,10 @@ struct World: Codable {
     }
     mutating func hurt(_ i: Int,_ amount: Float,_ impulse: V) {
         guard animals[i].hp > 0 else { return }
+        if i == 0 && impulse.length > 0 {
+            guard player.immunity <= 0 else { return }
+            animals[0].immunity = 1.1
+        }
         let damage = amount*animals[i].dna.armor
         animals[i].hp = max(0,animals[i].hp-damage)
         animals[i].vel += impulse
@@ -56,6 +61,7 @@ struct World: Codable {
         for j in animals.indices where i != j && animals[j].hp > 0 {
             let b = animals[j], d = b.pos-a.pos
             guard d.length < reach+b.size*0.65 else { continue }
+            if i != 0 && j == 0 && a.rank < b.rank { continue }
             if i != 0 && (a.rank < 2 || (j != 0 && a.rank <= b.rank)) { continue }
             animals[i].cooldown = i == 0 ? 0.47 : 1.4
             animals[i].play(.bite,0.34)
@@ -119,7 +125,7 @@ struct World: Codable {
             animals[i].advance(dt,flow)
             let a = animals[i]
             if i > 0 && a.rank >= 2 && (a.pos-player.pos).length < 5 { nearby = true }
-            if i > 0 && a.rank >= 2 && (tick+i)%6 == 0 { attack(i) }
+            if i > 0 && a.rank >= 2 && a.action != .escape && (tick+i)%6 == 0 { attack(i) }
             if Self.vents.contains(where:{ ($0-a.pos).length < 1.48 }) {
                 hurt(i,dt*12,.zero)
                 if i == 0 { nearby = true }

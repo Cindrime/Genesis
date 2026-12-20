@@ -26,7 +26,8 @@ final class Ocean: XCTestCase {
     func testGrowth() {
         var w = World(seed:4)
         XCTAssertFalse(w.evolve(.fin))
-        w.mass = 300
+        w.mass = 900
+        w.kills = 5
         var stages = Set([0])
         for _ in 0..<2 {
             for g in Gene.allCases {
@@ -48,9 +49,11 @@ final class Ocean: XCTestCase {
         var reached = 0
         for frame in 0..<14400 {
             let me = w.player
-            let closest = w.food.min { ($0-me.pos).length < ($1-me.pos).length }!
+            var closest = w.food.min { ($0-me.pos).length < ($1-me.pos).length }!
+            if w.kills < w.requiredKills, let prey = w.animals.dropFirst().filter({ $0.hp > 0 && $0.rank < me.rank }).min(by:{ ($0.pos-me.pos).length < ($1.pos-me.pos).length }) { closest = prey.pos }
+            if me.energy < 10 { closest = w.food.min { ($0-me.pos).length < ($1-me.pos).length }! }
             let enemy = w.animals.dropFirst().contains { $0.hp > 0 && ($0.pos-me.pos).length < me.dna.reach }
-            _ = w.step(Input(move:(closest-me.pos).unit,attack:enemy))
+            _ = w.step(Input(move:(closest-me.pos).unit,attack:enemy,dash:w.threats && me.energy > 45))
             if reached < 9 && w.evolve([Gene.fin,.thorn,.shell,.repair,.tendril,.fin,.volt,.antenna,.veil][reached]) { reached += 1 }
             if reached == 9 || w.dead {
                 print("seed 2026, frame",frame,"kills",w.kills,"rank",reached,"hp",w.player.hp)

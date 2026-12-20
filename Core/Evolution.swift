@@ -19,7 +19,7 @@ struct DNA: Codable, Equatable, Hashable {
     var power: Float { 13 + Float(stage)*7 - self[.veil]*2 }
     var armor: Float { 1/(1+0.38*self[.shell]) }
     var reach: Float { size + 0.45 + self[.tendril]*0.68 }
-    func price(_ g: Gene) -> Int { g.cost*(1+ranks[g.rawValue]) }
+    func price(_ g: Gene) -> Int { g.cost*(1+ranks[g.rawValue])+total*3 }
     func anatomy() -> [Tissue] {
         var p = Morph.larva(fins:ranks[0])
         func add(_ a: V3,_ b: V3,_ w: Float,_ h: Float,_ color: Float,_ jaw: Bool = false,_ axial: Bool = false) {

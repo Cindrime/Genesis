@@ -23,6 +23,7 @@ struct Animal: Codable {
     var pos, home: V
     var vel = V.zero, intent = V.zero
     var hp: Float, energy: Float = 100
+    var immunity: Float = 0
     var cooldown: Float = 0, boost: Float = 0, rest: Float = 0
     var action = Motion.idle
     var remaining: Float = 0, duration: Float = 1
@@ -44,6 +45,7 @@ struct Animal: Codable {
     }
     mutating func advance(_ dt: Float,_ flow: V) {
         cooldown -= dt
+        immunity -= dt
         rest -= dt
         boost -= dt
         remaining = max(0,remaining-dt)
