@@ -12,6 +12,8 @@ def analyze(filename):
         for row in csv.DictReader(source):
             groups[row["operation"]].append({k: int(v) for k, v in row.items() if k != "operation"})
     required = {"encode", "decode", "worldStep", "buildFull", "hatchling", "frenzyFar", "frenzyNear", "apex"}
+    if "seedGuide" in groups:
+        required.update(["seedGuide", "ancestor", "galleryMesh"])
     if set(groups) != required:
         raise ValueError(f"{filename} incomplete data")
     print(filename, "median range / median of medians / largest p95 in microseconds")

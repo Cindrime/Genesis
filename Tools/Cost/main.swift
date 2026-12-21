@@ -59,3 +59,28 @@ for (name, parts, high) in sets {
     return Int(mesh.vertices[(i * 37) % n].p.x * 10000)
   }
 }
+
+if CommandLine.arguments.contains("--presentation") {
+  let file = URL(fileURLWithPath: "Tools/Ascent/ascent-2033.json")
+  guard let arrival = Archive.restore(try Data(contentsOf: file)), arrival.seedGuide != nil,
+        let gallery = Archive.restore(original) else { fatalError("Missing presentation inputs") }
+  var route = [World]()
+  var w = arrival
+  for _ in 0..<120 {
+    route.append(w)
+    _ = w.step(Input(dive: -1))
+  }
+  sample("seedGuide", 12000) { i in
+    let arrow = route[i % route.count].seedGuide
+    return Int((arrow?.distance ?? 0) * 1000)
+  }
+  sample("ancestor", 1700) { i in
+    let model = gallery.ancestor(i % 17)!
+    return model.player.dna.total + (model.imprint?.rawValue ?? 42)
+  }
+  sample("galleryMesh", 170) { i in
+    let model = gallery.ancestor(i % 17)!
+    let surface = Anatomy(parts: model.player.dna.anatomy() + (model.imprint?.crown ?? []), detailed: true)
+    return surface.indices.count + Int(surface.vertices[i].p.x * 1000)
+  }
+}
