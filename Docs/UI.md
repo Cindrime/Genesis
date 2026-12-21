@@ -48,3 +48,10 @@ L’anteprima è disponibile anche quando mancano prede o biomassa. La quantità
 Apri Pausa e scegli Atlante. Vivi esclude il giocatore, i titani di passaggio e gli organismi morti. Stirpi conta le famiglie ancora rappresentate. Generazione indica il valore massimo fra i vivi, con zero per i fondatori. Nuovi arrivi include tutte le sostituzioni di un posto libero, comprese le immigrazioni.
 
 Le barre indicano quanti organismi possiedono un organo oltre il livello di base della specie. Due gradi dello stesso organo contano una volta. La freccia indica il tratto favorito, anche se al momento ci sono pochi portatori. Per ogni specie già scoperta puoi leggere anche il numero di individui vivi e di stirpi.
+
+## Avvisi di predazione · 0.6
+
+- **Scarica**. Schiva di lato. Il fronte luminoso avanza verso il bordo del fascio. Il messaggio scompare quando il nucleo esce dalla mira.
+- **Spine**. Le frecce ambra sul Guardiano e il bordo del comando di attacco segnalano un possibile contrattacco. Se più avvisi competono per lo spazio, una sorgente già attraversata e una scarica imminente precedono la previsione termica.
+- **Sorgente**. Il primo avviso anticipa l’incrocio fra la rotta prevista e il bordo. Dentro l’anello appare l’invito a uscire. Inverti la direzione o aggira la zona.
+- **Fine del ciclo**. Leggi la causa del danno fatale e il consiglio prima di scegliere Rinasci. La causa può mancare nei vecchi salvataggi.

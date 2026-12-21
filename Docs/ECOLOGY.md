@@ -35,3 +35,7 @@ Il cambiamento di quota mantiene la comunità in vita. La selezione usa la quota
 La deriva silenziosa impedisce a una preda di fuggire solo perché sei vicino e a un predatore di sceglierti come bersaglio. Entrambi possono avvertirti entro l’82% della somma delle taglie. La memoria di un’aggressione resta attiva fino alla sua scadenza. La soglia è radiale.
 
 Per ripetere i test mirati usare anche `swift test --filter SelectionTests` e `swift test --filter CensusTests`.
+
+## Distanza tra organismi
+
+La simulazione separa i mantelli in base alla sagoma e alla taglia. Code e pinne flessibili possono ancora sovrapporsi. Un organismo respinto cambia traiettoria e può perdere il cibo a favore di un altro. Le scariche dell’Assalitore possono mancare la preda e colpire un altro bersaglio valido. Questo modifica anche le linee che sopravvivono nelle generazioni seguenti. I censimenti archiviati della 0.5 restano riferiti al codice della 0.5.

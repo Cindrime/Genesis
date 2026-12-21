@@ -29,3 +29,13 @@ Con mimetismo e sensori entrambi al grado 2, tenere il disco sotto il 45% di spi
 ## Bersaglio e rilascio
 
 Con i tentacoli, il primo bersaglio in ordine di distanza che sopravvive al colpo entro tre volte la taglia viene seguito dalle appendici. Se una seconda preda si avvicina, la presa rimane sulla prima. Il lato di aggancio è fissato al momento del colpo. L’animazione termina quando la trazione scade o la preda muore. Un attacco combinato può colpire altri bersagli con l’elettricità. La deformazione visiva non infligge un secondo danno.
+
+## La scarica dell’Assalitore
+
+Quando trova un bersaglio l’Assalitore rallenta e fissa la mira per 33 passi di simulazione, pari a 550 ms. La corrente continua a spostarne il corpo. Allo scadere, la scarica può colpire organismi validi entro circa 8,1° per lato. Il predatore ha 1,4 secondi di recupero anche se manca la preda. Stordimento e fuga interrompono la preparazione. Una larva priva di armatura perde 16 punti salute nella prova frontale.
+
+Per liberarti dal fascio, muoviti perpendicolarmente alla linea di tiro. Se stai già nuotando di lato, segui la direzione del moto. Invertirla può riportarti sulla linea di tiro. Il nuoto costa meno dello scatto. La distanza, le correnti e gli altri organismi cambiano il tempo utile. Il [confronto dei tempi di risposta](dodge-06.csv) riguarda un bersaglio fermo a 2,6 unità e uno spazio libero.
+
+## Il fianco del Guardiano
+
+Controlla le frecce ambra prima del rilascio. Il contrattacco si attiva quando il tragitto fisico del colpo interseca una fila di spine vicine. Dipende da orientamento, distanza, estensione e grado degli organi. Una scarica che raggiunge la preda solo grazie alla portata elettrica evita il contatto. Una carica più lunga può portarti di nuovo a contatto. Il grado della corazza continua a contare nel calcolo del danno.

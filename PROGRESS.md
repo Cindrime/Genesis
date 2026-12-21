@@ -1,23 +1,30 @@
 # Stato di ripresa · Genesis
 
-**Versione di lavoro** 0.5.0 Living Abyss, build 5. Ramo `feature/living-abyss` di Cindrime/Genesis. Il ramo principale resta a 15c021f. Nessuna firma o distribuzione.
+**Versione di lavoro** 0.6.0 Living Abyss, build 6. Ramo `feature/living-abyss` di Cindrime/Genesis. Il ramo principale resta a 15c021f. Nessuna firma o distribuzione.
 
-## Ultimo ciclo · Selezione
+## Ultimo ciclo · Predazione
+
+1. Riprodotti i tre decessi dopo il ritorno della 0.5. In b4b5f6a misurato l’affollamento. In 5103d14 ed e35355c introdotti separazione dei mantelli, contrattacco geometrico, previsione delle sorgenti e causa della morte. Prima acquisizione in 52eda13.
+2. Dopo 11 sconfitte per attacco dell’Assalitore, in 54a3bd7 introdotta la mira bloccata. Corretto il seme mancante nella Culla per il seed 2149 in 7d87065. La registrazione in 2e2f7fd mostra il primo fascio.
+3. In 06e230f misurata una finestra di scatto inefficace. In 37f7859 corretti il fascio e la corrispondente indicazione Metal. Eseguiti 98 test in entrambe le configurazioni su Linux. In 9fa6650 e 3df1f21 controllati il campione indipendente di 108 spedizioni e 2.160 casi con inerzia. La regressione completa ha superato i controlli sui percorsi e sulle geometrie.
+4. Tre prove Apple riuscite. L’ultima ha completato 98 test per configurazione su macOS e due compilazioni con Xcode 16.4. Controllati i [filmati e i confronti](Media/Predation/README.md) e le regioni di colore nelle schermate. Il commit 1a13892 fissa il confronto per i Titani. In e68493f conservati due filmati del simulatore, un montaggio a metà velocità e 11 schermate. Nel lettore mobile emulato verificati tre video di predazione, sei coppie di immagini e 102 dati sui tempi di risposta.
+
+## Prossimo intervento · 0.7 · Titani
+
+Partire dal difetto dell’Antico misurato in [titan-signals-06.csv](Docs/titan-signals-06.csv). Il bordo rimane rosso durante 666 passi senza impulso e il primo contatto è già attivo al primo passo. Introdurre una preparazione distinguibile e verificare le pause fra impulsi. Ripartire da Core/TitanSignals.swift, Core/Abyss.swift e dalle [immagini delle profondità](Media/Depth/README.md). Misurare il tempo disponibile per reagire ai quattro incontri. Confrontare la posizione della previsione con quella del primo danno, includere corrente e inerzia e ripetere la prova a cavallo di un salvataggio. Verificare che gli avvisi del titano e dell’Assalitore rimangano distinguibili quando coincidono. Conservare una prova precedente alle modifiche e ripetere le regressioni.
+
+## Problemi aperti
+
+Le appendici flessibili si possono ancora incrociare. Le cinque sconfitte sul campione indipendente riguardano Vela e mimetismo. Le statistiche convergono al sedicesimo grado. Il movimento degli animali condivide un piano per quota. I 128 percorsi protetti della Culla usano la stessa direzione.
+
+Il computer locale è Linux. Il workflow pubblico offre Xcode e simulatore. Manca un iPhone 14 Pro Max fisico collegato. Restano da misurare fluidità effettiva, memoria, energia, temperatura, gesture simultanee, aptica, audio e continuità sul dispositivo. Nessuna versione da 1.0 a 2.0 è convalidata. I criteri sono in [ROADMAP.md](ROADMAP.md).
+
+## Archivio 0.5 · Selezione
 
 1. In c0ab1c1 registrati 60 scenari della 0.4 e in 1642f20 ripetute le stesse prove con il nuovo criterio di riproduzione, l’adattamento alla quota e la deriva silenziosa. Ridotto il peso inizialmente eccessivo del mimetismo nella Foresta.
 2. In dd41bdb e 35dc5f7 aggiunto il censimento dell’Atlante e controllata la ricarica del mondo in pausa. In bee485c riequilibrata la disposizione delle barre e corretto il passaggio tra le scene della prova automatica.
 3. In 0071d24 valutati altri 60 scenari esclusi dalla taratura e archiviate 216 spedizioni. In 0aa7bff identificato il danno fatale per le 23 sconfitte delle due versioni. In 50e670d verificate 96 generazioni per ciascuna di 960 stirpi sotto pressioni alternate.
 4. In 4f1ceb9 aggiunti [filmato, immagini e dati nativi](Media/Population/README.md) e il test delle otto barre. Linux e macOS hanno superato 80 test Debug e 80 Release. Riuscite entrambe le sessioni Apple, con build senza firma e simulatore di iPhone 14 Pro Max. Nel lettore emulato controllati i quattro capitoli, i due habitat, i 400 dati delle popolazioni e le 85 posizioni dei tracciati. [Esiti dettagliati](TEST_RESULTS.md).
-
-## Prossimo intervento · 0.6
-
-Riprodurre l’affollamento attorno alla larva a 48 e 132 m al passo 1.800 del seed 2026 con il protocollo di PopulationCheck. Confrontare la visibilità del giocatore prima e dopo le modifiche, anche in modalità foto. Partire dal contatto tra appendici e bersagli, dai segnali del contrattacco e dalla leggibilità delle sorgenti. Riprodurre prima i decessi dopo il ritorno con la strategia Vela e mimetismo per i seed 2028, 2030 e 2037. I file Docs/voyages-04-05.csv e Docs/final-hit-05.csv contengono le condizioni iniziali e l’ultimo evento di danno. Conservare una prova precedente alle modifiche. Ripetere Tools/check.sh e Tools/regression.sh e confrontare gli esiti sullo stesso campione.
-
-## Problemi aperti
-
-L’aggancio usa un’ellisse per il mantello e mancano collisioni precise tra appendici. La corazza resta favorita nelle prove automatiche e le statistiche convergono al sedicesimo grado. Gli animali condividono il piano di nuoto alla quota corrente. La protezione iniziale è stata misurata lungo un solo percorso. Il calo delle sopravvivenze a dieci minuti richiede altre prove.
-
-Il computer locale è Linux. Il workflow pubblico offre Xcode e simulatore. Manca un iPhone 14 Pro Max fisico collegato. Restano da misurare fluidità effettiva, memoria, energia, temperatura, gesture simultanee, aptica, audio e continuità sul dispositivo. Nessuna versione da 1.0 a 2.0 è convalidata. I criteri sono in [ROADMAP.md](ROADMAP.md).
 
 ## Archivio 0.4 · Metamorfosi
 

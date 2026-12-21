@@ -1,4 +1,74 @@
-# Verifiche di Living Abyss · 0.5.0 in sviluppo
+# Verifiche di Living Abyss · 0.6.0 in sviluppo
+
+## Effetto degli urti
+
+Prima delle modifiche ho riprodotto i tre decessi dopo il ritorno della strategia Vela e mimetismo della 0.5. I seed 2028 e 2030 terminavano ai passi 8.541 e 8.234 per le spine. Il seed 2037 terminava al passo 7.847 per una sorgente. I tre risultati con il nucleo 95cadd3 coincidono con [le partite archiviate](Docs/voyages-04-05.csv) e con la [diagnosi del danno fatale](Docs/final-hit-05.csv).
+
+A 0, 48, 90, 132 e 174 m il giocatore rimane senza comandi. Prima di ogni passo vengono ripristinate salute ed energia. Ogni campione contiene 12 seed per quota, 1.800 passi per scena, 108.000 osservazioni del giocatore. La misura indipendente usa la somma delle proiezioni di due ellissi di semiassi 0,50 e 0,835 in unità di taglia. Un rapporto distanza/somma sotto 1 indica contatto, sotto 0,75 indica sovrapposizione profonda. I passi multipli contano almeno due vicini in contatto. Il test misura il piano dei mantelli, senza classificare code, pinne e occlusioni in prospettiva.
+
+| Prova | Passi in contatto | Profondi | Multipli |
+|---|---:|---:|---:|
+| [0.5 · 2026–2037](Docs/contact-05.csv) | 52.376 | 45.885 | 14.478 |
+| [Prima separazione e spine](Docs/contact-first.csv) | 2.344 | 0 | 589 |
+| [0.6 · 2026–2037](Docs/contact-06.csv) | 1.022 | 0 | 92 |
+| [0.5 · 4026–4037](Docs/holdout-05.csv) | 62.706 | 56.994 | 16.205 |
+| [0.6 · 4026–4037](Docs/holdout-06.csv) | 1.676 | 0 | 13 |
+
+Al passo 1.800 del seed 2026 i rapporti minimi a 48 e 132 m passano da 0,609 e 0,685 a 1,001 e 1,000 arrotondati. Sono due simulazioni dalla stessa condizione iniziale. Il moto della fauna, la scelta delle prede e la fotocamera cambiano. Le immagini del simulatore e le misure Linux possono divergere.
+
+## Finestra di risposta alla scarica
+
+La prova imposta una larva a 2,6 unità con l’Assalitore già in mira. Varia il ritardo da 0 a 33 passi, il verso laterale, 24 orientamenti e l’uso dello scatto. Ogni geometria della scarica è stata provata in 3.264 condizioni. A 33 passi il comando arriva dopo il colpo. L’ultima finestra di 160 ms di protezione dello scatto può evitare un danno anche restando dentro il fascio.
+
+| Ritardo | [Scatto con il primo fascio](Docs/dodge-wide.csv) | [Nuoto corretto](Docs/dodge-06.csv) | [Scatto corretto](Docs/dodge-06.csv) |
+|---|---:|---:|---:|
+| 0 ms | 48 | 48 | 48 |
+| 200 ms | 0 | 48 | 48 |
+| 300 ms | 0 | 42 | 48 |
+| 383 ms | 0 | 5 | 48 |
+| 400 ms | 48 | 3 | 48 |
+| 550 ms | 0 | 0 | 0 |
+
+Sono riportate le prove senza danno su 48 per cella. Con coseno limite 0,70 il vecchio fascio colpiva sempre tra i passi 8 e 23, prima dell’immunità tardiva. Dopo avere confrontato sette aperture, la soglia 0,99 ha eliminato il vuoto nello scenario fermo. L’asse resta bloccato per 550 ms. Due test XCTest fissano i bordi e la risposta sui due lati. La ripresa da archivio è verificata dopo 18 passi di preparazione, compreso un bersaglio secondario.
+
+In altre [2.160 prove con inerzia](Docs/inertia-06.csv), lo stick rimane libero per 300 ms. La larva parte a cinque velocità laterali da tre distanze diverse. A 3,4 unità, invertire una velocità iniziale di 3 con lo scatto evita il danno 30 volte su 48. Seguendo il moto iniziale lo evita 48 volte su 48. A 2,6 unità e velocità iniziale nulla, il nuovo strumento riproduce gli stessi esiti della tabella.
+
+## Sopravvivenza dopo il ritorno
+
+Le strategie seguono una mappa nota e scattano sopra la soglia di energia prevista dallo strumento. Queste prove misurano il comportamento degli automatismi. Il gioco umano richiede una verifica a parte.
+
+| Codice | Apice | Ritorno | Dieci minuti | Dieci minuti, seed 6026–6037 |
+|---|---:|---:|---:|---:|
+| [0.5](Docs/voyages-04-05.csv) | 32 | 26 | 23 | 26 |
+| [Prima separazione, attacco immediato](Docs/voyages-first.csv) | 27 | 20 | 19 | non eseguito |
+| [Primo fascio](Docs/voyages-wide.csv) | 33 | 31 | 29 | 33 |
+| [Fascio finale](Docs/voyages-06.csv) | 35 | 34 | 34 | 31 |
+
+Ciascuna colonna usa 36 partite. La prima regressione ha mostrato 11 decessi per attacco dell’Assalitore su 17. Dopo la correzione i tre casi del 2028, 2030 e 2037 arrivano a dieci minuti. Restano due sconfitte, una per energia e una per spine.
+
+Nelle [108 spedizioni aggiuntive](Docs/expeditions-6026.csv) le tre strategie della 0.6 sopravvivono 12, 12 e 7 volte su 12. Vela e mimetismo perdono due volte per le spine, due per energia, una per attacco dell’Assalitore. La revisione finale ha due sopravvivenze in meno del primo fascio su questo campione. Il risultato dei tempi di risposta è più netto di quello sulla difficoltà complessiva.
+
+## Compilazione e regressione
+
+Linux con Swift 6.1.2 ha completato 98 XCTest in Debug e 98 in Release senza errori. La prima compilazione della regressione ha rivelato due tipi Census con lo stesso nome. Corretto lo strumento offline in eb7cc0f. Nella prova successiva il seed 2149 produceva tre unità di biomassa per uno spostamento della larva causato da un altro organismo. La precedenza nella Culla in 7d87065 ha ripristinato il quarto seme. Nella regressione finale i 128 percorsi di apertura terminano con almeno quattro unità e salute piena al sesto secondo. Il test segue una sola direzione di nuoto.
+
+Tools/regression.sh ha superato i controlli sulle spedizioni, la continuità con ricariche, 8.748 anatomie per profilo, 157.464 pose complessive e 47.385 transizioni evolutive. Superati anche i controlli su 111 innesti e 21.534 pose campionate.
+
+## App iOS e verifica visiva
+
+[Contatti iniziali](https://github.com/Cindrime/Genesis/actions/runs/50734865629) · [Primo fascio](https://github.com/Cindrime/Genesis/actions/runs/50735852040) · [Schivata a 300 ms](https://github.com/Cindrime/Genesis/actions/runs/50736560048) · [Galleria](Media/Predation/README.md)
+
+Le tre verifiche Apple sono riuscite. Sulla revisione 37f7859 Xcode 16.4 ha completato la build iOS Release senza firma e quella Debug per il simulatore di iPhone 14 Pro Max. Su macOS sono passati 98 test in Debug e 98 in Release. Il simulatore ha controllato le due quote, la perdita di salute senza risposta, la schivata dopo 300 ms a salute piena, le due posizioni termiche, il diverso rischio ruotando il Guardiano e la causa della sconfitta dopo un morso reale.
+
+Le catture sono state ispezionate singolarmente. A 48 m il giocatore è sul bordo del banco, ancora parzialmente coperto da alcune appendici. A 132 m il nucleo è visibile sopra l’altro organismo. Tools/Contact/frames.py riduce le immagini a 920 × 424 e misura campioni di colore. Nella regione centrale di 160 × 160 i pixel turchesi passano da 1.119 a 1.560 nella Foresta e da 1.766 a 2.612 nell’Abisso. La tinta di altre creature e lo zoom possono alterare questi valori. Sul pulsante di attacco i pixel ambra passano da 0 a 725 mostrando il fianco. Nella regione della barra salute i pixel rossi passano da 390 dopo il colpo a 465 con la schivata.
+
+Il [filmato della schivata](Media/Predation/Evade.mp4) contiene 251 fotogrammi in 8,37 s. Il [contrattacco](Media/Predation/Counter.mp4) ne contiene 137 in 4,57 s e comincia appena dopo l’impatto. Entrambi sono stati decodificati integralmente. Il [montaggio](Media/Predation/Predation.mp4) di 314 fotogrammi mostra le schermate precedenti, le azioni a metà velocità e taglia le attese. Le durate includono gli effetti della registrazione e non stimano le prestazioni.
+
+Nel lettore personale Chromium con emulazione touch ha riprodotto i tre video di predazione e aperto sei coppie di immagini. Il cursore ha restituito tutti i 102 valori previsti dai CSV. I 13 pannelli della guida si aprono senza eccedere le larghezze di 390, 430 e 932 px. Ricontrollati anche i capitoli, 17 immagini della galleria precedente, 400 valori delle popolazioni e 85 posizioni dei percorsi. Safari su iPhone rimane da verificare.
+
+Restano aperte le prove su iPhone fisico, compresi comandi simultanei, tempi di risposta percepiti, fluidità, consumi, memoria, audio, aptica e temperatura.
+
+# Archivio · 0.5.0
 
 ## Cinque habitat
 

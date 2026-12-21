@@ -1,5 +1,13 @@
 # Registro delle modifiche
 
+## 0.6.0 in sviluppo · Predazione
+
+- I mantelli si separano e flettono negli urti. La larva protetta conserva la rotta verso il nutrimento.
+- Le spine del Guardiano intercettano il colpo in base all’orientamento. Le frecce ambra avvertono del contrattacco.
+- L’Assalitore fissa la mira e lascia 550 ms per reagire. Corretto l’intervallo in cui lo scatto laterale veniva punito anche se iniziato in anticipo.
+- Le sorgenti hanno un bordo stabile e due avvisi. La schermata finale mostra la causa del danno fatale e un consiglio.
+- Aggiunti scenari ripetibili per misurare contatti, risposta laterale e sopravvivenza dopo il ritorno alla Culla.
+
 ## 0.5.0 in sviluppo · Selezione
 
 - L’habitat e il numero di parenti vivi influiscono sulla scelta del genitore. Le mutazioni locali interessano le nascite successive.

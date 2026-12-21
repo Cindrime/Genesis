@@ -79,3 +79,9 @@ Nelle [prove di nuoto](Docs/fin-trials.csv) su 24 direzioni, lo scatto da fermo 
 Nell’Atlante puoi leggere quali organi si stanno diffondendo. Se una preda della Foresta sviluppa il mimetismo, avvicinati in deriva silenziosa con due gradi di sensori e mimetismo. Aspetta che il recupero del morso termini da più di mezzo secondo, conserva oltre 15 punti energia, evita lo scatto e limita la spinta a meno del 45%. A contatto la fauna ti rileva comunque. Le prede spaventate possono ricordare un’aggressione precedente.
 
 I quattro habitat profondi favoriscono tratti diversi nelle nuove generazioni. Salire e scendere non resetta la popolazione. Le stirpi già numerose competono tra loro per la riproduzione. I dettagli sono in [Ecologia](Docs/ECOLOGY.md).
+
+## Leggere un avversario · Predazione
+
+L’Assalitore rallenta quando punta una preda. Il fascio parte dalla sua posizione e conserva la direzione scelta all’inizio della carica, anche se il banco cambia rotta. Si può uscire di lato nuotando, spendere energia per scattare o stordire il predatore. Dopo il rilascio, anche a vuoto, resta una finestra di 1,4 secondi per attaccare o allontanarsi. Le altre prede lungo il fascio sono esposte.
+
+Le spine proteggono soprattutto i fianchi. Il Guardiano offre una scelta tra avvicinarsi alla testa, aspettare che si giri o colpire dalla distanza con organi elettrici. Avvicinandosi a una sorgente si può sfruttare il contatto fra corpi per spostare un rivale. Lo scatto protegge dagli impulsi per un breve intervallo, mentre il calore attraversa la protezione.

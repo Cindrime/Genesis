@@ -1,6 +1,14 @@
 # Genesis — Living Abyss
 
-**0.5.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
+**0.6.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
+
+## Predazione · 0.6
+
+[![Il momento per schivare la scarica](Media/Predation/sector.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Predation/Predation.mp4)
+
+[Montaggio a metà velocità](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Predation/Predation.mp4) · [Schivata](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Predation/Evade.mp4) · [Contrattacco](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Predation/Counter.mp4) · [Confronti e metodo](Media/Predation/README.md) · [Risultati](TEST_RESULTS.md)
+
+L’Assalitore prende la mira per poco più di mezzo secondo. Nuota di lato o scatta prima della scarica. Quando affronti il Guardiano osserva il fianco protetto dalle spine. Nel secondo filmato il giocatore rischia un ultimo morso con soli 14 punti salute. Le due scene provengono dall’app iOS guidata automaticamente nel simulatore di iPhone 14 Pro Max.
 
 ## La fauna si adatta · 0.5
 
@@ -161,8 +169,32 @@ La simulazione è riproducibile con gli stessi binari e la stessa piattaforma. D
 La diagnosi del danno fatale dipende dalle righe della revisione misurata e dai risultati archiviati. Eseguila con il codice della 0.5 e la cartella temporanea della 0.4 appena estratta. Lo strumento verifica che la strumentazione non cambi i risultati della partita.
 
 ```sh
-python3 Tools/Population/finalHit.py "$work/Core" 0.4 > "$work/final04.csv"
-python3 Tools/Population/finalHit.py > "$work/final05.csv"
+mkdir "$work/legacy"
+git archive 95cadd3 Core Tools/Survey Tools/Population Docs/voyages-04-05.csv | tar -xf - -C "$work/legacy"
+python3 "$work/legacy/Tools/Population/finalHit.py" "$work/Core" 0.4 > "$work/final04.csv"
+python3 "$work/legacy/Tools/Population/finalHit.py" > "$work/final05.csv"
 cmp Docs/final-hit-04.csv "$work/final04.csv"
 cmp Docs/final-hit-05.csv "$work/final05.csv"
 ```
+
+## Ripetere le prove di predazione
+
+Per le schermate e le due registrazioni usa `Tools/simulator.sh --contact` su macOS con Xcode. Nel workflow abbina `[contact]` a `[simulator]`. La prova imposta un incontro senza input, lo ripete con uno scatto a 300 ms e verifica salute, recupero e causa del successivo decesso in un’altra scena.
+
+Per le verifiche Swift esegui dalla radice con Bash, Swift, Python 3 e FFmpeg. Il primo comando verifica l’integrità delle serie archiviate. Il secondo misura zone di colore nelle schermate. I comandi seguenti generano nuovi dati in una cartella temporanea.
+
+```sh
+python3 Tools/Contact/verify.py
+python3 Tools/Contact/frames.py
+work=$(mktemp -d)
+swiftc -O -whole-module-optimization Core/*.swift Tools/Contact/main.swift -o "$work/contact"
+"$work/contact" > "$work/contact-06.csv"
+"$work/contact" --holdout > "$work/holdout-06.csv"
+swiftc -O -whole-module-optimization Core/*.swift Tools/Contact/Dodge/main.swift -o "$work/dodge"
+"$work/dodge" > "$work/dodge-06.csv"
+swiftc -O -whole-module-optimization Core/*.swift Tools/Contact/Inertia/main.swift -o "$work/inertia"
+"$work/inertia" > "$work/inertia-06.csv"
+./Tools/Contact/compare.sh
+```
+
+Per ottenere la tabella delle spedizioni ordinarie esegui `./Tools/regression.sh`, quindi passa a `python3 Tools/Contact/export.py` la cartella stampata dalla procedura. La tabella viene scritta sull’uscita standard. Per ripetere il controllo degli urti della 0.5, compila Tools/Contact/main.swift insieme ai sorgenti Core estratti dal commit 95cadd3. Per il fascio iniziale usa 2e2f7fd con Tools/Contact/Dodge/main.swift. La prova indipendente in compare.sh richiede una copia Git con la cronologia dei tre commit confrontati. Le simulazioni lunghe possono divergere cambiando piattaforma e compilatore.
