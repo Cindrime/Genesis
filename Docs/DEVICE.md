@@ -20,7 +20,7 @@ Usare un telefono di prova o preservare prima la partita attuale. Non cancellare
 
 ## Prestazioni
 
-In due sessioni Release comparabili, raccogliere almeno dieci minuti effettivi per profilo. Includere nuoto, pasti, caccia, una muta, una zona affollata e la risalita. Se un cambio automatico interrompe il profilo richiesto, annotarlo e separare i segmenti. Registrare una pausa e una sospensione fuori dal tempo attivo. Esportare il [rapporto di cadenza](CADENCE.md) prima di iniziare una nuova partita. Per non falsare i consumi fare una prova anche senza registrazione video.
+In due sessioni Release comparabili, raccogliere almeno dieci minuti effettivi per profilo. Includere nuoto, pasti, caccia, una muta, una zona affollata e la risalita. Se un cambio automatico interrompe il profilo richiesto, annotarlo e separare i segmenti. Registrare una pausa e una sospensione fuori dal tempo attivo. Esportare il [rapporto di cadenza](CADENCE.md) prima di iniziare una nuova partita. Controllare i file localmente con Tools/Device/cadence.py e verificare a parte la provenienza. Per non falsare i consumi fare una prova anche senza registrazione video.
 
 | Misura | Dettaglio alto | Ridotto |
 |---|---|---|

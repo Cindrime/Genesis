@@ -21,3 +21,17 @@ Le misure sono in memoria. Una nuova partita o un riavvio dell’app azzera le s
 2. In Release su iPhone raccogli almeno dieci minuti per profilo, includendo nuoto, mutazioni e una scena affollata. Fai una pausa e manda l’app in background. Alla ripresa verifica che l’attesa non compaia fra i ritardi.
 3. Controlla entrambe le schede, annulla una condivisione e poi salva il testo. Confronta gli intervalli sullo schermo con quelli esportati.
 4. Registra a parte le misure di Instruments e Metal System Trace. Gli intervalli di CADisplayLink non danno la durata di esecuzione dei callback, i fotogrammi effettivamente presentati, il carico GPU o il consumo energetico.
+
+## Verifica locale dei rapporti della candidata
+
+Sul Mac si possono controllare i file esportati senza inviarli a servizi esterni.
+
+```sh
+python3 Tools/Device/cadence.py "esportazione A.txt" "esportazione B.txt"
+```
+
+Per ogni profilo il lettore cerca almeno una scheda con dieci minuti completi. Accetta anche una sola esportazione che li contenga entrambi. Usa la durata maggiore trovata per ciascun profilo per evitare di sommare sessioni cumulative o copie dello stesso rapporto. Controlla intestazioni, durata, soglia, conteggi, percentuale arrotondata, ordine dei percentili e compatibilità dei ranghi con i ritardi. I valori sul bordo della soglia possono includere intervalli da entrambi i lati a causa dell’arrotondamento.
+
+Il codice di uscita 0 indica durata sufficiente e superamento di questi controlli. 1 indica durata insufficiente in almeno un profilo. 2 indica un errore di lettura o di coerenza. Questi esiti non certificano la provenienza del file o gli FPS. Conservare separatamente il contesto delle prove e le misure di Instruments. Il programma funziona anche con esportazioni del simulatore, che vanno tenute separate da quelle fisiche.
+
+Per provare il lettore su dati sintetici, usare `python3 Tools/Device/test.py` con Swift e Python 3. Gli esempi sono generati in una cartella temporanea dal codice di esportazione della candidata.
