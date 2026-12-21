@@ -21,3 +21,7 @@ Una carica elettrica di almeno l'80% può saltare dal primo bersaglio a un organ
 Con almeno un grado di pinne, un colpo da 7 danni effettivi o più con impulso danneggia la pinna sinistra. Il danno cumulativo è limitato al 100%. La spinta diminuisce fino al 43% e devia lateralmente. Il recupero richiede energia residua superiore a 15 e procede al 3,5% al secondo più 9,5% per grado rigenerativo. La deformazione e la cicatrice seguono il recupero.
 
 Il secondo grado di pinne propone **Getto**, per una spinta di scatto moltiplicata per 1,35, oppure **Vela**, per anticipare le virate. Le due sagome sono differenti e la scelta viene salvata.
+
+## Deriva silenziosa
+
+Con mimetismo e sensori entrambi al grado 2, tenere il disco sotto il 45% di spinta, senza scatto e con più di 15 energia. Si entra in deriva mezzo secondo dopo il recupero del morso. I predatori smettono di seguire il giocatore, ma restano pericolosi a contatto. La cura guadagna 2,4 punti al secondo e consuma energia alle condizioni normali. L'attacco e le manovre rapide interrompono l'effetto.

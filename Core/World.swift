@@ -104,7 +104,8 @@ struct World: Codable {
       events.append(.dash)
     }
     let regen: Float =
-      0.54 + before.dna[.repair] * 1.65 + (before.dna.pair(.shell, .repair) ? 0.8 : 0)
+      (before.silentDrift ? 2.4 : 0) + 0.54 + before.dna[.repair] * 1.65
+      + (before.dna.pair(.shell, .repair) ? 0.8 : 0)
     let healing = before.hp < 100 && before.energy > 22
     let drain = 0.62 + before.vel.length * 0.32 + before.dna[.antenna] * 0.27
     animals[0].energy = max(0, player.energy - dt * (drain + (healing ? regen : 0)))

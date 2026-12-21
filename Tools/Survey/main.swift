@@ -8,6 +8,7 @@ let builds: [[Gene]] = [
   [.fin, .veil, .antenna, .tendril, .fin, .veil, .tendril, .antenna, .volt],
 ]
 let runs = Int(CommandLine.arguments.dropFirst().first ?? "12") ?? 12
+let full = CommandLine.arguments.contains("--return")
 print("build,seed,ticks,upgrades,kills,births,health,status")
 for (index, build) in builds.enumerated() {
   for seed in 0..<runs {
@@ -37,7 +38,10 @@ for (index, build) in builds.enumerated() {
       }
       if w.dead || w.player.dna.stage == 3 { break }
     }
-    let status = w.dead ? "lost" : w.player.dna.stage == 3 ? "apex" : "timeout"
+    if full && !w.dead && w.player.dna.stage == 3 { try voyage(&w) }
+    let status =
+      w.homecoming != nil
+      ? "returned" : w.dead ? "lost" : w.player.dna.stage == 3 ? "apex" : "timeout"
     print(
       "\(index),\(2026+seed),\(w.tick),\(w.player.dna.total),\(w.kills),\(w.ecology?.births ?? 0),\(Int(w.player.hp)),\(status)"
     )

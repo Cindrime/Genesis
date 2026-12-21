@@ -86,6 +86,7 @@ extension World {
         fear = -d
         danger = dist
       }
+      if b.silentDrift { continue }
       if a.rank >= 2 && (b.rank < a.rank || (j == 0 && b.rank == a.rank)) && dist < reach {
         hunt = d
         reach = dist

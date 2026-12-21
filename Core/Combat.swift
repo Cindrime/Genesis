@@ -13,6 +13,11 @@ struct Wounds: Codable {
 }
 
 extension Animal {
+  // Slow fin strokes and a quiet jaw make a fully specialized veil effective at close range.
+  var silentDrift: Bool {
+    kind == .genesis && dna[.veil] == 2 && dna[.antenna] == 2
+      && intent.length < 0.45 && boost <= 0 && cooldown < -0.5 && energy > 15
+  }
   var injury: Float { wounds?.fin ?? 0 }
 }
 
@@ -28,6 +33,7 @@ extension DNA {
     if pair(.fin, .volt) { names.append("Scatto bioelettrico") }
     if pair(.thorn, .tendril) { names.append("Uncini velenosi") }
     if pair(.volt, .veil) { names.append("Esca fotonica") }
+    if self[.veil] == 2 && self[.antenna] == 2 { names.append("Deriva silenziosa") }
     return names
   }
 }
@@ -111,6 +117,7 @@ extension World {
       let d = b.pos - a.pos
       if d.length >= reach + b.size * 0.65 { continue }
       if charge > 0 && d.length > 0.01 && (d.unit * aim).sum() < 0.48 { continue }
+      if b.silentDrift && d.length > (a.size + b.size) * 0.82 { continue }
       if i != 0 && (a.rank < 2 || a.rank < b.rank || (j != 0 && a.rank == b.rank)) { continue }
       candidates.append((j, d.length))
     }
