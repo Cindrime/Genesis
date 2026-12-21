@@ -25,3 +25,21 @@ Il lavoro su vertici avviene sulla CPU nel thread principale. Misurare in Releas
 ## Impronta e compatibilità
 
 Lineage legge il primo elemento della cronologia solo se i sedici gradi sono documentati. Il renderer aggiunge le parti in coda alla lista originale. La comparazione fra i tessuti prima e dopo la muta anima la crescita senza cambiare la topologia durante la posa. La chiave della mesh include l’impronta anche quando il DNA numerico coincide. Il laboratorio e il diario usano la stessa definizione. Nessun campo di salvataggio supplementare.
+
+## Contatti e previsioni
+
+- TitanSignals condivide i raggi con la simulazione, il sonar e la geometria del bordo. La previsione avanza una copia del colosso. La tinta del fondale si interpola nello spazio delle profondità.
+- Combat sceglie il bersaglio. World conserva un GripLock opzionale con indice e orientamento iniziale. Archive verifica l’indice al caricamento. I vecchi salvataggi possono omettere il campo. Grasp produce punti locali per Anatomy. OceanRenderer e il replay usano la stessa geometria.
+- DeepCheck ripristina stati predisposti attraverso Archive e usa gli stessi comandi del laboratorio. La procedura è inclusa solo per Debug sul simulatore. Tools/simulator.sh aspetta la conferma di ogni posa prima della cattura e rimuove il simulatore temporaneo all’uscita.
+
+## Ripresa della crescita
+
+Quando il renderer entra nella muta, World.growingParts ricostruisce il DNA precedente togliendo il grado dell’ultimo organo registrato. Dal confronto con i tessuti correnti ricava quali regioni far crescere. Funziona anche se la mesh completa era già stata creata per il menu. Senza cronologia o durante la nascita iniziale nessuna appendice viene inventata.
+
+Tools/simulator.sh --restart isola una partita predisposta al sedicesimo innesto, scrive il salvataggio, chiude il processo con simctl e riavvia l’app nello stesso contenitore. Il secondo processo deve ritrovare la muta in corso fra il 24% e il 30%, la cronologia, il passo 240 e la scelta della rigenerazione. Le immagini successive documentano crescita e ritorno al nuoto.
+
+## Costi locali del nucleo Swift
+
+Eseguire `Tools/Cost/run.sh > /tmp/genesis-cost.csv` e poi `python3 Tools/Cost/compare.py /tmp/genesis-cost.csv`. Il programma esegue tre processi consecutivi con Swift ottimizzato. Per ogni operazione scarta i primi 30 campioni, poi calcola mediana e p95 con l’orologio monotono. La colonna vertices riporta il numero di vertici solo per le pose. Il programma di confronto verifica gli stessi conteggi e le somme di controllo per evitare di confrontare operazioni diverse.
+
+La prova comprende la serializzazione in memoria di un mondo al sedicesimo grado, il caricamento, i passi della simulazione e la generazione della mesh completa. I quattro gruppi di posa misurano il nuovo nato, un predatore a due livelli di dettaglio e la forma finale con Ali di marea. Restano esclusi accesso al disco, trasferimento dei vertici, materiali, SwiftUI, audio, presentazione GPU e allocazioni RealityKit.
