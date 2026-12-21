@@ -29,6 +29,11 @@ extension World {
       discoveries.count == Set(discoveries).count, !discoveries.contains(.genesis),
       ecology?.valid ?? true, abyss?.valid ?? true, animals.allSatisfy({ $0.isPlausible })
     else { return false }
+    if let i = heldPrey?.index {
+      guard i > 0, animals.indices.contains(i), player.dna[.tendril] > 0,
+        (animals[i].wounds?.tether ?? 0) > 0
+      else { return false }
+    }
     if let done = homecoming {
       guard (0...tick).contains(done.tick), (0...kills).contains(done.kills),
         done.depth >= 156, done.depth <= ocean.deepest, done.dna.ranks.count == Gene.allCases.count,

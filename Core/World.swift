@@ -11,6 +11,7 @@ struct Input {
 struct World: Codable {
   var homecoming: Homecoming?
   var storedCharge: Float?
+  var heldPrey: GripLock?
   var seen: [Species]?
   var mutations: [Gene]?
   var ecology: Ecology?
@@ -91,6 +92,12 @@ struct World: Codable {
     if dead { return events + [.hit] }
     updateEcology(dt)
     for i in animals.indices { recover(i, dt) }
+    if let i = heldPrey?.index,
+      !animals.indices.contains(i) || animals[i].hp <= 0
+        || (animals[i].wounds?.tether ?? 0) <= 0
+    {
+      heldPrey = nil
+    }
     if dead { return events + [.hit] }
     if tick % 480 == 0 { events.append(.tide) }
     animals[0].intent = input.move.limited(1)

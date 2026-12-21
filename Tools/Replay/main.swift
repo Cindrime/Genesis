@@ -238,6 +238,7 @@ func render(_ molt: Float? = nil) {
       genomes[i] = a.dna
       if i != 0 { meshes[i] = Anatomy(parts: a.dna.anatomy(), detailed: false) }
     }
+    if i == 0 { meshes[i].grasp = molt == nil ? w.grasp(at: time) : nil }
     meshes[i].injury = a.injury
     meshes[i].pose(time + Float(i), a.action, a.progress, a.bend)
     draw(

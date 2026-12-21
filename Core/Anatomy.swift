@@ -58,6 +58,7 @@ struct Anatomy {
   let parts: [Tissue]
   var budding = Set<Int>()
   var injury: Float = 0
+  var grasp: Grasp?
   private(set) var indices: [UInt32] = []
   private(set) var vertices: [Vertex] = []
   private var sections = [SIMD2<Float>]()
@@ -237,13 +238,42 @@ struct Anatomy {
         previousGoal = c
       }
 
+      // Project each tip after spring integration. A smooth displacement distributes
+      // the correction along the arm without moving its root or changing the spring state.
+      let tip = shape.first + shape.rings
+      let start = points[shape.first]
+      var hold: Float = 0
+      var control = V3.zero
+      var end = V3.zero
+      if o.organ == .tendril, let grasp, action != .molt && action != .death {
+        hold = grasp.weight
+        let span = abs(o.extent.z)
+        end = grasp.contact(side: side, span: span)
+        let back = max(0, min(1, grasp.center.z + 0.28))
+        let crossing = max(0, min(1, -side * grasp.center.x))
+        // Route each arm around its own flank, lifting over a crossing on the far side.
+        control = (start + end) * 0.5
+        control.x += side * (0.25 + 0.18 * span + 0.76 * back)
+        control.y += 0.28 + 0.12 * span + crossing * 0.54
+        control.z -= 0.35 + crossing * 0.72
+      }
+      func displaced(_ index: Int, _ point: V3) -> V3 {
+        guard hold > 0 else { return point }
+        let v = Float(index - shape.first) / Float(shape.rings)
+        let a = 1 - v
+        let curve = start * (a * a) + control * (2 * v * a) + end * (v * v)
+        return point + (curve - point) * hold
+      }
+
       // Parallel transport along each deformed curve, including articulated tips.
       var lateral = shape.frame
       for r in 0...shape.rings {
         let t = Float(r) / Float(shape.rings)
         let j = shape.first + r
         let tangent = unit3(
-          points[r == shape.rings ? j : j + 1] - points[r == 0 ? j : j - 1], fallback: [0, 0, 1])
+          displaced(min(tip, j + 1), points[min(tip, j + 1)])
+            - displaced(max(shape.first, j - 1), points[max(shape.first, j - 1)]),
+          fallback: [0, 0, 1])
         let vertical = unit3(cross3(tangent, lateral), fallback: [0, 1, 0])
         lateral = unit3(cross3(vertical, tangent), fallback: shape.frame)
         var radius = growth * (1 - 0.75 * decay)
@@ -260,10 +290,11 @@ struct Anatomy {
         if o.organ == .electrocyte {
           radius *= 1 + 0.21 * snap + 0.09 * sin(time * 9 + o.phase - 5 * t)
         }
+        let centre = displaced(j, points[j])
         for l in 0..<shape.sides {
           let i = shape.base + r * shape.sides + l
           let sample = sections[i] * radius
-          var point = points[j] + lateral * sample.x + vertical * sample.y
+          var point = centre + lateral * sample.x + vertical * sample.y
           if o.organ == .mantle && point.x < 0 && scar > 0 {
             let notch = max(0, 1 - abs(t - 0.43) * 7)
             point.x *= 1 - 0.21 * scar * notch

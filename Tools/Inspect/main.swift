@@ -3,7 +3,8 @@ import Foundation
 
 let width = 1280
 let atlas = CommandLine.arguments.contains("--lineage")
-let height = atlas ? 680 : 480
+let sequence = CommandLine.arguments.contains("--grasp")
+let height = sequence ? 720 : atlas ? 680 : 480
 var dna = DNA()
 var forms = [Anatomy]()
 for level in 0...9 {
@@ -18,6 +19,24 @@ if atlas {
   dna.finPath = .jet
   forms = Gene.allCases.map { Anatomy(parts: dna.anatomy() + $0.crown, detailed: true) }
 }
+var scenarios = [World]()
+if sequence {
+  forms.removeAll()
+  for d: V in [[0.08, -1.89], [1.84, -0.23], [0.44, 1.8]] {
+    var w = World(seed: 6)
+    w.animals = [w.player, Animal(.stalker, d)]
+    w.food = []
+    w.animals[0].dna.ranks = [0, 2, 0, 0, 0, 0, 0, 0]
+    w.animals[1].yaw = -0.75
+    w.animals[1].cooldown = 1
+    w.attack(0)
+    precondition(w.heldPrey?.index == 1)
+    scenarios.append(w)
+    for _ in 0..<2 {
+      for a in w.animals { forms.append(Anatomy(parts: a.dna.anatomy(), detailed: true)) }
+    }
+  }
+}
 let palette: [V3] = [
   [15, 170, 182], [255, 238, 140], [50, 118, 219], [37, 96, 132], [241, 112, 71], [160, 95, 255],
   [78, 145, 164], [103, 244, 152],
@@ -28,19 +47,32 @@ func project(_ p: V3, _ yaw: Float) -> V3 {
   return V3(x, z * 0.91 - p.y * 0.415, p.y * 0.91 + z * 0.415)
 }
 func edge(_ a: V3, _ b: V3) -> Float { a.x * b.y - a.y * b.x }
-for frame in 0..<(atlas ? 1 : 180) {
-  let time = Float(frame) / 30
+for frame in 0..<(sequence ? 24 : atlas ? 1 : 180) {
+  let time = Float(frame) / (sequence ? 60 : 30)
   var colors = Array(repeating: V3(4, 17, 33), count: width * height)
   var depth = Array(repeating: Float(-1000), count: width * height)
   for k in forms.indices {
-    forms[k].pose(time, .swim, 0, 0.5 * sin(time * 2))
-    let mesh = forms[k]
-    let yaw = 0.28 * sin(time * 1.6)
-    let center =
+    var yaw = 0.28 * sin(time * 1.6)
+    var center =
       atlas
       ? V3(Float(k % 4 * 320 + 160), Float(k / 4 * 340 + 170), 0)
       : V3(Float(k * 320 + 160), 221, 0)
-    let scale: Float = atlas ? 60 : Float(70 + k)
+    var scale: Float = atlas ? 60 : Float(70 + k)
+    if sequence {
+      let w = scenarios[k / 4]
+      let a = w.animals[k % 2]
+      yaw = a.yaw
+      let p = a.pos - (w.player.pos + w.animals[1].pos) * 0.5
+      let y = 0.09 * sin(2 * time + Float(k % 2))
+      center =
+        V3(Float(k / 4) * 426 + 213, k % 4 >= 2 ? 540 : 180, 0) + project([p.x, y, p.y], 0) * 69
+      scale = a.size * 69
+      forms[k].grasp = k % 4 == 2 ? w.grasp(at: time) : nil
+      forms[k].pose(time + Float(k % 2), a.action, a.progress, a.bend)
+    } else {
+      forms[k].pose(time, .swim, 0, 0.5 * sin(time * 2))
+    }
+    let mesh = forms[k]
     let points = mesh.vertices.map {
       project($0.p, yaw) * scale + center
     }
@@ -57,7 +89,8 @@ for frame in 0..<(atlas ? 1 : 180) {
       let area = edge(ab, ac)
       if abs(area) < 0.001 { continue }
       let pigment = Int(mesh.vertices[ia].uv.x)
-      let ink = atlas && pigment == 0 ? Gene.allCases[k].pigment * 210 : palette[pigment]
+      var ink = atlas && pigment == 0 ? Gene.allCases[k].pigment * 210 : palette[pigment]
+      if sequence && k % 2 == 1 { ink = ink * 0.35 + V3(180, 58, 18) }
       for y in Int(min(a.y, b.y, c.y))...Int(max(a.y, b.y, c.y)) where y >= 0 && y < height {
         for x in Int(min(a.x, b.x, c.x))...Int(max(a.x, b.x, c.x)) where x >= 0 && x < width {
           let diff = V3(Float(x) + 0.5, Float(y) + 0.5, 0) - a
@@ -77,10 +110,13 @@ for frame in 0..<(atlas ? 1 : 180) {
       }
     }
   }
+  if sequence {
+    for index in scenarios.indices { _ = scenarios[index].step(Input()) }
+  }
   var data = [UInt8]()
   data.reserveCapacity(width * height * 3)
   for p in colors {
     for j in 0..<3 { data.append(UInt8(clamping: Int(p[j]))) }
   }
-  FileHandle.standardOutput.write(Data(data))
+  try FileHandle.standardOutput.write(contentsOf: Data(data))
 }

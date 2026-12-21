@@ -146,6 +146,9 @@ extension World {
         animals[i].energy = min(100, animals[i].energy + 9)
       } else if i == 0 && a.dna[.tendril] > 0 {
         var wounds = animals[j].wounds ?? Wounds()
+        if heldPrey == nil && d.length <= a.size * 3 {
+          heldPrey = GripLock(index: j, behind: sin(a.yaw) * d.x + cos(a.yaw) * d.y > 0)
+        }
         wounds.tether = 0.28
         if volt > 0 { wounds.stun = 0.24 }
         if a.dna[.thorn] > 0 { wounds.poison = 1.8 }

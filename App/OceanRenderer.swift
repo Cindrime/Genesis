@@ -249,6 +249,7 @@ final class OceanRenderer {
       {
         var pose = a
         if show && mode != .molt { pose.action = .idle }
+        if i == 0 { skin.surface.grasp = show ? nil : world.grasp(at: time) }
         skin.update(pose, time + Float(i), imprint?.pigment ?? colors[a.kind.rawValue])
       }
     }
