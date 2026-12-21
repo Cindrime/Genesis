@@ -80,13 +80,13 @@ extension World {
     var reach = ocean.sight(for: a.dna) * (0.9 + nerve * 0.2)
     for j in animals.indices where j != i && animals[j].hp > 0 {
       let b = animals[j]
+      if b.concealed(from: a) { continue }
       let d = b.pos - a.pos
       let dist = d.length * (1 + 0.52 * b.dna[.veil])
       if b.rank > a.rank && dist < danger && a.kind != .frenzy {
         fear = -d
         danger = dist
       }
-      if b.silentDrift { continue }
       if a.rank >= 2 && (b.rank < a.rank || (j == 0 && b.rank == a.rank)) && dist < reach {
         hunt = d
         reach = dist

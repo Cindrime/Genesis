@@ -19,6 +19,19 @@ struct Temperament: Codable {
   }
 }
 
+extension Biome {
+  // The cradle is neutral. Only accessory traits compete for the two free slots.
+  var favoredTrait: Gene? {
+    switch self {
+    case .cradle: return nil
+    case .forest: return .veil
+    case .fissure: return .shell
+    case .silence: return .antenna
+    case .sanctuary: return .fin
+    }
+  }
+}
+
 /// Independent stream: decisions and births must not consume the food/location generator.
 struct Ecology: Codable {
   private var stream: UInt64
@@ -57,7 +70,9 @@ struct Ecology: Codable {
     return Temperament(lineage: UInt64(founders), boldness: draw(), curiosity: draw())
   }
 
-  mutating func offspring(kind: Species, at spot: V, parent: Animal?) -> Animal {
+  mutating func offspring(kind: Species, at spot: V, parent: Animal?, biome: Biome = .cradle)
+    -> Animal
+  {
     births += 1
     var child = Animal(kind, spot)
     guard let parent, let ancestry = parent.temperament else {
@@ -80,7 +95,10 @@ struct Ecology: Codable {
       choice = .shell
       traits.insulation = min(0.7, traits.insulation + 0.35)
     } else if chasePressure > 0.35 && draw() < chasePressure {
-      choice = draw() < 0.65 ? .fin : .veil
+      let preferred: Gene = draw() < 0.65 ? .fin : .veil
+      choice = child.dna[preferred] < 2 ? preferred : (preferred == .fin ? .veil : .fin)
+    } else if let local = biome.favoredTrait, child.dna[local] < 2 && draw() < 0.12 {
+      choice = local
     } else if draw() < 0.25 {
       choice = adaptive[Int(draw() * Float(adaptive.count))]
     } else {
@@ -88,7 +106,7 @@ struct Ecology: Codable {
     }
     if let gene = choice, child.dna[gene] < 2 {
       if child.dna.total >= baseline.total + 2 {
-        let options = adaptive.filter { child.dna[$0] > baseline[$0] }
+        let options = adaptive.filter { $0 != gene && child.dna[$0] > baseline[$0] }
         if !options.isEmpty {
           let lost = options[Int(draw() * Float(options.count))]
           child.dna.ranks[lost.rawValue] -= 1
@@ -156,13 +174,31 @@ extension World {
   mutating func reproduce(_ i: Int, at spot: V) {
     if ecology == nil { ecology = Ecology(seed: seed) }
     let kind = animals[i].kind
-    let parent = animals.indices.filter { j in
-      j != i && animals[j].kind == kind && animals[j].hp > 0 && animals[j].energy >= 30
-        && (animals[j].temperament?.age ?? 0) >= 5
-    }.max { animals[$0].fitness < animals[$1].fitness }
+    let biome = ocean.biome
+    var frequency: [UInt64: Int] = [:]
+    for j in animals.indices where j != i && animals[j].kind == kind && animals[j].hp > 0 {
+      if let lineage = animals[j].temperament?.lineage { frequency[lineage, default: 0] += 1 }
+    }
+    var parent: Int?
+    var best = -Float.infinity
+    let baseline = kind.genome
+    for j in animals.indices where j != i {
+      let a = animals[j]
+      guard a.kind == kind, a.hp > 0, a.energy >= 30, let traits = a.temperament, traits.age >= 5
+      else { continue }
+      let family = frequency[traits.lineage] ?? 1
+      // Negative frequency dependence: relatives compete for the same resources.
+      let rarity: Float = 0.22 / Float(family)
+      let match = biome.favoredTrait.map { (a.dna[$0] - baseline[$0]) * 0.03 } ?? 0
+      let score = a.fitness + rarity + match
+      if score > best {
+        best = score
+        parent = j
+      }
+    }
     if let parent { animals[parent].energy -= 12 }
     let donor = parent.map { animals[$0] }
-    if let newborn = ecology?.offspring(kind: kind, at: spot, parent: donor) {
+    if let newborn = ecology?.offspring(kind: kind, at: spot, parent: donor, biome: biome) {
       animals[i] = newborn
     }
   }
