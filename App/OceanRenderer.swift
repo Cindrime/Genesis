@@ -90,6 +90,7 @@ final class OceanRenderer {
   var shell = ModelEntity()
   var threat = ModelEntity()
   var barbs = ModelEntity()
+  private var signals = [ModelEntity]()
   var titans = [Titan: ModelEntity]()
   var gardens = [Biome: Entity]()
   var activeZone: Biome?
@@ -195,6 +196,31 @@ final class OceanRenderer {
     ModelEntity(
       mesh: .generatePlane(width: width, depth: width), materials: [try paint("halo", color)])
   }
+  private func signalsAround(_ world: World, active: Bool, sight: Float) throws {
+    var count = 0
+    if active {
+      for hunter in world.animals.dropFirst() {
+        guard let pulse = hunter.discharge, hunter.hp > 0 else { continue }
+        let reach = hunter.reachAgainst(world.player)
+        guard (hunter.pos - world.player.pos).length < max(sight + 0.7, reach + 1) else { continue }
+        if count == signals.count {
+          let node = ModelEntity(
+            mesh: .generatePlane(width: 2.2, depth: 2.2),
+            materials: [try paint("dischargeSignal", .zero)])
+          habitat.addChild(node)
+          signals.append(node)
+        }
+        let node = signals[count]
+        node.isEnabled = true
+        node.position = [hunter.pos.x, -0.02, hunter.pos.y]
+        node.scale = V3(repeating: reach)
+        tint(node, [hunter.pos.x, hunter.pos.y, atan2(pulse.axis.y, pulse.axis.x), pulse.progress])
+        count += 1
+      }
+    }
+    for i in count..<signals.count { signals[i].isEnabled = false }
+  }
+
   func draw(
     _ world: World, mode: Screen, high: Bool, dt: Float, orbit: Float, magnification: Float = 1
   ) throws {
@@ -241,6 +267,7 @@ final class OceanRenderer {
     let origin = V3(shake + sin(precession) * zoom * tilt, zoom, cos(precession) * zoom * tilt)
     camera.look(at: focus, from: focus + origin, relativeTo: nil)
     try scenery(sea, high: high)
+    try signalsAround(world, active: mode == .swim, sight: sight)
     if mode == .swim, let id = world.counterTarget {
       let target = world.animals[id]
       barbs.position = [target.pos.x, 0.025, target.pos.y]

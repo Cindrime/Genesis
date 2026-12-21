@@ -6,6 +6,8 @@ struct DiveHUD: View {
   private var w: World { game.world }
   private var dna: DNA { w.player.dna }
   private var warning: String? {
+    if let alert = w.ventAlert, alert.inside { return alert.message }
+    if w.incoming != nil { return "Scarica · Schiva di lato" }
     if let alert = w.ventAlert { return alert.message }
     if w.ocean.depth > w.safeDepth { return "Pressione critica · Risali" }
     if w.ocean.temperature > 39 { return "Calore estremo" }
@@ -43,6 +45,7 @@ struct DiveHUD: View {
         if let message = warning {
           Text(message).font(.caption.bold()).foregroundStyle(
             w.ocean.depth > w.safeDepth || w.ventAlert != nil || w.counterTarget != nil
+              || w.incoming != nil
               ? .orange : .white
           )
           .padding(.horizontal, 12).padding(.vertical, 6).background(

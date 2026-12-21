@@ -19,7 +19,8 @@
     }()
     private var phase = 0
     var staticSwim: Bool {
-      phase < stages.count && ["approach", "burn", "headOn", "flank"].contains(stages[phase])
+      phase < stages.count
+        && ["sector", "approach", "burn", "headOn", "flank"].contains(stages[phase])
     }
     private var elapsed: Float = 0
     private var announced = false
@@ -40,6 +41,7 @@
         ready = game.screen == .swim && game.world.tick >= 60
       case "bud": ready = game.world.player.progress >= 0.24
       case "growing": ready = game.world.player.progress >= 0.48
+      case "evaded": ready = game.world.tick >= 650
       case "counterLoss": ready = game.screen == .lost && elapsed > 1.6
       case "mature": ready = game.screen == .swim && elapsed >= 0.75
       case "lastMolt": ready = game.world.player.progress >= 0.72

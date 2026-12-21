@@ -249,6 +249,10 @@ struct DiveJournal: View {
         "Tieni premuto ↗ per caricare, mira con il disco e rilascia ↗. Lo scatto » aiuta a schivare."
       )
       row(
+        "Assalitore",
+        "Esci dal ventaglio viola prima che l’onda tocchi il bordo. Dopo il colpo ci sono 1,4 secondi per reagire."
+      )
+      row(
         "Spine",
         "Le frecce ambra indicano i fianchi che possono contrattaccare. Mira alla testa o usa una scarica a distanza."
       )

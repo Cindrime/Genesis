@@ -3,14 +3,28 @@
 
   @MainActor enum ContactCheck {
     static let stages = [
-      "contactSetup", "forestContact", "deepContact", "approach", "burn", "headOn", "flank",
+      "contactSetup", "forestContact", "deepContact", "sector", "evaded", "approach", "burn",
+      "headOn", "flank",
       "counterLoss",
     ]
     static func prepare(_ stage: String, _ game: Game) {
       switch stage {
       case "contactSetup": PopulationCheck.prepare(game, depth: 48)
       case "forestContact": PopulationCheck.prepare(game, depth: 132)
-      case "deepContact", "approach", "burn", "headOn":
+      case "deepContact":
+        var w = World(seed: 55)
+        w.tick = 605
+        w.clock = Float(w.tick) / 60
+        w.food = []
+        w.animals = [w.player, Animal(.frenzy, [0, -2.6])]
+        w.animals[1].yaw = .pi
+        w.predate(1, dt: 1 / 60)
+        game.world = w
+        game.start(fresh: false)
+      case "sector":
+        game.input.move = [1, 0]
+        game.input.dash = true
+      case "evaded", "approach", "burn", "headOn":
         var w = World(seed: 2026)
         w.animals = [w.player]
         w.food = []
@@ -19,8 +33,8 @@
         w.animals[0].dna.ranks = [1, 1, 0, 0, 0, 0, 0, 0]
         w.mutations = [.fin, .tendril]
         w.mass = 4
-        if stage == "deepContact" || stage == "approach" {
-          w.animals[0].pos = World.vents[0] + V(0, stage == "deepContact" ? 2.8 : 0.9)
+        if stage == "evaded" || stage == "approach" {
+          w.animals[0].pos = World.vents[0] + V(0, stage == "evaded" ? 2.8 : 0.9)
           w.animals[0].vel = [0, -4]
         } else {
           w.animals[0].hp = 14
@@ -40,6 +54,9 @@
       case "forestContact", "deepContact":
         return game.screen == .photo && w.tick == 1800
           && w.ocean.depth == (stage == "forestContact" ? 48 : 132)
+      case "sector": return w.incoming == 1 && w.player.hp == 100
+      case "evaded":
+        return w.incoming == nil && w.player.hp == 100 && w.animals[1].cooldown > 0
       case "approach": return w.ventAlert?.inside == false
       case "burn": return w.ventAlert?.inside == true
       case "headOn": return w.counterTarget == nil && w.attackTargets(0, charge: 0).first?.id == 1

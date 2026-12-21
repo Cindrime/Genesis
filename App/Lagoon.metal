@@ -120,3 +120,23 @@ using namespace metal;
     p.surface().set_emissive_color(half3(1.0,0.53+0.23*pulse,0.09));
     p.surface().set_opacity(half(a));
 }
+
+// The radius is derived from the scaled plane, the direction from world space.
+// The moving internal front counts down to release, never beyond the outer edge.
+[[visible]] void dischargeSignal(realitykit::surface_parameters p) {
+    float4 ink = p.uniforms().custom_parameter();
+    float2 delta = p.geometry().world_position().xz - ink.xy;
+    float2 direction = float2(cos(ink.z), sin(ink.z));
+    float heading = dot(delta, direction) / max(length(delta), 0.0001);
+    float d = length(p.geometry().uv0() - 0.5) * 2.2;
+    float arc = smoothstep(0.69, 0.71, heading);
+    float range = 1.0 - smoothstep(0.99, 1.01, d);
+    float seam = exp(-79.0*abs(heading-0.70)) * range;
+    float rim = exp(-90.0*abs(d-1.0)) * arc;
+    float wave = exp(-43.0*abs(d - (0.20 + ink.w*0.80))) * range * arc;
+    float cap = 0.13 + 0.13 * ink.w;
+    float3 color = mix(float3(0.65,0.22,1.0),float3(1.,0.22,0.40),ink.w);
+    color += float3(0.42,0.56,0.3)*wave;
+    p.surface().set_emissive_color(half3(color));
+    p.surface().set_opacity(half(saturate((seam + rim)*0.93 + arc*range*cap + wave*0.68)));
+}

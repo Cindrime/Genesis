@@ -17,7 +17,7 @@ xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/G
 container=$(xcrun simctl get_app_container "$phone" "$app" data)
 if [[ "${1:-}" == "--contact" ]]; then
   xcrun simctl launch "$phone" "$app" --genesis-check --contact-check
-  stages=(contactSetup forestContact deepContact approach burn headOn flank counterLoss)
+  stages=(contactSetup forestContact deepContact sector evaded approach burn headOn flank counterLoss)
 elif [[ "${1:-}" == "--fins" ]]; then
   xcrun simctl launch "$phone" "$app" --genesis-check --fin-check
   stages=(compare before half jet jetSwim sail sailSwim bud restored growing lastMolt mature)
@@ -51,6 +51,16 @@ for stage in "${stages[@]}"; do
     kill -INT "$take" || true
     wait "$take" || true
     test -s "DerivedData/Checks/${stage%Swim}.mp4"
+  fi
+  if [[ "$stage" == sector ]]; then
+    xcrun simctl io "$phone" recordVideo --codec=h264 DerivedData/Checks/evade.mp4 &
+    recorder=$!
+    sleep 2
+  fi
+  if [[ "$stage" == evaded ]]; then
+    kill -INT "$recorder" || true
+    wait "$recorder" || true
+    test -s DerivedData/Checks/evade.mp4
   fi
   if [[ "$stage" == flank ]]; then
     xcrun simctl io "$phone" recordVideo --codec=h264 DerivedData/Checks/counter.mp4 &
