@@ -2,7 +2,7 @@ import AVFoundation
 import UIKit
 
 @MainActor
-final class Synth {
+final class Synth: NSObject {
   private let engine = AVAudioEngine()
   private var voices = [AVAudioPlayerNode]()
   private var samples = [AVAudioPCMBuffer]()
@@ -10,11 +10,20 @@ final class Synth {
   private var score = [AVAudioPCMBuffer]()
   private let feedback = UIImpactFeedbackGenerator(style: .medium)
   private let heartbeat = UIImpactFeedbackGenerator(style: .soft)
+  private let warningTap = UIImpactFeedbackGenerator(style: .rigid)
+  private let warningThump = UIImpactFeedbackGenerator(style: .heavy)
+  private var warning: AlarmSequence?
+  private var interrupted = false
   private var mix = Soundscape()
   private var canStart = false
   private var retryAfter: TimeInterval = 0
 
-  init() {
+  override init() {
+    super.init()
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(sessionChanged(_:)),
+      name: AVAudioSession.interruptionNotification, object: nil)
+
     guard let effectsFormat = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1),
       let scoreFormat = AVAudioFormat(
         standardFormatWithSampleRate: Double(ScoreLayer.rate), channels: 1)
@@ -61,6 +70,24 @@ final class Synth {
     return buffer
   }
 
+  @objc private nonisolated func sessionChanged(_ note: Notification) {
+    guard let value = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt else { return }
+    let began = value == AVAudioSession.InterruptionType.began.rawValue
+    Task { @MainActor [weak self] in
+      self?.interrupted = began
+      if began { self?.stop() }
+    }
+  }
+
+  private func cancelWarning() {
+    guard warning != nil else { return }
+    for sound in [Sound.ancientWarning, .lungeWarning] where voices.indices.contains(sound.rawValue)
+    {
+      voices[sound.rawValue].stop()
+    }
+    warning = nil
+  }
+
   private func startIfNeeded() -> Bool {
     guard canStart else { return false }
     if engine.isRunning { return true }
@@ -76,6 +103,11 @@ final class Synth {
   }
 
   func play(_ s: Sound, audio: Bool, haptic: Bool) {
+    guard !interrupted else { return }
+    if let alarm = s.titanAlarm {
+      cancelWarning()
+      warning = AlarmSequence(alarm)
+    }
     if haptic && [.hit, .bite, .molt, .feed].contains(s) {
       feedback.impactOccurred(intensity: s == .feed ? 0.32 : 0.86)
     }
@@ -86,12 +118,23 @@ final class Synth {
   }
 
   func update(_ world: World, dt: Float, audio: Bool, haptic: Bool, volume: Float) {
+    guard !interrupted else { return }
     let sea = world.ocean
+    if let alert = warning {
+      if world.dead || sea.giant?.kind != alert.alarm.titan || sea.giant?.warningProgress == nil
+        || alert.finished
+      {
+        cancelWarning()
+      } else if let strength = warning?.advance(dt), haptic {
+        let generator = alert.alarm == .ancient ? warningThump : warningTap
+        generator.impactOccurred(intensity: CGFloat(strength))
+      }
+    }
     let response = mix.update(
       dt: dt, health: world.player.hp, danger: world.threats,
       depth: sea.depth, giant: sea.giant?.pulse ?? 0, stage: world.player.dna.stage,
       transforming: world.player.action == .molt, volume: volume)
-    if haptic && response.pulse > 0 {
+    if haptic && warning == nil && response.pulse > 0 {
       heartbeat.impactOccurred(intensity: CGFloat(response.pulse * 0.68))
     }
     guard audio, score.count == ScoreLayer.allCases.count, startIfNeeded() else { return }
@@ -99,7 +142,7 @@ final class Synth {
       let i = layer.rawValue
       let player = stems[i]
       if layer == .heart {
-        if response.pulse > 0 {
+        if warning == nil && response.pulse > 0 {
           player.volume = response.pulse * Soundscape.scoreGain
           player.scheduleBuffer(score[i], at: nil, options: .interrupts)
           if !player.isPlaying { player.play() }
@@ -115,6 +158,7 @@ final class Synth {
   }
 
   func stop() {
+    warning = nil
     for node in voices { node.stop() }
     // Pausing the engine preserves the musical phrase between visits to the lab.
     // Drop any pulse that would otherwise resume after the danger has passed.

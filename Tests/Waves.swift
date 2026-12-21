@@ -13,6 +13,6 @@ final class Waves: XCTestCase {
       XCTAssertGreaterThan(pcm.reduce(Float(0)) { $0 + $1 * $1 } / Float(pcm.count), 0.0001)
       XCTAssertLessThan(abs(pcm.last!), 0.001)
     }
-    XCTAssertEqual(sizes.count, 7)
+    XCTAssertEqual(sizes.count, Sound.allCases.count)
   }
 }

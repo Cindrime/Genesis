@@ -74,7 +74,12 @@ struct Colossus: Codable {
     case .leviathan: return envelope * (0.7 + 0.3 * cos(4 * age))
     case .mother: return envelope * (0.55 + 0.45 * cos(2.4 * age))
     case .devourer: return envelope * min(1, max(0, (t - 0.15) * 5))
-    case .ancient: return envelope * pow(max(0, cos(1.7 * age)), 3)
+    case .ancient:
+      guard let offset = ancientPeakOffset, abs(offset) < Self.waveHalfWidth else {
+        return 0
+      }
+      let wave = max(0, cos((Float.pi * 0.5) * offset / Self.waveHalfWidth))
+      return envelope * wave * wave * wave
     }
   }
 }
@@ -133,7 +138,7 @@ extension World {
   var oceanHazard: Bool {
     guard let layer = abyss else { return false }
     if layer.depth > safeDepth || layer.temperature > 39 { return true }
-    guard let titan = layer.giant, titan.kind.hostile else { return false }
+    guard let titan = layer.giant, titan.kind.hostile, titan.signal != .rest else { return false }
     return (titan.pos - player.pos).length < titan.radius * 2.35
   }
   mutating func updateAbyss(_ control: Float, _ dt: Float, _ events: inout [Sound]) {
@@ -187,6 +192,7 @@ extension World {
       events.append(kind.hostile ? .danger : .tide)
     }
     guard var giant = layer.giant else { return }
+    let previousAge = giant.age
     giant.age += dt
     guard giant.progress < 1 else {
       layer.giant = nil
@@ -194,6 +200,7 @@ extension World {
       return
     }
     layer.giant = giant
+    if let cue = giant.warningCue(previousAge: previousAge) { events.append(cue) }
     let pos = giant.pos
     let pulse = giant.pulse
     let radius = giant.radius
@@ -215,7 +222,7 @@ extension World {
         layer.spray = 1.15
       }
     }
-    let strike = giant.strikeRadius
+    let strike: Float = giant.signal == .strike ? giant.strikeRadius : 0
     let direction = giant.forward
     for i in animals.indices where animals[i].hp > 0 {
       let delta = pos - animals[i].pos
@@ -229,7 +236,7 @@ extension World {
         animals[i].vel += delta.unit * (gain * 35 * dt)
         if delta.length < strike { hurt(i, 22 * pulse * dt, .zero, cause: .titan(giant.kind)) }
       case .devourer:
-        if delta.length < strike && !giant.windingUp {
+        if delta.length < strike {
           hurt(i, 52 * pulse * dt, .zero, cause: .titan(giant.kind))
           animals[i].vel += direction * (gain * 20 * dt)
         }

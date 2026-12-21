@@ -1,6 +1,6 @@
 import Foundation
 
-enum Sound: Int, CaseIterable { case feed, dash, bite, hit, molt, danger, tide }
+enum Sound: Int, CaseIterable { case feed, dash, bite, hit, molt, danger, tide, ancientWarning, lungeWarning }
 struct Input {
   var move = V.zero
   var attack = false

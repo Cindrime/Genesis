@@ -1,5 +1,53 @@
 import Foundation
 
+/// The signal describes the titan's actual field at this simulation step.
+/// The next strike remains a prediction until a swimmer enters its radius.
+enum TitanSignal: Equatable {
+  case nurture, rest, warning, strike
+}
+
+extension Colossus {
+  static let ancientPeriod: Float = 2 * .pi / 1.7
+  static let advanceNotice: Float = 2.2
+  static let waveHalfWidth: Float = 0.6
+  static let lungeAt: Float = Titan.devourer.duration * 0.32
+
+  // Keep the five complete pulses of the former oscillator. The incomplete
+  // leading and trailing lobes had no time for an entry or exit cue.
+  var ancientPeakOffset: Float? {
+    guard kind == .ancient else { return nil }
+    let period = Self.ancientPeriod
+    let peak = max(1, ceil((age - Self.waveHalfWidth) / period)) * period
+    guard peak + Self.waveHalfWidth <= kind.duration else { return nil }
+    return peak - age
+  }
+
+  /// Countdown to the start of the field, not to the maximum of the impulse.
+  var warningTime: Float? {
+    switch kind {
+    case .devourer:
+      return windingUp ? max(0, Self.lungeAt - age) : nil
+    case .ancient:
+      guard let offset = ancientPeakOffset else { return nil }
+      let remaining = offset - Self.waveHalfWidth
+      return remaining >= 0 && remaining <= Self.advanceNotice ? remaining : nil
+    case .leviathan, .mother: return nil
+    }
+  }
+
+  var warningProgress: Float? {
+    guard let remaining = warningTime else { return nil }
+    let length = kind == .ancient ? Self.advanceNotice : Self.lungeAt
+    return min(1, max(0, 1 - remaining / length))
+  }
+
+  var signal: TitanSignal {
+    if kind == .mother { return .nurture }
+    if warningTime != nil { return .warning }
+    return pulse > 0 ? .strike : .rest
+  }
+}
+
 extension Colossus {
   // Distances refer to the centre of each swimmer, independent of its fins.
   var strikeRadius: Float {
@@ -14,7 +62,7 @@ extension Colossus {
   var windingUp: Bool { kind == .devourer && progress <= 0.32 }
 
   func canStrike(at point: V) -> Bool {
-    !windingUp && pulse > 0 && (point - pos).length < strikeRadius
+    signal == .strike && (point - pos).length < strikeRadius
   }
 
   func forecast(_ seconds: Float) -> V {
@@ -38,8 +86,9 @@ extension Colossus {
     case .devourer:
       return windingUp ? "Divoratore · Esci dalla scia" : "Divoratore · Schiva di lato"
     case .ancient:
+      if signal == .rest { return "L’Antico · Quiete" }
       return (player - pos).length < strikeRadius
-        ? "L’Antico · Esci dal cerchio" : "L’Antico · Resta all’esterno"
+        ? "L’Antico · Esci dal cerchio" : "L’Antico · Resta fuori"
     }
   }
 }
@@ -57,5 +106,21 @@ extension Abyss {
       }
     }
     return palette[4]
+  }
+}
+
+extension Colossus {
+  // Radius depicted in both views. The Mother feeds swimmers out to 2.6 radii.
+  var fieldRadius: Float { kind == .mother ? radius * 2.6 : strikeRadius }
+
+  // xyz = linear tint, w = intensity (active), -(1 + progress) (preparation),
+  // -3 (dormant) or 2 + pulse (nurturing).
+  var fieldColor: SIMD4<Float> {
+    switch signal {
+    case .nurture: return [0.09, 0.94, 0.71, 2 + pulse]
+    case .rest: return [0.28, 0.70, 0.94, -3]
+    case .warning: return [1, 0.56, 0.08, -1 - (warningProgress ?? 0)]
+    case .strike: return [1, 0.085, 0.045, pulse]
+    }
   }
 }

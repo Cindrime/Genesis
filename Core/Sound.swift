@@ -2,6 +2,7 @@ import Foundation
 
 extension Sound {
   func render() -> [Float] {
+    if let alarm = titanAlarm { return alarm.render() }
     let i = rawValue
     let duration: Double = [0.24, 0.44, 0.22, 0.36, 1.58, 0.9, 2.7][i]
     let f: Double = [530, 135, 190, 88, 215, 132, 76][i]
@@ -109,7 +110,7 @@ enum ScoreLayer: Int, CaseIterable, Sendable {
 }
 
 struct Soundscape {
-  static let effectGain: Float = 0.40
+  static let effectGain: Float = 0.32
   static let scoreGain: Float = 0.57
   struct Mix {
     let levels: SIMD3<Float>
