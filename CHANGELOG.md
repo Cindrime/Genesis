@@ -1,5 +1,13 @@
 # Registro delle modifiche
 
+## 0.9.0 in sviluppo · Profili e movimento
+
+- Ridotto il lavoro della CPU per la deformazione delle creature e la costruzione delle mesh. Le pose confrontate conservano gli stessi vertici, normali, indici e coordinate UV.
+- Le creature lontane cedono la geometria dopo un secondo fuori campo. Al rientro la prima posa viene aggiornata subito. Un avviso di memoria elimina le risorse grafiche inattive.
+- La fotocamera riusa le pose ferme. Le colonie evitano di reimpostare la visibilità a ogni aggiornamento.
+- Aggiunto un rapporto locale in Pausa → Opzioni, con intervalli e ritardi per profilo, indicazione delle sessioni brevi ed esportazione volontaria.
+- Aggiunti il confronto binario con la 0.8, i test di rientro e cambio di profilo, le misure accoppiate e una prova autonoma delle entità RealityKit nel simulatore.
+
 ## 0.8.0 in sviluppo · Stirpe e risalita
 
 - La galleria 3D del diario ricostruisce le forme da zero fino a sedici gradi, compresi Getto, Vela e la corona.

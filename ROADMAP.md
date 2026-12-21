@@ -1,6 +1,6 @@
 # Roadmap persistente
 
-La versione di lavoro corrente è 0.8.0. Il ramo feature/living-abyss integra anche parti delle fasi successive per poter testare il ciclo completo. I numeri indicano obiettivi di verifica. Nessun tag 1.x o 2.0 è stato assegnato.
+La versione di lavoro corrente è 0.9.0. Il ramo feature/living-abyss integra anche parti delle fasi successive per poter testare il ciclo completo. I numeri indicano obiettivi di verifica. Nessun tag 1.x o 2.0 è stato assegnato.
 
 | Fase | Evidenza | Controllo ancora aperto |
 |---|---|---|
@@ -12,7 +12,7 @@ La versione di lavoro corrente è 0.8.0. Il ramo feature/living-abyss integra an
 | 0.6 · Predazione | [Schivata e contrattacco](Media/Predation/README.md), contatti a cinque quote e 108 spedizioni indipendenti | Altre appendici, equilibrio di Vela e tempi di risposta umani |
 | 0.7 · Titani | [Cinque onde dell’Antico](Media/Titans/README.md), avvisi simultanei e 10.944 prove controllate | Distinguibilità dei segnali su telefono, tempi di reazione e aptica |
 | 0.8 · Presentazione | [Galleria 3D, inquadrature e guida ai semi](Media/Presentation/README.md), [272 confronti di risalita](TEST_RESULTS.md) | Multitocco, esportazione in File, aptica e interruzioni audio su dispositivo |
-| 0.9 · Prestazioni | LOD, particelle raggruppate, profilo termico e [misure sui due profili](Tools/Budget/README.md) | Instruments, consumo e stabilità sui due profili |
+| 0.9 · Prestazioni | [2.610 pose identiche](Tools/PoseCheck/README.md), [680 confronti di memoria geometrica](Tools/Budget/README.md) e [rapporto locale](Docs/CADENCE.md) | Instruments, consumo e stabilità sui due profili |
 | 1.0 · Convalida | Build senza firma, riavvio del processo nel simulatore durante la muta | Build finale, prove su iPhone 14 Pro Max e regressione completa |
 
 ## Dopo la convalida 1.0

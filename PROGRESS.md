@@ -1,22 +1,30 @@
 # Stato di ripresa · Genesis
 
-**Versione di lavoro** 0.8.0 Living Abyss, build 8. Ramo `feature/living-abyss` di Cindrime/Genesis. Il ramo principale resta a 15c021f. Nessuna firma o distribuzione.
+**Versione di lavoro** 0.9.0 Living Abyss, build 9. Ramo `feature/living-abyss` di Cindrime/Genesis. Il ramo principale resta a 15c021f. Nessuna firma o distribuzione.
 
-## Ultimo ciclo · Stirpe e risalita
+## Ultimo ciclo · Profili e movimento
+
+1. Il rapporto 1821256 separa gli intervalli del display link per profilo. L’esportazione è volontaria. La durata del campione compare nel rapporto. La condivisione tramite File resta da verificare su telefono.
+2. La posa in c1a6aae riserva in anticipo gli array e aggiorna la superficie in un unico accesso al buffer. Il confronto b3e55d1 verifica 2.610 record sulle due revisioni. In 0938470 archiviate sei coppie di prove CPU. La mediana di Apice su Linux scende da 844,4 a 227,9 µs.
+3. Il commit d2d41ee introduce una scadenza di un secondo per le geometrie fuori campo. In 680 confronti il profilo leggero riduce il massimo dei dati nascosti del 48,7% con il 13,4% di ricostruzioni in più. Il picco totale previsto comprende anche gli organismi visibili. [Dati e limiti](TEST_RESULTS.md).
+4. La [sessione Apple](https://github.com/Cindrime/Genesis/actions/runs/50749418052) su a1ef3f3 ha superato le due compilazioni e 127 XCTest in Debug e in Release, come su Linux. Confermati i passaggi tra nuoto, galleria, fotocamera e rapporto. Un errore del controllo sul numero di intestazioni si è risolto verificando separatamente i due paragrafi. In 66d9ef5 archiviati [il filmato e le schermate](Media/Profiles/README.md).
+5. La regressione Swift comprende 157.464 pose, 47.385 transizioni evolutive e le 108 spedizioni e le 272 risalite con esiti identici alla base. Ripetuto il controllo dei dati archiviati con Tools/Budget/audit.py.
+
+## Prossimo intervento · Preparazione della candidata 1.0
+
+Ripartire dall’ultima build 0.9 verificata. Provare il percorso di un’installazione pulita senza argomenti di test, la persistenza alla riapertura, il cambio di orientamento, le interruzioni e i controlli simultanei. Verificare che gli strumenti del simulatore siano esclusi dalla build Release. Ripetere i test e mantenere il controllo su dispositivo separato dal simulatore. Conservare la compatibilità con i salvataggi esistenti.
+
+## Problemi aperti
+
+L’ambiente Linux dispone della toolchain Swift e le verifiche Apple passano da macOS su GitHub Actions. Nessun iPhone fisico è collegato. Sul 14 Pro Max restano le prove di fluidità e memoria in Instruments, almeno dieci minuti per profilo, temperatura, consumi, comandi multitocco, orientamento, salvataggio in File, audio e aptica. I ritardi osservati nelle brevi sessioni del simulatore non certificano la cadenza del telefono. La simulazione mantiene un piano di movimento per quota. Alcune appendici possono incrociarsi. Nessuna versione da 1.0 a 2.0 è convalidata. I criteri sono in [ROADMAP.md](ROADMAP.md).
+
+## Archivio 0.8 · Stirpe e risalita
 
 1. Il modello ec519f0 rileva il centro del seme coperto dalla creatura in 1.177 passi su 10.222. In 9fed99b e 8c1b9bf sono entrati la ricerca nel raggio percettivo, la freccia facoltativa e i petali attorno al seme.
 2. La galleria di dcfc60d ricostruisce le forme effettive della partita senza toccare il salvataggio. La fotocamera di 39cca15 e d00ba61 permette di cambiare inquadratura e salva un JPEG della scena 3D.
 3. I piloti di c0481c5 e 864ef1a confrontano 68 risalite di riferimento con 204 varianti. Il tracciato 9c2daf0 identifica nel seed 2145 una deviazione che costa salute. Superati 119 test Swift per configurazione su Linux e macOS e la regressione su Linux. Le 108 spedizioni storiche conservano i risultati della 0.7.
 4. La prova 243b43b ha prodotto 48 schermate e tre foto. La verifica visiva ha rivelato due difetti. Il commit 6c640a9 corregge la sovrapposizione della freccia alle barre e il testo troncato dell’avviso dell’Antico. La prima ripetizione si è fermata in registrazione. Il protocollo di 176c447 ha superato la [verifica Apple](https://github.com/Cindrime/Genesis/actions/runs/50746006880) e il confronto sulle tre dimensioni di testo. [Verifiche e limiti](TEST_RESULTS.md) · [Due filmati e galleria](Media/Presentation/README.md).
 5. Le [misure di geometria](Docs/geometry-08.csv) riproducono i 68 controlli in due profili. Il protagonista conta per circa quattro quinti dei vertici aggiornati. I due [esperimenti sui vertici](Docs/layout-08.csv) non dimostrano un guadagno CPU. Il formato dell’app resta invariato.
-
-## Prossimo intervento · 0.9 · Prestazioni
-
-Confrontare la posa del protagonista e le scritture dei buffer con la [base 0.8](Tools/Budget/README.md), mantenendo invariati gli organi e le reazioni alle ferite. Misurare il caso 2031 con Getto per il picco di geometrie nascoste. Controllare i cambi di profilo sotto pressione termica e le transizioni fra foto, galleria e nuoto. Ripetere le regressioni e verificare la qualità nelle stesse posizioni.
-
-## Problemi aperti
-
-L’Antico continua a colpire due traiettorie su 32 con una reazione a 600 ms. La guida non prevede attacchi futuri. Le appendici flessibili possono incrociarsi. Il movimento condivide un piano per quota. Su iPhone 14 Pro Max restano da verificare la leggibilità, il multitocco, l’esportazione in File, l’audio, l’aptica, la memoria, gli FPS, il consumo e la temperatura. Nessuna versione da 1.0 a 2.0 è convalidata. I criteri sono in [ROADMAP.md](ROADMAP.md).
 
 ## Archivio 0.7 · Titani
 

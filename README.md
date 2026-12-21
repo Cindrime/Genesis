@@ -1,6 +1,14 @@
 # Genesis — Living Abyss
 
-**0.8.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
+**0.9.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
+
+## Profili e movimento · 0.9
+
+[![Il Santuario prima della risalita](Media/Profiles/perfHigh.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Profiles/Return09.mp4)
+
+[Guarda la risalita](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Profiles/Return09.mp4) · [Confronta i profili](Media/Profiles/README.md) · [Leggi il rapporto locale](Docs/CADENCE.md) · [Prove CPU e limiti](TEST_RESULTS.md)
+
+In **Pausa → Opzioni** puoi cambiare il dettaglio e controllare la cadenza della sessione. Il protagonista conserva la stessa anatomia in entrambi i profili. La geometria si aggiorna con meno lavoro per la CPU. Le prestazioni effettive su iPhone restano da misurare.
 
 ## Stirpe e risalita · 0.8
 
@@ -257,3 +265,18 @@ python3 Tools/Cost/compare.py "$work/cost.csv"
 Per una prova nativa con Xcode usa `Tools/simulator.sh --presentation`. Il simulatore temporaneo di iPhone 14 Pro Max ripete il ciclo a tre dimensioni del testo. L’archivio di ingresso della risalita è stato prodotto da Tools/Ascent/trials.py al passo 6.574, nella terza strategia del seed 2033. La procedura carica il file soltanto nel simulatore di test in Debug. Per verificare gli stati acquisiti e le fotografie serve anche FFmpeg. Esegui `python3 Tools/Ascent/check.py DerivedData/Checks` oppure indica la cartella estratta dall’artefatto GitHub. Nel workflow Apple seleziona la prova con `[presentation] [simulator]` nel messaggio di commit.
 
 Per ripetere soltanto la verifica delle barre usa `Tools/simulator.sh --guide` salvando prima i risultati completi in una cartella separata. Il comando `python3 Tools/Ascent/check.py cartella-completa cartella-guida` confronta gli stati del mondo e applica il controllo visivo alla seconda acquisizione. Se le acquisizioni differiscono per pochi passi, lo strumento compila con Swift il pilota di allineamento e confronta tutti i campi allo stesso passo. Per controllare separatamente il registratore esegui `bash Tools/record-test.sh`. Sono richiesti i PNG originari del simulatore e gli archivi JSON. Le immagini compresse nella galleria servono alla lettura.
+
+## Riprodurre le prove della 0.9
+
+Servono la cronologia Git del ramo, tar, Python 3.10+ e Swift. Il confronto dei vertici e le coppie cronometrate usano il commit 155202c come riferimento. Lo script delle coppie confronta le revisioni fissate nel codice. Il controllo audit.py verifica i file conservati senza compilazione. I tempi dipendono dall’host.
+
+```sh
+work=$(mktemp -d)
+python3 Tools/PoseCheck/check.py
+python3 Tools/Budget/audit.py
+python3 Tools/Cost/pairs.py > "$work/pose.csv"
+python3 Tools/Budget/measure.py --retention > "$work/retention.csv"
+cmp Docs/retention-09.csv "$work/retention.csv"
+```
+
+Per le schermate usa `bash Tools/simulator.sh --performance` con Xcode e `python3 Tools/Budget/simulator.py DerivedData/Checks` con FFmpeg. Il workflow Apple usa i marcatori `[performance] [simulator]` su una modifica ai file monitorati. Trovi il metodo e i limiti in [PoseCheck](Tools/PoseCheck/README.md) e nella [prova delle geometrie fuori campo](Tools/Budget/README.md).

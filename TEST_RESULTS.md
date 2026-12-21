@@ -1,4 +1,62 @@
-# Verifiche di Living Abyss · 0.8.0 in sviluppo
+# Verifiche di Living Abyss · 0.9.0 in sviluppo
+
+## Geometria dell’organismo
+
+Il [confronto binario](Tools/PoseCheck/README.md) fra 155202c e c1a6aae ha verificato 90 mesh in entrambi i profili, con 29 stati per mesh. Su Linux i 2.610 record includono 14.902.636 vertici campionati e 119.221.088 componenti Float di posizione, normale e coordinate di texture. Tutti coincidono bit per bit. La prova verifica anche i 2.679.984 indici. Superata la ripetizione con due compilazioni della base. Rilevate tutte e nove le alterazioni intenzionali di un singolo bit.
+
+La matrice comprende le due specializzazioni delle pinne, le otto corone, le ferite, la presa e le transizioni fra stati di movimento. Il confronto verifica la geometria generata da Swift. Per il risultato finale intervengono anche i materiali, l’illuminazione, la proiezione e la GPU.
+
+## Tempo CPU in Swift
+
+Le [sei coppie](Docs/pose-09.csv) alternano l’ordine fra le revisioni per limitare gli effetti del carico della macchina. Swift 6.1.2 su Linux x86_64, ottimizzazione dell’intero modulo, 30 iterazioni iniziali escluse per operazione. Si riportano le mediane delle sei mediane e le mediane dei sei percentili 95, in microsecondi. Gli stessi conteggi e checksum parziali risultano in tutte le esecuzioni. In ciascuna delle sei coppie tutte le operazioni elencate mostrano una mediana inferiore.
+
+| Operazione | Mediana 0.8 | Mediana 0.9 | p95 0.8 | p95 0.9 |
+|---|---:|---:|---:|---:|
+| Origine | 82,6 | 25,1 | 292,5 | 65,3 |
+| Assalitore distante | 116,4 | 46,0 | 481,2 | 210,5 |
+| Assalitore vicino | 393,1 | 100,5 | 983,1 | 362,8 |
+| Apice con corona | 844,4 | 227,9 | 2.125,6 | 591,9 |
+| Costruzione della forma finale | 2.570,4 | 659,3 | 5.177,4 | 1.676,5 |
+| Costruzione delle forme in galleria | 1.283,3 | 452,0 | 3.108,6 | 1.091,3 |
+
+Per Apice la mediana delle singole serie varia fra 789 e 1.125 µs prima della modifica e fra 212 e 232 µs dopo. La riduzione del 73,0% riguarda la sola posa su questo host. Restano esclusi trasferimento dei buffer, rendering, postproduzione e presentazione. Questa misura non permette di indicare gli FPS o il consumo su iPhone.
+
+## Tempo di permanenza fuori campo
+
+Su 68 risalite e due frequenze teoriche il [programma di controllo](Tools/Budget/README.md) riproduce le [136 osservazioni della base](Docs/geometry-08.csv) e confronta [cinque intervalli](Docs/retention-09.csv), 680 osservazioni. A ogni aggiornamento il livello di dettaglio visibile deve coincidere con quello della 0.8. Al rientro la posa si aggiorna subito. Le colonne in byte indicano il massimo di vertici e indici nascosti durante un aggiornamento. Le creazioni si sommano sulle 68 risalite del profilo.
+
+| Durata | Byte nascosti, alto | Creazioni, alto | Byte nascosti, risparmio | Creazioni, risparmio |
+|---|---:|---:|---:|---:|
+| 0.8, senza scadenza | 1.717.344 | 705 | 1.207.920 | 538 |
+| 0,25 s | 854.448 | 838 | 414.624 | 675 |
+| 0,50 s | 1.206.864 | 806 | 517.344 | 643 |
+| **1 s** | **1.262.832** | **773** | **620.064** | **610** |
+| 2 s | 1.619.184 | 752 | 729.816 | 587 |
+| 4 s | 1.619.184 | 717 | 962.520 | 550 |
+
+La durata scelta di un secondo contiene l’aumento delle creazioni entro il 15% in entrambi i profili. Dimezzarla aggiunge 33 costruzioni in ciascun profilo e riduce di altri 55.968 byte il picco nascosto nel profilo alto. A due secondi gran parte del vantaggio nel profilo alto scompare. La scelta va riesaminata in Instruments.
+
+Nel seed 2031 con Getto il profilo alto passa da 20 a 21 creazioni. Il picco totale previsto per vertici e indici scende da 3.074.448 a 2.976.288 byte. Il massimo totale del profilo leggero sulle 68 risalite scende da 2.728.296 a 2.150.952 byte. I picchi delle sole geometrie nascoste diminuiscono rispettivamente del 26,5% e del 48,7%. La stima esclude gli altri elementi della scena, gli array Swift di lavoro e le copie interne di RealityKit.
+
+## Verifiche native e simulazione
+
+La [verifica Apple di a1ef3f3](https://github.com/Cindrime/Genesis/actions/runs/50749418052) ha superato la compilazione Release senza firma per iOS generico e la compilazione Debug del simulatore. Sono passati 127 XCTest in Debug e altrettanti in Release su macOS e Linux. Il confronto binario con 155202c, ripetuto sulla revisione a1ef3f3 compilata da Xcode 16.4 per iOS, ha dato lo stesso esito su Linux. Il simulatore di iPhone 14 Pro Max ha acquisito otto schermate, compresa quella iniziale. Il [filmato e la galleria](Media/Profiles/README.md) mostrano la stessa partita e il ritorno dalla galleria.
+
+Al passo 6.574 il numero di vertici delle sei creature abilitate passa da 23.323 a 19.409. Nel diario resta solo la forma del primo grado con 3.900 vertici. La fotocamera ripristina le sei creature in risparmio, il ritorno al nuoto ripristina i dettagli elevati. Le cinque verifiche su stato fermo confermano che il mondo non avanza. Dopo 181 passi di risalita ci sono 23 unità di biomassa, 24,64 di energia e 57,78 di salute. Confrontati tutti i campi con la cattura XXXL della 0.8 al medesimo passo 6.755. Nessuna differenza.
+
+L’analisi iniziale del rapporto attendeva erroneamente due intestazioni per ogni profilo. Il controllo corretto separa i paragrafi e verifica una singola intestazione, tre percentili e la soglia per ogni profilo. L’esportazione interna e il controllo cromatico della creatura nelle sei viste di gioco sono passati. Il [rapporto del simulatore](Media/Profiles/intervals.txt) contiene numerosi ritardi in entrambi i profili. I 199 e 34 intervalli sono insufficienti per il protocollo su dispositivo. La durata registrata e la temperatura del simulatore non descrivono un iPhone fisico.
+
+La regressione estesa ha superato le verifiche di apertura, la continuità con ricariche, 157.464 pose e 47.385 transizioni evolutive. Il riepilogo delle 108 spedizioni coincide byte per byte con il [riferimento storico](Docs/voyages-07.csv). Rigenerate le 272 rotte con Swift ottimizzato. I due file coincidono byte per byte con le serie [2026–2037](Docs/guide-08.csv) e [2140–2151](Docs/guide-independent-08.csv) della 0.8. Anche l’archivio del seed 2033 coincide.
+
+## Lettore personale
+
+In Chromium sono stati controllati il filmato della 0.9, le sette viste selezionabili e i sei confronti di tempo CPU. Sono passati anche i controlli sui dieci lettori video, sui documenti e sulle larghezze emulate di 390 × 844, 430 × 932 e 932 × 430. Questi controlli riguardano il lettore web. I comandi della partita sono stati pilotati dalla verifica Swift.
+
+## Verifiche aperte
+
+Servono prove su iPhone 14 Pro Max con la build Release, dieci minuti o più per profilo, frequenza di presentazione da Instruments, memoria, energia, temperatura e interruzioni. Verificare anche la condivisione in File del rapporto e della fotografia, la risposta multitocco, l’audio e l’aptica. Nessun obiettivo di FPS è stato convalidato.
+
+# Archivio · 0.8.0
 
 ## Che cosa copre il cibo
 
