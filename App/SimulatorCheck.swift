@@ -3,7 +3,9 @@
 
   /// Tool-only control script. Hold each pose until simctl acknowledges the capture.
   @MainActor final class SimulatorCheck {
-    private let stages = ["origin", "swim", "lab", "molt", "fins", "journal"]
+    private let deep = ProcessInfo.processInfo.arguments.contains("--depth-fixtures")
+    private lazy var stages =
+      deep ? DeepCheck.stages : ["origin", "swim", "lab", "molt", "fins", "journal"]
     private var phase = 0
     private var elapsed: Float = 0
     private var announced = false
@@ -20,14 +22,18 @@
       elapsed += dt
       let ready: Bool
       switch stage {
+      case "lastMolt": ready = game.world.player.progress >= 0.72
       case "swim": ready = game.world.tick >= 120
       case "molt": ready = game.world.player.progress >= 0.6
       case "fins": ready = game.screen == .swim && elapsed >= 1.7
       case "journal": ready = elapsed >= 0.65
-      default: ready = elapsed >= 1.6
+      default: ready = elapsed >= (deep ? 0.95 : 1.6)
       }
       guard ready else { return false }
       if !announced {
+        if deep && game.screen == .swim && game.world.ocean.giant == nil {
+          return fail("Expected a visible titan in " + stage)
+        }
         if stage == "swim", game.world.mass < 4 || game.world.player.hp < 100 {
           return fail("The first swim must earn four seeds without a wound.")
         }
@@ -52,6 +58,11 @@
       case "lab": game.evolve(.fin, fins: .jet)
       case "fins": game.pause()
       default: break
+      }
+      if deep && phase + 1 < stages.count {
+        do { try DeepCheck.prepare(stages[phase + 1], game) } catch {
+          return fail("Fixture failed after " + stage + " " + String(describing: error))
+        }
       }
       phase += 1
       elapsed = 0

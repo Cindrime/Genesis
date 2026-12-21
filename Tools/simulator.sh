@@ -15,8 +15,14 @@ xcrun simctl bootstatus "$phone" -b
 app=it.cindrime.genesis
 xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/Genesis.app
 container=$(xcrun simctl get_app_container "$phone" "$app" data)
-xcrun simctl launch "$phone" "$app" --genesis-check
-for stage in origin swim lab molt fins journal; do
+if [[ "${1:-}" == "--deep" ]]; then
+  xcrun simctl launch "$phone" "$app" --genesis-check --depth-fixtures
+  stages=(setup mother leviathan warning devourer ancient lastMolt fin tendril thorn shell volt veil antenna repair)
+else
+  xcrun simctl launch "$phone" "$app" --genesis-check
+  stages=(origin swim lab molt fins journal)
+fi
+for stage in "${stages[@]}"; do
   for ((n=0;n<90;n++)); do
     if [[ -s "$container/Documents/failure.txt" ]]; then
       cat "$container/Documents/failure.txt"
@@ -35,6 +41,7 @@ for stage in origin swim lab molt fins journal; do
   fi
   touch "$container/Documents/$stage.continue"
 done
+[[ -n "${recorder:-}" ]] || exit 0
 kill -INT "$recorder" || true
 wait "$recorder" || true
 test -s DerivedData/Checks/genesis.mp4
