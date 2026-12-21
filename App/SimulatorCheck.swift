@@ -9,7 +9,9 @@
       if args.contains("--fin-check") { return FinCheck.stages + ["bud"] }
       if args.contains("--before-restart") { return ["setup", "bud"] }
       if args.contains("--after-restart") { return ["restored", "growing", "lastMolt", "mature"] }
-      return deep ? DeepCheck.stages : ["origin", "swim", "lab", "molt", "fins", "journal"]
+      return deep
+        ? DeepCheck.stages
+        : ["origin", "swim", "lab", "molt", "fins", "journal", "forestCensus", "deepCensus"]
     }()
     private var phase = 0
     private var elapsed: Float = 0
@@ -70,6 +72,11 @@
         }
         if stage == "molt", game.screen != .molt { return fail("Missing transformation.") }
         if stage == "fins", game.world.player.dna[.fin] != 1 { return fail("Missing fins.") }
+        if stage == "forestCensus" || stage == "deepCensus" {
+          guard PopulationCheck.check(game, depth: stage == "forestCensus" ? 48 : 132) else {
+            return fail("Population or restored atlas did not match in " + stage)
+          }
+        }
         if stage == "journal" {
           let saved = Game()
           guard saved.saved, saved.world.history == [.fin], saved.world.tick == game.world.tick
@@ -102,6 +109,8 @@
       case "swim": game.lab()
       case "lab": game.evolve(.fin, fins: .jet)
       case "fins": game.pause()
+      case "journal": PopulationCheck.prepare(game, depth: 48)
+      case "forestCensus": PopulationCheck.prepare(game, depth: 132)
       default: break
       }
       if deep && phase + 1 < stages.count {

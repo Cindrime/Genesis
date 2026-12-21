@@ -26,7 +26,7 @@ elif [[ "${1:-}" == "--deep" ]]; then
   stages=(setup mother leviathan warning devourer ancient lastMolt fin tendril thorn shell volt veil antenna repair largeText)
 else
   xcrun simctl launch "$phone" "$app" --genesis-check
-  stages=(origin swim lab molt fins journal)
+  stages=(origin swim lab molt fins journal forestCensus deepCensus)
 fi
 for stage in "${stages[@]}"; do
   for ((n=0;n<90;n++)); do
@@ -54,6 +54,14 @@ for stage in "${stages[@]}"; do
     recorder=$!
     sleep 2
   fi
+  if [[ "$stage" == journal ]]; then
+    kill -INT "$recorder" || true
+    wait "$recorder" || true
+    test -s DerivedData/Checks/genesis.mp4
+  fi
+  if [[ "$stage" == deepCensus ]]; then
+    cp "$container/Documents/"census-{48,132}.csv DerivedData/Checks/
+  fi
   if [[ "$stage" == bud ]]; then
     cp "$container/Documents/ocean-v1.json" DerivedData/Checks/pre-restart.json
     xcrun simctl terminate "$phone" "$app"
@@ -66,7 +74,3 @@ for stage in "${stages[@]}"; do
   fi
   touch "$container/Documents/$stage.continue"
 done
-[[ -n "${recorder:-}" ]] || exit 0
-kill -INT "$recorder" || true
-wait "$recorder" || true
-test -s DerivedData/Checks/genesis.mp4
