@@ -111,3 +111,5 @@ Abbassare il dettaglio grafico mantiene anatomia, costi e capacità del protagon
 Una muta interrotta riprende dalla frazione raggiunta, con la biomassa già spesa. La selezione nel laboratorio resta una prova finché non viene acquistata. Il passo che azzera la salute chiude la vita anche se l’animazione della morte è ancora in corso. La rinascita inizia solo dopo la registrazione della nuova creatura. Il [recupero locale](Docs/RECOVERY.md) tutela la stessa partita.
 
 Durante il nuoto i comandi opposti seguono il dito appoggiato per ultimo. Una sospensione cancella la mira e la carica. Con i suoni attivi una chiamata o la perdita delle cuffie può fermare la partita. La ripresa richiede un gesto esplicito.
+
+La pelle diventa piena durante la crescita degli organi. Quando i petali si ritirano, l’ultima frazione della muta riporta gradualmente la trasparenza dei tessuti. Il colore dell’impronta resta riconoscibile anche se la creatura riprende la trasformazione da una partita salvata.

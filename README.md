@@ -1,6 +1,14 @@
 # Genesis — Living Abyss
 
-**0.9.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
+**1.0.0 candidata · build 10** · iPhone in orizzontale · iOS 18+ · offline
+
+## Prima immersione e recupero
+
+[![Ultima muta](Media/Candidate/mature10.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Candidate/Recovery.mp4)
+
+[Guarda la muta](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Candidate/Recovery.mp4) · [Prima partita in Release](Media/Candidate/README.md) · [Recupero dei salvataggi](Docs/RECOVERY.md) · [Collaudo su iPhone](Docs/DEVICE.md)
+
+Il ciclo di vita conserva una seconda copia locale. Al riavvio è possibile riprendere una mutazione incompleta. Il menu attende la comparsa del corpo luminoso. Nuoto e attacco gestiscono le interruzioni. La versione per iPhone è stata compilata senza firma. La convalida su iPhone 14 Pro Max resta aperta.
 
 ## Profili e movimento · 0.9
 
@@ -280,3 +288,19 @@ cmp Docs/retention-09.csv "$work/retention.csv"
 ```
 
 Per le schermate usa `bash Tools/simulator.sh --performance` con Xcode e `python3 Tools/Budget/simulator.py DerivedData/Checks` con FFmpeg. Il workflow Apple usa i marcatori `[performance] [simulator]` su una modifica ai file monitorati. Trovi il metodo e i limiti in [PoseCheck](Tools/PoseCheck/README.md) e nella [prova delle geometrie fuori campo](Tools/Budget/README.md).
+
+
+## Riprodurre le verifiche della candidata 1.0
+
+Dalla radice del progetto, su macOS con Xcode 16.4 e un runtime iOS 18 installato.
+
+```bash
+./Tools/check.sh
+./Tools/Release/journey.sh
+python3 Tools/ColdLaunch/check.py DerivedData/Checks/Journey
+./Tools/simulator.sh --restart
+python3 Tools/ColdLaunch/continuity.py DerivedData/Checks/Recovery.mp4
+python3 Tools/Device/test.py
+```
+
+Il percorso Release usa CoreGraphics per controllare i sette fotogrammi. La seconda lettura dei PNG e la verifica del filmato richiedono FFmpeg e FFprobe. Le procedure creano simulatori temporanei separati. Usare una cartella DerivedData nuova per ciascuna esecuzione. Il percorso Release usa lo schema GenesisJourney, senza argomenti o partite iniettate nell’app. L’altro test usa lo schema Genesis in Debug con una muta predisposta. Il workflow accetta i marcatori `[journey] [simulator] [restart]` sul ramo di sviluppo quando cambiano i percorsi osservati. Le misure su disco sono riproducibili con [SaveTiming](Tools/SaveTiming/README.md).

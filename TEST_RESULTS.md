@@ -1,4 +1,104 @@
-# Verifiche di Living Abyss · 0.9.0 in sviluppo
+# Verifiche di Living Abyss · candidata 1.0.0, build 10
+
+## Risultati riproducibili
+
+- Linux x86_64, Swift 6.1.2, e macOS con Xcode 16.4. Superati 154 XCTest sia in Debug sia in Release su ciascuna piattaforma. Incluse 576 sequenze dei quattro comandi mantenuti, annullamenti, pausa, perdita di uscita audio, protezione dei salvataggi e ordine delle scritture.
+- La build Release per iOS generico senza firma ha superato la verifica del pacchetto. Destinazione iPhone, iOS 18, due orientamenti orizzontali, icona, default.metallib, manifesto privacy e assenza dei marcatori di test cercati.
+- La regressione su Linux include 128 aperture, 157.464 pose, 47.385 innesti e 108 spedizioni. Gli esiti delle spedizioni coincidono byte per byte con Docs/voyages-07.csv. Le due serie di 136 risalite riprodotte sulla base 60de518 coincidono con i CSV della 0.8, incluso il salvataggio del seed 2033. Superato il confronto bit per bit su 2.610 record di posa con 155202c, inclusi i nove controlli negativi. Verificati i dati storici di Tools/Budget e Tools/Ascent.
+
+I 154 test su Linux sono passati anche in Debug con AddressSanitizer. Il controllo riguarda accessi alla memoria durante i test del nucleo Swift. La ricerca di perdite è disattivata. Il rendering RealityKit, gli shader e la memoria dell’app iOS sono esclusi. La prova è ripetibile con `ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 swift test --sanitize=address --scratch-path "$(mktemp -d)" --jobs 2`.
+
+## Prove su disco
+
+[Prima serie](Docs/saves-10.csv) · [Confronto appaiato](Docs/save-pairs-10.csv) · [Metodo di riproduzione](Tools/SaveTiming/README.md)
+
+La prima serie ha verificato entrambe le copie in 662 scritture, compresi 16 stati terminali verificati anche dopo la rimozione del principale. La mediana è di 10,903 ms, il p95 di 21,328 ms. A 60 Hz un periodo è di circa 16,67 ms. Questo rischio ha motivato lo spostamento del salvataggio ordinario fuori dal ciclo di rendering.
+
+Nel confronto appaiato entrambe le modalità hanno ripristinato gli stessi dati su 320 coppie.
+
+| Voce | Mediana | p95 |
+|---|---:|---:|
+| Salvataggio sincrono | 13,0153 ms | 28,6318 ms |
+| Consegna della copia alla coda | 0,0406 ms | 0,2337 ms |
+| Dalla richiesta al ritorno del risultato asincrono | 13,5009 ms | 35,2437 ms |
+
+La consegna alla coda libera il chiamante prima che il salvataggio sia completo. Il costo complessivo rimane e può aumentare. Questi tempi sono misure di Linux con altri lavori in esecuzione. Restano da misurare gli stalli su dispositivo, anche alla pausa, al cambio di vita e durante la muta.
+
+## Percorso nativo
+
+La [prima esecuzione](https://github.com/Cindrime/Genesis/actions/runs/50752255869) ha fallito due attività per la perdita dello schema automatico Genesis. Il commit ef259b7 lo rende esplicito e controlla i riferimenti. Il percorso separato GenesisJourney era passato. Le immagini del primo avvio evidenziavano due difetti sfuggiti agli assert sui pulsanti. Durante la rotazione il diario era ancora inclinato e nelle immagini del menu e del nuoto risultava visibile soltanto il fondale dietro l’interfaccia. La foto e il laboratorio mostravano correttamente il corpo. La causa esatta del ritardo di visualizzazione resta da confermare.
+
+La [revisione 4399244](https://github.com/Cindrime/Genesis/actions/runs/50753842538) aggiunge un controllo iniziale di luminosità sulla scena RealityKit e attende la fine della rotazione prima di acquisire il diario. Il controllo separato Tools/ColdLaunch/check.py misura l’area turchese nelle schermate XCUIScreen, con soglia 750 pixel nelle regioni previste. Sul primo set trova zero pixel sia nel menu sia nel nuoto, 23.722 nella foto e 28.767 nel laboratorio. È un controllo mirato alla prima immersione, non una misura universale di visibilità delle mutazioni.
+
+Nella [seconda esecuzione](https://github.com/Cindrime/Genesis/actions/runs/50753842538) sono passate tutte e tre le attività Apple. Il percorso Release si è concluso al passo 441 con due copie identiche. Il diario appare orizzontale e il menu ha 8.360 pixel turchesi nella regione. La prova visiva separata è fallita in nuoto con 378 pixel e nel laboratorio con zero. La foto ne ha 22.456. Le sole tracce del movimento in nuoto non bastano a riconoscere la creatura.
+
+Nel simulatore Debug il processo si è riaperto due volte durante la sedicesima muta. La seconda ripresa è partita al 24% da una copia di sicurezza. Al termine sono stati verificati DNA, sedici voci nella cronologia, stato di animazione, conservazione del principale troncato e corrispondenza delle copie aggiornate. [Filmato e schermate](Media/Candidate/README.md).
+
+La [terza esecuzione](https://github.com/Cindrime/Genesis/actions/runs/50755547940) riguarda 6379b16. Il lampo del pasto o dell’attacco viene scritto con la posa in UV1. Il materiale viene riutilizzato per pigmento. Le posizioni, le normali, UV0 e gli indici coincidono col riferimento su 2.610 record e il passo del vertice resta di 48 byte. Superati i controlli dell’impulso su tutti i vertici nelle undici pose campione per profilo. I sei CSV della regressione coincidono con quelli di 60de518 e 4399244. La verifica del prodotto iOS generico ha superato i controlli di compilazione e di pacchetto.
+
+Con la prima soglia della revisione 6379b16, due immagini del nuoto sembravano valide. La verifica manuale ha mostrato altri nuotatori blu al posto del protagonista. La seconda misura cerca il colore saturo del corpo iniziale. Il [metodo](Tools/ColdLaunch/README.md) richiede almeno 750 pixel per ciascuna delle due misure indipendenti. Nelle tre sessioni di controllo, ripetute sui PNG originali con FFmpeg, la doppia soglia rileva rispettivamente due, due e sei mancanze. Su 6379b16 supera il controllo solo la foto. Il problema compare nelle schermate animate anche dopo il primo rilevamento della luce del protagonista.
+
+| Schermata 6379b16 | Luce | Membrana |
+|---|---:|---:|
+| Menu | 0 | 0 |
+| Prima del gesto | 879 | 33 |
+| Nuoto | 116 | 55 |
+| Inerzia | 2.091 | 0 |
+| Foto | 20.908 | 21.896 |
+| Laboratorio | 0 | 0 |
+| Seconda anteprima | 0 | 0 |
+
+## Trasferimento delle geometrie
+
+Nella [quarta esecuzione](https://github.com/Cindrime/Genesis/actions/runs/50757257193) su 339b53f le copie di pelle e particelle sono associate al completamento di un comando Metal. I test su macOS e Linux sono passati in entrambe le configurazioni e Xcode ha verificato il pacchetto Release per iOS generico.
+
+Il percorso Release ha superato l’interazione con joystick, rotazione, fotocamera, uscita e riapertura, anteprima dei tentacoli e ritorno dalla Home. Al passo 544 il salvataggio e la copia sono identici. Il primo seme è visibile nel contatore. Le [nove schermate](Media/Candidate/README.md) sono state verificate anche a vista. In Debug il riavvio a partire dal file di sicurezza è avvenuto al 25% della sedicesima muta, al passo 240. Il file corrotto è stato isolato. Entrambe le copie aggiornate conservano la storia completa.
+
+| Schermata 339b53f | Luce | Membrana |
+|---|---:|---:|
+| Menu | 7.166 | 23.710 |
+| Prima del gesto | 4.370 | 5.511 |
+| Nuoto | 6.914 | 5.859 |
+| Inerzia | 5.046 | 5.504 |
+| Foto | 24.777 | 25.341 |
+| Laboratorio | 28.809 | 20.323 |
+| Seconda anteprima | 31.467 | 26.221 |
+
+Il controllo passa in tutti e sette i punti campionati. L’esito non dimostra l’assenza di fotogrammi mancanti tra i campioni o sul telefono. Le due schermate del diario sono escluse dal controllo cromatico perché il pannello copre il centro.
+
+La [quinta esecuzione](https://github.com/Cindrime/Genesis/actions/runs/50758659936) su 0f67bba ha ripetuto il percorso su un simulatore pulito con il controllo di CoreGraphics integrato. Le sette regioni superano entrambe le soglie. Il minimo è di 4.773 pixel per la luminosità e 5.999 per la membrana. Le copie della partita corrispondono al passo 538.
+
+## Continuità della muta
+
+Il controllo di prima immersione non esercita la fine della muta. Il [controllo del filmato](Tools/ColdLaunch/README.md) legge tutti i fotogrammi della registrazione di recupero con Ali di marea. Nell’estratto b3bc9b9 ricavato da 4399244 la creatura manca alle immagini 169 e 170 su 273. Nel video grezzo di 339b53f manca alle immagini 893 e 894 su 1.209. L’esame visivo conferma entrambe le assenze nel passaggio fra apertura dei petali e rilascio del corpo.
+
+In 4607b38 la pelle conserva lo stesso materiale. L’opacità e il lampo dipendono dalla frazione di crescita inviata ai vertici. Un test aggiuntivo verifica 101 punti della muta e il ritorno al riposo. Il confronto con 155202c ha verificato di nuovo le 2.610 pose, 14.902.636 vertici campionati e 2.679.984 indici. I nove controlli negativi sono stati rilevati.
+
+La [sesta esecuzione](https://github.com/Cindrime/Genesis/actions/runs/50759912545) su 4607b38 ha superato la verifica del pacchetto con Xcode 16.4 e tutti i 154 test nelle due configurazioni. Su Linux i sei CSV di `Tools/regression.sh` coincidono byte per byte con quelli della revisione 6379b16. Il controllo geometrico esclude le nuove coordinate di luce. Per queste si usano i tre test dedicati di PoseLightTests.
+
+## Controlli degli strumenti
+
+Il [lettore dei rapporti](Docs/CADENCE.md) ha superato 16 prove con dati sintetici, tra cui nove alterazioni. La prova verifica l’analisi di un’esportazione prodotta dal codice Swift. Non include misure del dispositivo.
+
+Nel lettore personale sono stati verificati con Chromium e interazione touch emulata i comandi degli undici video, le undici immagini della galleria della candidata, i 16 pannelli e le larghezze di 390, 430 e 932 pixel CSS. La prima prova si è interrotta per due collegamenti alla guida. La selezione del collegamento nella nuova galleria ha consentito la ripetizione completa. Confermati i 400 valori dei tratti e le 85 posizioni del grafico della metamorfosi. Nessun test su Safari fisico.
+
+## Capacità delle sorgenti Metal
+
+L’[analisi](Tools/Budget/README.md) ripete 68 percorsi di risalita per ciascun profilo. Due esecuzioni hanno prodotto lo stesso CSV. Le 680 righe della prova precedente sulla conservazione restano identiche. Le 136 righe del [registro](Docs/uploads-10.csv) coincidono con il controllo della 0.9 per passo d’arrivo, numero di aggiornamenti, salute ed energia. La stima include i vertici in memoria temporaneamente nascosti e 80.640 byte per i tre lotti di particelle per ogni copia.
+
+| Profilo simulato | Mediana dei massimi con una copia | Massimo con una copia | Massimo con tre copie |
+|---|---:|---:|---:|
+| 60 Hz | 1.215.792 B | 2.148.096 B | 6.444.288 B |
+| 30 Hz | 918.120 B | 1.601.424 B | 4.804.272 B |
+
+Il modello considera solo la capacità riutilizzabile delle sorgenti in quei percorsi. Non comprende l’eventuale allocazione aggiuntiva in volo quando tutte e tre le sorgenti sono impegnate, il cambio simultaneo di topologia o le risorse di RealityKit. Il picco su telefono può essere maggiore.
+
+## Controlli aperti
+
+Il [protocollo su iPhone](Docs/DEVICE.md) rimane da eseguire. Non sono state misurate le prestazioni reali di presentazione, il consumo, la memoria di picco o la temperatura dell’iPhone. Il simulatore non conferma multitocco umano, audio, aptica o comportamento termico. Nessuna versione da 1.0 a 2.0 è convalidata.
+
+# Archivio · 0.9.0
+
 
 ## Geometria dell’organismo
 

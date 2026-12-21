@@ -26,13 +26,13 @@ Nelle prime due acquisizioni della sedicesima muta il corpo risultava invisibile
 
 ## Ritorno al nuoto · 0.4
 
-Nella coda della muta la fotocamera riporta l’inclinazione verso la visuale di nuoto. Al 90% della trasformazione vengono disabilitati i petali e l’onda. Il materiale torna al passaggio trasparente mantenendo inizialmente opacità piena. Negli ultimi 160 ms la trasparenza torna gradualmente ai valori di ogni tessuto. Il quarto parametro di chromatophore riserva i valori da 2,9 a 3 a questo tratto. L’anteprima parziale nel laboratorio mostra i nuovi tessuti senza petali. Il menu con una muta in sospeso usa la progressione registrata e mantiene la crisalide per la parte della crescita in cui è ancora presente.
+Nella coda della muta la fotocamera riporta l’inclinazione verso la visuale di nuoto. Al 90% della trasformazione vengono disabilitati i petali e l’onda. Nella candidata 4607b38 lo stesso materiale trasparente rimane legato alla geometria dall’inizio alla fine. In UV1.x i valori compresi tra 2 e 3 rappresentano l’avanzamento della crescita. Lo shader rende la pelle piena fino al 90% della muta e riporta l’opacità a quella dei singoli tessuti negli ultimi 160 ms. L’intensità del lampo segue una sinusoide continua. L’anteprima parziale nel laboratorio mostra i nuovi tessuti senza petali. Il menu con una muta in sospeso usa la progressione registrata e mantiene la crisalide per la parte della crescita in cui è ancora presente.
 
 ## Luce della creatura · candidata 1.0
 
 Nel menu FirstLightProbe attende il primo riscontro di una massa luminosa nel campo del protagonista. La verifica impiega la sola scena 3D, senza titoli o pulsanti. Durante una partita il meccanismo rimane inattivo.
 
-Il materiale per la pelle viene conservato per pigmento. La variazione di luminosità accompagna la posa in UV1.x. In memoria il segnale condivide il passo di 48 byte dei vertici, occupando gli otto byte di allineamento dopo UV0. La posizione, la normale e UV0 restano ai rispettivi offset di 0, 16 e 32 byte. Lungo una stessa animazione cambiano i vertici. La transizione fra opaco e traslucido durante la muta conserva la gestione separata dei petali.
+Il materiale per la pelle viene conservato per pigmento. La variazione di luminosità accompagna la posa in UV1.x. In memoria il segnale condivide il passo di 48 byte dei vertici, occupando gli otto byte di allineamento dopo UV0. La posizione, la normale e UV0 restano ai rispettivi offset di 0, 16 e 32 byte. Lungo una stessa animazione cambiano i vertici. I petali si disattivano senza cambiare il materiale della pelle.
 
 PoseLightTests controlla il layout e l’impulso per ogni vertice nei due livelli di dettaglio. Il confronto storico di PoseCheck continua a misurare soltanto geometria e UV0. Il risultato visivo richiede verifica della composizione del materiale e del movimento nel simulatore e su iPhone.
 

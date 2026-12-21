@@ -1,5 +1,15 @@
 # Registro delle modifiche
 
+## 1.0.0 candidata · build 10
+
+- Il menu attende la comparsa della creatura. Dopo un’attesa prolungata permette di riprovare o proseguire.
+- Aggiunta copia di sicurezza con recupero della muta, isolamento dei file danneggiati e protezione dai formati futuri. La morte viene registrata già al colpo fatale.
+- Scrittura periodica su coda seriale, con una sola richiesta in corso. Le transizioni di vita attendono il lavoro precedente.
+- Ripristino del comando di profondità ancora premuto e annullamento della carica dopo un’interruzione. Ripresa volontaria dell’audio dopo la perdita delle cuffie.
+- Il segnale luminoso segue la posa dei vertici. Un comando Metal coordina la consegna di corpi e particelle a RealityKit. Il controllo delle schermate distingue la membrana iniziale dai nuotatori blu.
+- La pelle conserva lo stesso materiale durante l’apertura dei petali. Aggiunti il controllo fotogramma per fotogramma del recupero e la lettura locale dei rapporti di cadenza.
+- Schemi condivisi Genesis e GenesisJourney, verifica del pacchetto Release e manifesto privacy. Compilazione senza firma, nessuna distribuzione. Collaudo fisico ancora aperto.
+
 ## 0.9.0 in sviluppo · Profili e movimento
 
 - Ridotto il lavoro della CPU per la deformazione delle creature e la costruzione delle mesh. Le pose confrontate conservano gli stessi vertici, normali, indici e coordinate UV.

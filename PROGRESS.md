@@ -1,22 +1,33 @@
 # Stato di ripresa · Genesis
 
-**Versione di lavoro** 0.9.0 Living Abyss, build 9. Ramo `feature/living-abyss` di Cindrime/Genesis. Il ramo principale resta a 15c021f. Nessuna firma o distribuzione.
+**Versione di lavoro** 1.0.0 candidata, build 10. Ramo `feature/living-abyss` di Cindrime/Genesis. Il ramo principale resta a 15c021f. Nessun tag né distribuzione.
 
-## Ultimo ciclo · Profili e movimento
+## Ultimo ciclo · Prima immersione e recupero
+
+1. I commit 3e6191a e c6cb6a6 correggono le pressioni contrapposte, le cancellazioni e la ripresa audio. I commit f2efea9 e 825b52a aggiungono protezione e recupero della partita, registrazione del colpo fatale e conferma della sostituzione.
+2. Con 60de518 è entrato il test di prima installazione in Release. La prima esecuzione ha rivelato uno schema mancante e catture senza la creatura all’avvio. Il commit ef259b7 condivide lo schema Genesis e 4399244 verifica la comparsa del corpo nel menu. In bbe4fda la prova nel simulatore danneggia deliberatamente il principale durante l’ultimo innesto.
+3. Con e2a5dd7 gli autosalvataggi periodici passano per una coda seriale. Le prove archiviate in 8627e40 confrontano 320 coppie e verificano su disco anche 16 morti. Il p95 di consegna è di 0,234 ms sul sistema Linux. Le scritture sincrone nelle transizioni restano da profilare.
+4. Si sono conclusi i test della logica, 154 per configurazione in Debug e Release su Linux e macOS. Controllati i 108 viaggi, le 272 risalite e le matrici di pose e mutazioni. I sei CSV della regressione di 4399244 sono identici a quelli di 60de518. Xcode 16.4 ha prodotto e controllato l’app Release per iOS generico senza firma.
+5. Il commit 6379b16 associa la luce ai vertici. Nella verifica delle immagini della prima partita mancava il corpo in sei punti su sette. La consegna coordinata con Metal in 339b53f ha superato i sette controlli nelle [schermate della nuova prova](Media/Candidate/README.md) archiviate in 347ba50. Nel simulatore Debug il recupero della sedicesima muta ha conservato tutti gli innesti.
+6. Il controllo della membrana è entrato nel collaudo con cb3c5bb. La capacità delle sorgenti è stimata in 0f67bba su 136 percorsi. I 680 risultati del controllo storico sono invariati.
+7. Il controllo a34f373 ha rilevato una sparizione di due fotogrammi alla fine della muta. L’intervento 4607b38 mantiene il materiale della pelle durante il passaggio. Superati i 154 test anche con AddressSanitizer su Linux senza controllo delle perdite. I sei CSV della regressione sono identici a quelli di 6379b16. Verificata la build senza firma con Xcode 16.4.
+8. Il lettore locale 2dbbcb4 ha superato i sedici scenari sintetici. Le esportazioni reali di cadenza rimangono da raccogliere.
+
+## Prossimo intervento · Collaudo della candidata
+
+Ripartire dalla revisione applicativa indicata nei [risultati](TEST_RESULTS.md). Collegare un iPhone 14 Pro Max a un Mac con Xcode e firma locale autorizzata. Eseguire il [protocollo fisico](Docs/DEVICE.md). Registrare tempi e difetti, ripetere la regressione e valutare il primo intervento della 1.1 soltanto dopo la convalida della 1.0.
+
+## Problemi aperti
+
+L’ambiente Linux dispone della toolchain Swift e le verifiche Apple passano da macOS su GitHub Actions. Nessun iPhone fisico è collegato. Sul 14 Pro Max restano le prove di fluidità e memoria in Instruments, almeno dieci minuti per profilo, temperatura, consumi, comandi multitocco, orientamento, salvataggio in File, audio e aptica. I ritardi osservati nelle brevi sessioni del simulatore non certificano la cadenza del telefono. La simulazione mantiene un piano di movimento per quota. Alcune appendici possono incrociarsi. Nessuna versione da 1.0 a 2.0 è convalidata. I criteri sono in [ROADMAP.md](ROADMAP.md).
+
+## Archivio 0.9 · Profili e movimento
 
 1. Il rapporto 1821256 separa gli intervalli del display link per profilo. L’esportazione è volontaria. La durata del campione compare nel rapporto. La condivisione tramite File resta da verificare su telefono.
 2. La posa in c1a6aae riserva in anticipo gli array e aggiorna la superficie in un unico accesso al buffer. Il confronto b3e55d1 verifica 2.610 record sulle due revisioni. In 0938470 archiviate sei coppie di prove CPU. La mediana di Apice su Linux scende da 844,4 a 227,9 µs.
 3. Il commit d2d41ee introduce una scadenza di un secondo per le geometrie fuori campo. In 680 confronti il profilo leggero riduce il massimo dei dati nascosti del 48,7% con il 13,4% di ricostruzioni in più. Il picco totale previsto comprende anche gli organismi visibili. [Dati e limiti](TEST_RESULTS.md).
 4. La [sessione Apple](https://github.com/Cindrime/Genesis/actions/runs/50749418052) su a1ef3f3 ha superato le due compilazioni e 127 XCTest in Debug e in Release, come su Linux. Confermati i passaggi tra nuoto, galleria, fotocamera e rapporto. Un errore del controllo sul numero di intestazioni si è risolto verificando separatamente i due paragrafi. In 66d9ef5 archiviati [il filmato e le schermate](Media/Profiles/README.md).
 5. La regressione Swift comprende 157.464 pose, 47.385 transizioni evolutive e le 108 spedizioni e le 272 risalite con esiti identici alla base. Ripetuto il controllo dei dati archiviati con Tools/Budget/audit.py.
-
-## Prossimo intervento · Preparazione della candidata 1.0
-
-Ripartire dall’ultima build 0.9 verificata. Provare il percorso di un’installazione pulita senza argomenti di test, la persistenza alla riapertura, il cambio di orientamento, le interruzioni e i controlli simultanei. Verificare che gli strumenti del simulatore siano esclusi dalla build Release. Ripetere i test e mantenere il controllo su dispositivo separato dal simulatore. Conservare la compatibilità con i salvataggi esistenti.
-
-## Problemi aperti
-
-L’ambiente Linux dispone della toolchain Swift e le verifiche Apple passano da macOS su GitHub Actions. Nessun iPhone fisico è collegato. Sul 14 Pro Max restano le prove di fluidità e memoria in Instruments, almeno dieci minuti per profilo, temperatura, consumi, comandi multitocco, orientamento, salvataggio in File, audio e aptica. I ritardi osservati nelle brevi sessioni del simulatore non certificano la cadenza del telefono. La simulazione mantiene un piano di movimento per quota. Alcune appendici possono incrociarsi. Nessuna versione da 1.0 a 2.0 è convalidata. I criteri sono in [ROADMAP.md](ROADMAP.md).
 
 ## Archivio 0.8 · Stirpe e risalita
 
