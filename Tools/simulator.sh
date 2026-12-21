@@ -1,0 +1,32 @@
+#!/bin/bash
+# Smoke test on a new disposable simulator. Never install on a user's existing device.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p DerivedData/Checks
+runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys
+allR=[r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and "iOS-" in r["identifier"] and int(r["version"].split(".")[0])>=18]
+print(max(allR,key=lambda r:tuple(map(int,r["version"].split("."))))["identifier"])')
+phone=$(xcrun simctl create GenesisQA com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max "$runtime")
+trap 'xcrun simctl shutdown "$phone" || true; xcrun simctl delete "$phone"' EXIT
+xcrun simctl boot "$phone"
+xcodebuild -project Genesis.xcodeproj -scheme Genesis -configuration Debug \
+  -destination "id=$phone" -derivedDataPath "$PWD/DerivedData" CODE_SIGNING_ALLOWED=NO build
+xcrun simctl bootstatus "$phone" -b
+app=it.cindrime.genesis
+xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/Genesis.app
+container=$(xcrun simctl get_app_container "$phone" "$app" data)
+xcrun simctl launch "$phone" "$app" --genesis-check
+for stage in origin swim lab; do
+  for ((n=0;n<45;n++)); do
+    if [[ -s "$container/Documents/failure.txt" ]]; then
+      cat "$container/Documents/failure.txt"
+      xcrun simctl io "$phone" screenshot "DerivedData/Checks/failure.png"
+      exit 1
+    fi
+    if [[ -s "$container/Documents/$stage.ready" ]]; then break; fi
+    sleep 1
+  done
+  xcrun simctl io "$phone" screenshot "DerivedData/Checks/$stage.png"
+  test -s "$container/Documents/$stage.ready"
+  touch "$container/Documents/$stage.continue"
+done

@@ -7,6 +7,9 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
 
 @MainActor final class Game: NSObject, ObservableObject {
   var world = World(seed: 2026)
+  #if DEBUG && targetEnvironment(simulator)
+  private let check = ProcessInfo.processInfo.arguments.contains("--genesis-check") ? SimulatorCheck() : nil
+  #endif
   @Published var screen = Screen.menu
   @Published var error: String?
   @Published var saved = false
@@ -157,6 +160,9 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
   @objc func frame(_ display: CADisplayLink) {
     let dt = previous == 0 ? Float(1.0 / 60) : min(0.066, Float(display.timestamp - previous))
     previous = display.timestamp
+    #if DEBUG && targetEnvironment(simulator)
+    check?.advance(self, dt: dt)
+    #endif
     if display.timestamp >= nextPowerCheck {
       nextPowerCheck = display.timestamp + 2
       let info = ProcessInfo.processInfo
