@@ -1,5 +1,15 @@
 # Registro delle modifiche
 
+## 0.8.0 in sviluppo · Stirpe e risalita
+
+- La galleria 3D del diario ricostruisce le forme da zero fino a sedici gradi, compresi Getto, Vela e la corona.
+- La fotocamera offre tre inquadrature, griglia dei terzi, ripristino, annullamento dello scatto e una copia temporanea distinta per ogni foto.
+- La freccia accanto alle riserve e i tre petali luminosi identificano un seme nel raggio percettivo. Il suggerimento è disattivabile e rispetta la precedenza delle minacce.
+- Aggiunte le misure di visibilità, 272 rotte con e senza guida, la prova degli stati salvati e i controlli fotografici a tre dimensioni del testo.
+- La freccia si posiziona in base all’altezza effettiva delle barre. L’avviso dell’Antico ha più spazio per il testo e conserva il conto alla rovescia.
+- Il registratore del simulatore attende la conferma di avvio. Il confronto dei salvataggi sincronizza i passi della simulazione e controlla ogni campo del mondo.
+- Aggiunte le misure di geometria per i due profili e le prove isolate dei formati di vertice.
+
 ## 0.7.0 in sviluppo · Titani
 
 - L’Antico prepara cinque onde complete e contrae il mantello prima di ogni impulso. L’intervallo rosso coincide con la possibilità di subire danni.

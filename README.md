@@ -1,6 +1,14 @@
 # Genesis — Living Abyss
 
-**0.7.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
+**0.8.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
+
+## Stirpe e risalita · 0.8
+
+[![Ali di marea nel diario della stirpe](Media/Presentation/crest08.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Presentation/History.mp4)
+
+[Le cinque forme](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Presentation/History.mp4) · [Risalita a energia zero](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Presentation/Ascent.mp4) · [Fotografia senza interfaccia](Media/Presentation/photograph.jpg) · [Galleria e metodo](Media/Presentation/README.md)
+
+Apri **Pausa → Stirpe → Stirpe in 3D**. Scorri i gradi per ritrovare la prima cellula e vedere dove sono cresciute le pinne. In mare, quando le riserve scarseggiano, cerca la freccia sotto il cuore. I tre petali luminosi identificano il seme. Sei tu a scegliere se deviare per raccoglierlo. Le registrazioni provengono da due prove automatiche nel simulatore di iPhone 14 Pro Max.
 
 ## Titani · 0.7
 
@@ -225,3 +233,27 @@ swiftc -O -whole-module-optimization Core/*.swift Tools/Titans/Listen/main.swift
 ```
 
 Per ripetere la verifica sul simulatore di iPhone 14 Pro Max usa `Tools/simulator.sh --titans` su macOS con Xcode. Nel workflow GitHub si usano `[titans]` e `[simulator]` nello stesso commit. Il programma registra due esecuzioni dalla stessa situazione nel Santuario e cattura anche gli altri tre incontri. Gli estratti sonori sono esportati dal generatore Swift, separatamente dalla registrazione dello schermo.
+
+## Verificare la presentazione e la guida ai semi
+
+La prova completa della 0.8 usa una copia Git con la cronologia della 0.7, tar, Python 3.10 e Swift 6.1.2. I CSV archiviati sono stati generati su Linux x86_64. Le traiettorie lunghe possono divergere cambiando piattaforma o compilatore. La prima verifica rilegge direttamente le 272 risalite. Le successive rigenerano i risultati con gli input del pilota.
+
+```sh
+python3 Tools/Ascent/verify.py
+work=$(mktemp -d)
+python3 Tools/Ascent/View/estimate.py > "$work/visibility.csv"
+cmp Docs/visibility-07.csv "$work/visibility.csv"
+python3 Tools/Ascent/trials.py "$work" > "$work/guide.csv"
+cmp Tools/Ascent/ascent-2033.json "$work/ascent-2033.json"
+cmp Docs/guide-08.csv "$work/guide.csv"
+python3 Tools/Ascent/trials.py "$work" 2140 > "$work/second.csv"
+cmp Docs/guide-independent-08.csv "$work/second.csv"
+python3 Tools/Ascent/damage.py > "$work/wounds.csv"
+cmp Docs/guide-damage-2145.csv "$work/wounds.csv"
+./Tools/Cost/run.sh --presentation > "$work/cost.csv"
+python3 Tools/Cost/compare.py "$work/cost.csv"
+```
+
+Per una prova nativa con Xcode usa `Tools/simulator.sh --presentation`. Il simulatore temporaneo di iPhone 14 Pro Max ripete il ciclo a tre dimensioni del testo. L’archivio di ingresso della risalita è stato prodotto da Tools/Ascent/trials.py al passo 6.574, nella terza strategia del seed 2033. La procedura carica il file soltanto nel simulatore di test in Debug. Per verificare gli stati acquisiti e le fotografie serve anche FFmpeg. Esegui `python3 Tools/Ascent/check.py DerivedData/Checks` oppure indica la cartella estratta dall’artefatto GitHub. Nel workflow Apple seleziona la prova con `[presentation] [simulator]` nel messaggio di commit.
+
+Per ripetere soltanto la verifica delle barre usa `Tools/simulator.sh --guide` salvando prima i risultati completi in una cartella separata. Il comando `python3 Tools/Ascent/check.py cartella-completa cartella-guida` confronta gli stati del mondo e applica il controllo visivo alla seconda acquisizione. Se le acquisizioni differiscono per pochi passi, lo strumento compila con Swift il pilota di allineamento e confronta tutti i campi allo stesso passo. Per controllare separatamente il registratore esegui `bash Tools/record-test.sh`. Sono richiesti i PNG originari del simulatore e gli archivi JSON. Le immagini compresse nella galleria servono alla lettura.

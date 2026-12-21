@@ -1,4 +1,84 @@
-# Verifiche di Living Abyss · 0.7.0 in sviluppo
+# Verifiche di Living Abyss · 0.8.0 in sviluppo
+
+## Che cosa copre il cibo
+
+Nelle [34 risalite](Docs/visibility-07.csv) di riferimento ci sono 10.222 passi con energia inferiore a 15. Il seme più vicino con un tratto libero dalle sorgenti entra nell’inquadratura in tutti questi passi. Otto volte il centro ricade nell’area stimata dei comandi e 1.177 volte dietro la mesh del giocatore. Nel caso 2033 con Vela e mimetismo la seconda situazione si presenta in 406 passi su 771, fino a 194 consecutivi. Un’alternativa supera le maschere in tutti i 771 passi. Il testo per l’energia avrebbe priorità in 574.
+
+Il [modello geometrico](Tools/Ascent/View/README.md) riproduce 932 × 430 punti, la camera inclinata e le pose dell’organismo. Tratta le membrane come opache. Non stima trasparenza, contrasto, occlusione da parte di altre creature o dita. Una freccia accanto alle riserve rimane consultabile anche quando il corpo nasconde il bersaglio.
+
+## Ritorni con e senza la freccia
+
+Ogni prova parte dal medesimo archivio del Santuario. Le tre varianti campionano la direzione ogni 50 ms e applicano il comando immediatamente, oppure con 300 o 600 ms di ritardo. Se il campione corrispondente non ha direzione, si usa il comando della strategia di riferimento. Il pilota continua a risalire e attacca i nemici vicini in tutte le varianti. Il ritardo si applica anche alla scomparsa della freccia, quindi può prolungare una virata. La guida cambia solo le indicazioni. Le decisioni automatiche appartengono allo strumento di verifica.
+
+Ogni riga riassume 34 risalite. Ciascun gruppo ha iniziato 36 spedizioni, due delle quali si sono concluse prima del tratto in esame. Le colonne energia e salute sono le medie al ritorno. I passi a zero sono sommati prima di ciascun comando. La sopravvivenza si misura al decimo minuto di tempo simulato totale con la stessa politica di esplorazione libera dopo il ritorno.
+
+| Campione e ritardo | Esaurimenti | Passi a zero | Semi raccolti | Energia | Salute | Vivi |
+|---|---:|---:|---:|---:|---:|---:|
+| [2026–2037](Docs/guide-08.csv) senza guida | 9 | 3.287 | 22 | 24,05 | 80,32 | 33 |
+| Immediato | 3 | 101 | 73 | 38,09 | 96,25 | 34 |
+| 300 ms | 3 | 139 | 83 | 44,00 | 95,74 | 34 |
+| 600 ms | 3 | 172 | 92 | 47,26 | 94,13 | 34 |
+| [2140–2151](Docs/guide-independent-08.csv) senza guida | 10 | 2.304 | 31 | 23,78 | 81,31 | 34 |
+| Immediato | 2 | 22 | 91 | 41,77 | 94,91 | 34 |
+| 300 ms | 2 | 38 | 103 | 46,58 | 94,48 | 34 |
+| 600 ms | 4 | 91 | 121 | 53,33 | 94,39 | 34 |
+
+Su 68 controlli, in 9 casi l’energia è ancora a zero nella Culla. Tutte le 204 varianti guidate ritornano con almeno 15 energia. La guida si attiva in 47 dei 68 controlli. Nell’esempio 2033, con risposta a 300 ms, l’organismo raggiunge la Culla al passo 7.345 con 79,01 di salute e 21,79 di energia. Nella partita di controllo muore al passo 7.354. Entrambi gli esiti sono coerenti con il gioco in cui l’energia può tornare a salire per raccolta e caccia. I ritardi non sono una raccomandazione di attendere. Il pilota conosce la corrente, usa direzioni precise ed è capace di muoversi mentre attacca e risale.
+
+### Il costo di una deviazione
+
+Per il seed 2145 con Getto il controllo torna con 100 di salute e 6,76 di energia. A 300 ms il pilota torna con 88,11 di salute e 43,94 di energia. È l’unica coppia del secondo campione a perdere salute al ritorno rispetto al controllo. Il [tracciato dei colpi](Docs/guide-damage-2145.csv) conferma un attacco dell’Assalitore da 11,59 e due contrattacchi da 6,30 ciascuno, in parte compensati dalla rigenerazione. La guida esclude le scariche già orientate nella posizione osservata. Non prevede gli attacchi futuri, né decide se attaccare un avversario con spine. Anche il controllo con risposta immediata del primo campione ha un caso di energia inferiore al ritorno, nel seed 2028 con Getto.
+
+## Regressioni e tempi CPU
+
+Su Linux Swift 6.1.2 ha superato 119 XCTest in Debug e 119 in Release. Fra questi ci sono 6 test per la direzione, 4 per le foto e 4 per la galleria. Verificate 272 ricostruzioni della stirpe, corrispondenti a otto famiglie iniziali, due specializzazioni e diciassette stati ciascuna. Verificati 21 abbinamenti fra larghezza disponibile e dimensione del testo per la fotocamera. Le prove Swift controllano gli ingombri previsti.
+
+Superati 128 percorsi iniziali, 157.464 pose, 47.385 transizioni evolutive e la continuità con ricariche. Il CSV delle 108 spedizioni senza cambiamenti al pilota corrisponde byte per byte a [quello della 0.7](Docs/voyages-07.csv). L’archivio 2033 ottenuto dal confronto lungo corrisponde al file usato dal simulatore.
+
+Le [tre serie CPU](Docs/presentation-cost-08.csv) usano il compilatore Swift ottimizzato su Linux. Le mediane delle mediane valgono 1,7 µs per cercare un seme, 1,2 µs per ricostruire un antenato e 1,05 ms per costruire la geometria dettagliata nelle diciassette tappe. La geometria finale da sola richiede 2,11 ms e una sua posa 0,77 ms. I valori escludono SwiftUI, trasferimenti a Metal, materiali, GPU e presentazione del fotogramma. Non permettono di stimare gli FPS su iPhone.
+
+## Confronti in app
+
+La [prima esecuzione Apple](https://github.com/Cindrime/Genesis/actions/runs/50741356241) su 243b43b ha superato i 119 XCTest in Debug e in Release su macOS, la build Release per iOS generico senza firma e la build Debug del simulatore con Xcode 16.4. Il simulatore di iPhone 14 Pro Max ha acquisito 16 schermate per ciascuna delle categorie Large, XXXL e Accessibility Medium. Il controllo della categoria usata da UIKit distingue i tre casi.
+
+- La chiusura forzata della prima partita è avvenuta al 24,07%, 25,60% e 26,99% della muta finale. Dopo il riavvio il mondo conserva i 16 gradi nello stesso ordine, il DNA e le 15 unità di biomassa. La galleria verifica gli stati 0, 1, 5, 9 e 16. Consultazione, fotografia e apertura del laboratorio lasciano invariati sia il mondo in memoria sia il salvataggio.
+- Le tre foto hanno un soggetto ciano nella regione centrale. Il [JPEG originale](Media/Presentation/photograph.jpg) della prova Large è identico al file esportato dalla vista RealityKit. Il controllo visivo conferma che griglia e comandi restano fuori dalla foto. La prova non include il pannello Condividi di iOS.
+- **Controllo visivo fallito nella prima esecuzione.** La freccia copriva le barre e la prima categoria di accessibilità troncava l’avviso dell’Antico. La verifica automatica aggiunta in [check.py](Tools/Ascent/check.py) rileva il fulmine arancione coperto nella prima schermata Large.
+
+La [prova successiva](https://github.com/Cindrime/Genesis/actions/runs/50743486595) ha superato la compilazione e i test Swift. Il simulatore ha acquisito tre schermate prima di superare il limite di tempo. La registrazione è iniziata 0,95 s dopo la schermata finale, quando il comando di arresto era già stato inviato. L’esecuzione intermedia ec838af con limiti di tempo distinti è stata sostituita da 176c447. Ora lo script attende la conferma di avvio e limita anche la chiusura del processo. Le cinque prove locali di `bash Tools/record-test.sh` coprono partenza ritardata, mancato avvio, nessuna conferma, file assente e processo che ignora l’arresto.
+
+La [ripetizione su 176c447](https://github.com/Cindrime/Genesis/actions/runs/50746006880) ha superato i 119 test in ciascuna configurazione, entrambe le compilazioni e le nove acquisizioni del simulatore. Nelle tre immagini di partenza il cuore, il fulmine e la freccia occupano righe distinte. La lettura a vista conferma il testo completo «L’Antico · Resta fuori» con il tempo residuo. Il controllo cromatico trova il segnalatore verde su 24 righe in ogni formato e su zero righe dopo la raccolta. Nelle 15 immagini della galleria il soggetto è visibile e l’area ciano delle due ultime forme supera del 50% quella della prima. È una verifica specifica per questa stirpe.
+
+L’esempio di risalita carica lo stato del seed 2033 al passo 6.574, continua a risalire e attende 18 passi prima di seguire il suggerimento in ogni passo, senza scatto né attacco. Il protocollo differisce dalla serie delle 272 rotte. Al passo 6.754 la profondità passa da 164,20 a 128,20 m, la biomassa da 19 a 23, l’energia da 0 a 24,73 e la salute da 57,16 a 57,74. La seconda acquisizione XXXL termina al passo 6.755 con energia 24,64 e salute 57,78. Il simulatore può elaborare più passi prima della verifica successiva. Dopo avere applicato lo stesso comando per un solo passo al salvataggio precedente, i due mondi coincidono in ogni campo. Gli altri due confronti coincidono già al passo 6.754.
+
+Nel lettore personale sono stati verificati i due filmati, tredici immagini, l’accesso alle 272 osservazioni e l’apertura dei documenti. Le larghezze sono state controllate in Chromium con formati emulati 390 × 844, 430 × 932 e 932 × 430.
+
+[Filmati e schermate](Media/Presentation/README.md) · [Stirpe](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Presentation/History.mp4) · [Risalita](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Presentation/Ascent.mp4)
+
+I comandi del simulatore sono automatici. Restano da verificare su iPhone i gesti, la lettura in movimento, l’uscita in File, il suono e l’aptica, le prestazioni, la memoria e i consumi.
+
+## Base per le prestazioni della 0.9
+
+Due esecuzioni del [modello della geometria](Tools/Budget/README.md) hanno riprodotto i valori di arrivo delle 68 risalite di controllo. La seconda aggiunge il conteggio del protagonista e conferma gli altri campi della prima. Si parte con geometrie da costruire nel Santuario. Le [136 osservazioni](Docs/geometry-08.csv) contano il lavoro previsto da OceanRenderer con 60 aggiornamenti o 30 aggiornamenti al secondo, in assenza di ritardi.
+
+| Misura sulle 68 risalite | Dettaglio alto | Risparmio |
+|---|---:|---:|
+| Aggiornamenti simulati | 52.428 | 26.180 |
+| Creazioni di geometria | 705 | 538 |
+| Di cui per cambio di solo dettaglio | 166 | 0 |
+| Pose di creature | 106.797 | 63.996 |
+| Vertici copiati durante le pose | 649.654.993 | 318.849.198 |
+| Quota del protagonista | 79,26% | 80,64% |
+| Picco di vertici in un aggiornamento | 36.554 | 26.683 |
+| Picco di byte per vertici e indici trattenuti | 3.074.448 | 2.728.296 |
+
+Il picco di geometrie trattenute nel profilo alto riguarda il seed 2031 con Getto. Il massimo di vertici nascosti e relativi indici nella stessa risalita è 1.717.344 byte. Il modello non misura la memoria effettiva del processo. Le scritture iniziali sovrascritte dalla prima posa pesano meno dello 0,5% delle copie previste in entrambi i profili.
+
+### Prove isolate sulla disposizione dei dati
+
+Le [quattro coppie per alternativa](Docs/layout-08.csv) alternano l’ordine della misura su Linux. Le mediane dei tempi mediani per la posa completa passano da 0,828 a 2,615 ms usando sei Float contigui per posizione e normale con UV nello stesso buffer. Con due vettori SIMD e UV separati passano da 0,834 a 0,862 ms. La seconda variante ridurrebbe da 48 a 32 i byte dinamici per vertice, ma aumenta anche il tempo mediano di costruzione della galleria da 1,201 a 1,487 ms. I checksum dei campioni coincidono. Le prove non includono il trasferimento verso Metal, la verifica esaustiva delle superfici o gli effetti sul consumo. Entrambe le varianti restano fuori dall’app.
+
+# Archivio · 0.7.0
 
 ## Che cosa anticipa il colore
 
