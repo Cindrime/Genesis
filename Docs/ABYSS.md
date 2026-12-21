@@ -34,3 +34,11 @@ Il sonar e i punti sospesi seguono la stessa previsione del moto. Per il Leviata
 | L’Antico | 2,883 |
 
 La tinta del fondale sfuma da cinque metri prima a cinque metri dopo ogni confine. Visibilità e incontri seguono le soglie fisiche della simulazione.
+
+## Punto di partenza per la 0.7
+
+Con il codice 37f7859, [il campionamento dei segnali](titan-signals-06.csv) conta quanti passi espongono il bordo rosso e quanti consentono danno al centro di ogni titano. Il test replica la regola di colore in Vistas.swift, senza leggere i pixel. Non stima il danno ricevuto durante una partita.
+
+Il Leviatano può colpire al centro per 900 passi su 900. Il Divoratore per 448 su 659, corrispondenti al tratto dopo la preparazione. La Madre rimane inoffensiva. L’Antico ha sette intervalli attivi per 654 passi su 1.320. Durante gli altri 666 passi il bordo resta rosso anche se l’impulso è inattivo, per un massimo di 111 passi consecutivi. Al primo passo il bersaglio fermo nel centro dell’incontro è già esposto a un impulso debole. Questo rende difficile capire quando entrare e quando uscire.
+
+Per ripetere la misura sulla revisione di riferimento usa `swiftc -O -whole-module-optimization Core/*.swift Tools/Titans/main.swift -o /tmp/genesis-signals` ed esegui il programma. La misura del punto fisso usa l’origine della traiettoria, con orientamento zero e nessuna corrente. Il calcolo del tempo procede per incrementi di 1/60 s in Float come nella simulazione.
