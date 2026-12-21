@@ -47,3 +47,38 @@ final class LineageTests: XCTestCase {
     }
   }
 }
+
+extension LineageTests {
+  func testBuddingIsReconstructedFromHistoryAtEveryRank() throws {
+    for fin in FinPath.allCases {
+      for first in Gene.allCases {
+        var world = World(seed: 122)
+        world.mass = 2000
+        world.kills = 10
+        let plan = [first] + Gene.allCases.filter { $0 != first } + Gene.allCases
+        for gene in plan {
+          let before = world.player.dna.anatomy()
+          XCTAssertTrue(world.evolve(gene, fins: fin))
+          world.animals[0].remaining = 1.07
+          let loaded = try XCTUnwrap(Archive.restore(Archive.pack(world)))
+          let parts = loaded.player.dna.anatomy() + (loaded.imprint?.crown ?? [])
+          let expected = Set(parts.indices.filter { !before.contains(parts[$0]) })
+          XCTAssertFalse(expected.isEmpty)
+          XCTAssertEqual(loaded.growingParts(in: parts), expected)
+          XCTAssertEqual(loaded.player.progress, world.player.progress)
+        }
+      }
+    }
+  }
+
+  func testBirthOrUnknownHistoryDoesNotShrinkExistingOrgans() {
+    var w = World(seed: 12)
+    w.animals[0].play(.molt, 1.6)
+    XCTAssertTrue(w.growingParts(in: w.player.dna.anatomy()).isEmpty)
+    w.animals[0].dna.ranks[3] = 2
+    XCTAssertTrue(w.growingParts(in: w.player.dna.anatomy()).isEmpty)
+    w.mutations = [.shell]
+    w.animals[0].play(.idle, 1)
+    XCTAssertTrue(w.growingParts(in: w.player.dna.anatomy()).isEmpty)
+  }
+}

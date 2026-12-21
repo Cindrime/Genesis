@@ -4,8 +4,12 @@
   /// Tool-only control script. Hold each pose until simctl acknowledges the capture.
   @MainActor final class SimulatorCheck {
     private let deep = ProcessInfo.processInfo.arguments.contains("--depth-fixtures")
-    private lazy var stages =
-      deep ? DeepCheck.stages : ["origin", "swim", "lab", "molt", "fins", "journal"]
+    private lazy var stages: [String] = {
+      let args = ProcessInfo.processInfo.arguments
+      if args.contains("--before-restart") { return ["setup", "bud"] }
+      if args.contains("--after-restart") { return ["restored", "growing", "lastMolt", "mature"] }
+      return deep ? DeepCheck.stages : ["origin", "swim", "lab", "molt", "fins", "journal"]
+    }()
     private var phase = 0
     private var elapsed: Float = 0
     private var announced = false
@@ -22,6 +26,9 @@
       elapsed += dt
       let ready: Bool
       switch stage {
+      case "bud": ready = game.world.player.progress >= 0.24
+      case "growing": ready = game.world.player.progress >= 0.48
+      case "mature": ready = game.screen == .swim && elapsed >= 0.75
       case "lastMolt": ready = game.world.player.progress >= 0.72
       case "swim": ready = game.world.tick >= 120
       case "molt": ready = game.world.player.progress >= 0.6
@@ -31,6 +38,24 @@
       }
       guard ready else { return false }
       if !announced {
+        if ["bud", "growing", "lastMolt"].contains(stage) {
+          guard game.screen == .molt, game.world.imprint == .fin,
+            game.world.player.action == .molt, game.world.history.last == .repair
+          else { return fail("Expected a visible final molt in " + stage) }
+        }
+        if stage == "bud" {
+          game.save()
+          if let error = game.error { return fail(error) }
+        }
+        if stage == "restored" {
+          guard game.saved, game.screen == .menu, game.world.imprint == .fin,
+            game.world.tick == 240, game.mutation == .repair,
+            (0.24...0.30).contains(game.world.player.progress)
+          else { return fail("Missing saved transformation after relaunch") }
+        }
+        if stage == "mature" && game.world.imprint != .fin {
+          return fail("Lost the first organ on leaving the chrysalis")
+        }
         if deep && game.screen == .swim && game.world.ocean.giant == nil {
           return fail("Expected a visible titan in " + stage)
         }
@@ -50,6 +75,11 @@
       guard FileManager.default.fileExists(atPath: folder.appending(path: stage + ".continue").path)
       else { return true }
       switch stage {
+      case "setup" where !deep:
+        do { try DeepCheck.prepare("lastMolt", game) } catch {
+          return fail("Could not prepare the final molt")
+        }
+      case "restored": game.start(fresh: false)
       case "origin":
         game.world = World(seed: 2026)
         game.start(fresh: false)

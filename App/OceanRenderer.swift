@@ -12,6 +12,7 @@ final class Skin {
   let model: ModelEntity
   var material: CustomMaterial
   var last: Float = -10
+  private var forming = false
   init(_ dna: DNA, _ high: Bool, _ material: CustomMaterial, _ imprint: Gene?) throws {
     self.imprint = imprint
     self.dna = dna
@@ -54,8 +55,15 @@ final class Skin {
     let flash: Float
     switch a.action {
     case .hit: flash = -1
-    case .molt, .bite, .feed: flash = sin(a.progress * Float.pi)
+    case .molt: flash = 0.21 * sin(a.progress * Float.pi)
+    case .bite, .feed: flash = sin(a.progress * Float.pi)
     default: flash = 0
+    }
+    // Resolve the organism before transparent petals and shock waves can occlude it.
+    if forming != (a.action == .molt) {
+      forming = a.action == .molt
+      material.blending = forming ? .opaque : .transparent(opacity: 1.0)
+      last = -10
     }
     if flash != last {
       material.custom.value = SIMD4(tint, flash)
@@ -225,18 +233,15 @@ final class OceanRenderer {
       let detailed = i == 0 || (high && (a.pos - hero.pos).length < (existing ? 4.65 : 3.65))
       let imprint = i == 0 ? world.imprint : nil
       if skins[i]?.dna != a.dna || skins[i]?.detailed != detailed || skins[i]?.imprint != imprint {
-        let old = skins[i]?.surface.parts ?? []
         skins[i]?.model.removeFromParent()
         let skin = try Skin(a.dna, detailed, paint("chromatophore", .zero), imprint)
-        if i == 0 && mode == .molt && a.dna.total > 0 {
-          for (index, part) in skin.surface.parts.enumerated() where !old.contains(part) {
-            skin.surface.budding.insert(index)
-          }
-        }
         root.addChild(skin.model)
         skins[i] = skin
       }
       guard let skin = skins[i] else { continue }
+      if i == 0 && mode == .molt && (lastScreen != .molt || skin.last == -10) {
+        skin.surface.budding = world.growingParts(in: skin.surface.parts)
+      }
       let node = skin.model
       node.isEnabled = true
       node.position = [a.pos.x, 0.09 * sin(time * 2 + Float(i)), a.pos.y]

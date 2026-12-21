@@ -15,7 +15,10 @@ xcrun simctl bootstatus "$phone" -b
 app=it.cindrime.genesis
 xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/Genesis.app
 container=$(xcrun simctl get_app_container "$phone" "$app" data)
-if [[ "${1:-}" == "--deep" ]]; then
+if [[ "${1:-}" == "--restart" ]]; then
+  xcrun simctl launch "$phone" "$app" --genesis-check --before-restart
+  stages=(setup bud restored growing lastMolt mature)
+elif [[ "${1:-}" == "--deep" ]]; then
   xcrun simctl launch "$phone" "$app" --genesis-check --depth-fixtures
   stages=(setup mother leviathan warning devourer ancient lastMolt fin tendril thorn shell volt veil antenna repair largeText)
 else
@@ -38,6 +41,12 @@ for stage in "${stages[@]}"; do
     xcrun simctl io "$phone" recordVideo --codec=h264 DerivedData/Checks/genesis.mp4 &
     recorder=$!
     sleep 2
+  fi
+  if [[ "$stage" == bud ]]; then
+    cp "$container/Documents/ocean-v1.json" DerivedData/Checks/pre-restart.json
+    xcrun simctl terminate "$phone" "$app"
+    xcrun simctl launch "$phone" "$app" --genesis-check --after-restart
+    continue
   fi
   if [[ "$stage" == repair ]]; then
     xcrun simctl ui "$phone" content_size extra-extra-extra-large
