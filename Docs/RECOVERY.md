@@ -15,3 +15,9 @@ La sostituzione è atomica per file. Un errore prima della scrittura del princip
 ## Verifica
 
 Eseguire `swift test --filter SaveSlotTests`. Le prove usano cartelle temporanee, il file storico v1 e interruzioni simulate nelle scritture. Sul dispositivo restano da verificare la protezione dati a schermo bloccato, la chiusura forzata e il comportamento a spazio esaurito.
+
+## Scrittura durante il nuoto
+
+SaveWriter usa una sola coda seriale. Ogni 600 passi accetta una fotografia dello stato in memoria. Fino alla risposta evita di accodare altre copie. Se una scrittura periodica non riesce, il gioco mostra l’errore e riprova dopo 120 passi. Una scrittura per pausa, muta, ritorno, morte o nuova vita attende i lavori precedenti e invalida le loro notifiche tardive. In questo modo una vecchia conferma non può coprire un errore più recente. Il danno fatale viene registrato al primo passo che esaurisce la salute. Se fallisce il salvataggio, il gioco riprova a fine animazione.
+
+Per riprodurre le prove della coda usare `swift test --filter SaveWriterTests`. Con Xcode, `Tools/simulator.sh --restart` interrompe la sedicesima muta. Controlla prima la ripresa normale, poi tronca il principale nel solo simulatore temporaneo e riavvia ancora. Controlla che l’originale danneggiato sia isolato, che la cronologia sia identica e che entrambe le copie coincidano al termine della muta.

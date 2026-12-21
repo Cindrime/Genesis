@@ -105,3 +105,9 @@ La galleria rende visibili le scelte della stirpe. La stessa fase Apice può ave
 ## Continuità dei controlli · 0.9
 
 Abbassare il dettaglio grafico mantiene anatomia, costi e capacità del protagonista. Anche il raggio dei sensori e degli attacchi resta invariato. Un animale fuori vista può continuare a cacciare, a ferirsi e a consumare risorse. Se riappare, la posa viene aggiornata alla prima immagine utile. La galleria e la fotocamera conservano la situazione del mare nel momento della pausa.
+
+## Continuità del ciclo · candidata 1.0
+
+Una muta interrotta riprende dalla frazione raggiunta, con la biomassa già spesa. La selezione nel laboratorio resta una prova finché non viene acquistata. Il passo che azzera la salute chiude la vita anche se l’animazione della morte è ancora in corso. La rinascita inizia solo dopo la registrazione della nuova creatura. Il [recupero locale](Docs/RECOVERY.md) tutela la stessa partita.
+
+Durante il nuoto i comandi opposti seguono il dito appoggiato per ultimo. Una sospensione cancella la mira e la carica. Con i suoni attivi una chiamata o la perdita delle cuffie può fermare la partita. La ripresa richiede un gesto esplicito.

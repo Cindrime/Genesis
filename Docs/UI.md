@@ -92,3 +92,10 @@ Il pulsante bianco acquisisce una foto. Durante l’attesa la croce annulla la r
 Apri **Pausa → Opzioni**, cambia **Dettagli elevati** e riprendi la partita. Puoi provare lo stesso organismo con entrambe le preferenze. La creatura del giocatore mantiene il dettaglio alto. Il profilo più leggero riduce il dettaglio delle altre creature, il numero di colonie e le particelle.
 
 Scorri fino a **Cadenza della sessione**. Trovi le durate, gli intervalli e i ritardi separati per profilo. Il pulsante di esportazione diventa disponibile dopo il primo intervallo raccolto. Consulta la [guida al rapporto](CADENCE.md) per leggere i valori e distinguere gli intervalli di aggiornamento dalla fluidità effettiva del rendering.
+
+## Apertura e interruzioni · candidata 1.0
+
+- All’apertura compare **La vita prende forma…** finché il gioco rileva il corpo illuminato nel menu. Se la verifica tarda, **Riprova** ripete il controllo e **Prosegui** apre il menu senza attendere ancora.
+- Quando premi sia **Immergiti** sia **Risali**, prevale l’ultimo tocco. Sollevando quel dito riprendi il comando che è ancora premuto. Una carica annullata da una pausa non sferra il colpo.
+- Dopo una perdita di uscita audio, con suoni attivi, torna alla partita con **Riprendi**. Il solo ricollegamento delle cuffie non riattiva il suono.
+- Una partita recuperata dalla copia locale mostra un avviso. Chiudilo e premi **Continua** o **Riprendi la muta**. Se entrambi i file sono danneggiati, la nuova vita richiede conferma e conserva gli originali.
