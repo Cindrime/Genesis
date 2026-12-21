@@ -90,7 +90,7 @@ struct Console: View {
         .font(.footnote).foregroundStyle(.white.opacity(0.76)).padding(.top, 5)
       }
       Spacer()
-    }.padding(.horizontal, 24)
+    }.padding(.horizontal, 24).frame(maxHeight: .infinity)
       .background(
         LinearGradient(
           colors: [.lagoonInk.opacity(0.94), .clear], startPoint: .leading, endPoint: .trailing

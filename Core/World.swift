@@ -24,13 +24,19 @@ struct World: Codable {
   static let vents: [V] = [[8, 5], [-10, -4], [0, -15], [13, -10], [-6, 13]]
   var requiredKills: Int { player.dna.total >= 8 ? 5 : player.dna.total >= 4 ? 2 : 0 }
   var dead: Bool { player.hp <= 0 }
+  // A short-lived chemical trail around the hatchling. The first molt disperses it.
+  var sheltered: Bool {
+    tick < 600 && player.dna.total == 0 && (player.pos - V(0, -3)).length < 8
+      && ocean.depth < 10 && player.cooldown <= 0
+  }
+  static let germinalSeeds: [V] = [[0, -1.3], [0, -2.7], [0, -4], [0, -5.2]]
   init(seed: UInt64) {
     self.seed = seed
     for i in 0..<32 {
       let species = Species(rawValue: i % 6 + 1)!
       animals.append(Animal(species, point(minimum: species.strength >= 2 ? 8 : 2)))
     }
-    food = [[0, -1.3], [0, -2.7], [0, -4], [0, -5.2]]
+    food = Self.germinalSeeds
     for _ in 0..<96 { food.append(point()) }
   }
   mutating func random() -> Float {
@@ -112,6 +118,7 @@ struct World: Codable {
     if healing { animals[0].hp = min(100, player.hp + dt * regen) }
     if player.energy == 0 { hurt(0, dt * 3, .zero) }
     if !dead { prepareCombat(input, dt, &events) }
+    let shelter = sheltered
     var nearby = oceanHazard
     for i in animals.indices {
       if animals[i].hp <= 0 {
@@ -125,6 +132,13 @@ struct World: Codable {
         continue
       }
       if i > 0 && (tick + i) % 12 == 0 { think(i) }
+      if i > 0 && shelter && animals[i].rank >= 2 {
+        let delta = animals[i].pos - player.pos
+        if delta.length < 5 {
+          animals[i].intent = delta.unit
+          animals[i].play(.escape, 0.25)
+        }
+      }
       let flow = current(animals[i].pos)
       swim(i, dt, flow)
       let a = animals[i]
@@ -141,7 +155,10 @@ struct World: Codable {
       }
       guard animals[i].hp > 0 else { continue }
       if i == 0 || (tick + i) % 9 == 0,
-        let f = food.firstIndex(where: { ($0 - a.pos).length < a.size * 0.78 + 0.26 })
+        let f = food.firstIndex(where: {
+          ($0 - a.pos).length < a.size * 0.78 + 0.26
+            && (i == 0 || !shelter || !Self.germinalSeeds.contains($0))
+        })
       {
         let spot = point()
         food[f] = spot

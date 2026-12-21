@@ -12,7 +12,7 @@ struct GeneLab: View {
     MutationOffer(chosen, dna: dna, mass: w.mass, kills: w.kills, goal: w.requiredKills)
   }
   private var newPair: String? {
-    guard dna[chosen] == 0 else { return nil }
+    guard dna[chosen] < 2 else { return nil }
     var next = dna
     next.ranks[chosen.rawValue] += 1
     return next.synergies.first { !dna.synergies.contains($0) }

@@ -83,3 +83,26 @@ final class Ocean: XCTestCase {
     XCTAssertEqual(reached, 9)
   }
 }
+
+extension Ocean {
+  func testNurseryExpiresAndDefendsOnlyHatchlings() throws {
+    var w = World(seed: 2032)
+    for step in 0..<360 {
+      _ = w.step(Input(move: step < 120 ? [0, -1] : .zero))
+    }
+    XCTAssertTrue(w.sheltered)
+    XCTAssertEqual(w.player.hp, 100)
+    XCTAssertGreaterThanOrEqual(w.mass, 4)
+    var resumed = try XCTUnwrap(Archive.restore(Archive.pack(w)))
+    XCTAssertTrue(w.evolve(.fin))
+    XCTAssertFalse(w.sheltered)
+    for _ in 360..<600 { _ = resumed.step(Input()) }
+    XCTAssertFalse(resumed.sheltered)
+    var fresh = World(seed: 2)
+    _ = fresh.step(Input(attack: true))
+    XCTAssertFalse(fresh.sheltered)
+    fresh.animals[0].cooldown = 0
+    fresh.animals[0].pos = [10, 0]
+    XCTAssertFalse(fresh.sheltered)
+  }
+}
