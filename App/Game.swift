@@ -164,7 +164,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
     let dt = previous == 0 ? Float(1.0 / 60) : min(0.066, Float(display.timestamp - previous))
     previous = display.timestamp
     #if DEBUG && targetEnvironment(simulator)
-      check?.advance(self, dt: dt)
+      if check?.waiting(self, dt: dt) == true { return }
     #endif
     if display.timestamp >= nextPowerCheck {
       nextPowerCheck = display.timestamp + 2

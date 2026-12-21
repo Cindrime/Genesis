@@ -38,6 +38,6 @@ jobs:
         if: always()
         with:
           name: Genesis-Simulator
-          path: DerivedData/Checks/*.png
+          path: DerivedData/Checks/*
           retention-days: 1
           if-no-files-found: warn

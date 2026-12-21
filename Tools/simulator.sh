@@ -16,8 +16,8 @@ app=it.cindrime.genesis
 xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/Genesis.app
 container=$(xcrun simctl get_app_container "$phone" "$app" data)
 xcrun simctl launch "$phone" "$app" --genesis-check
-for stage in origin swim lab; do
-  for ((n=0;n<45;n++)); do
+for stage in origin swim lab molt fins journal; do
+  for ((n=0;n<90;n++)); do
     if [[ -s "$container/Documents/failure.txt" ]]; then
       cat "$container/Documents/failure.txt"
       xcrun simctl io "$phone" screenshot "DerivedData/Checks/failure.png"
@@ -28,5 +28,13 @@ for stage in origin swim lab; do
   done
   xcrun simctl io "$phone" screenshot "DerivedData/Checks/$stage.png"
   test -s "$container/Documents/$stage.ready"
+  if [[ "$stage" == origin ]]; then
+    xcrun simctl io "$phone" recordVideo --codec=h264 DerivedData/Checks/genesis.mp4 &
+    recorder=$!
+    sleep 2
+  fi
   touch "$container/Documents/$stage.continue"
 done
+kill -INT "$recorder" || true
+wait "$recorder" || true
+test -s DerivedData/Checks/genesis.mp4
