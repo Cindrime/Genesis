@@ -53,6 +53,7 @@ extension Animal {
       duration > 0, duration <= 60, (0...duration).contains(remaining),
       pos.length <= 22.01, vel.length < 500, intent.length < 10, home.length < 50,
       (0...1).contains(injury), (-1.01...1.01).contains(bend),
+      discharge == nil || (kind == .frenzy && hp > 0 && discharge?.valid == true),
       temperament?.valid ?? true, (0...1).contains(shockFactor),
       (0...100_000_000).contains(temperament?.generation ?? 0)
     else { return false }

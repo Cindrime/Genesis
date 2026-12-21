@@ -66,6 +66,7 @@ struct World: Codable {
     animals[i].vel += impulse
     if animals[i].hp <= 0 {
       if i == 0 { defeat = cause }
+      animals[i].discharge = nil
       animals[i].play(.death, 1)
     } else if impulse.length > 0 {
       animals[i].play(.hit, 0.29)
@@ -147,7 +148,7 @@ struct World: Codable {
         seen = discoveries + [a.kind]
       }
       if i > 0 && a.rank >= 2 && (a.pos - player.pos).length < 5 { nearby = true }
-      if i > 0 && a.rank >= 2 && a.action != .escape && (tick + i) % 6 == 0 { attack(i) }
+      if i > 0 && a.rank >= 2 { predate(i, dt: dt) }
       if Self.vents.contains(where: { ($0 - a.pos).length < Self.ventRadius }) {
         hurt(i, dt * 12, .zero, cause: .vent)
         if i == 0 { nearby = true }

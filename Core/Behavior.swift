@@ -21,6 +21,7 @@ enum Species: Int, Codable, CaseIterable {
   }
 }
 struct Animal: Codable {
+  var discharge: Discharge?
   var temperament: Temperament?
   var wounds: Wounds?
   let kind: Species

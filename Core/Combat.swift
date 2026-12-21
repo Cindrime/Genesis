@@ -86,7 +86,7 @@ extension World {
 
   mutating func swim(_ i: Int, _ dt: Float, _ flow: V) {
     let a = animals[i]
-    var thrust = a.intent
+    var thrust = a.discharge.map { $0.axis * 0.12 } ?? a.intent
     if a.dna[.fin] == 2 {
       if a.dna.finPath == .sail {
         animals[i].vel += (a.intent * a.dna.speed - a.vel) * min(1, dt * 6)
@@ -107,15 +107,17 @@ extension World {
     animals[i].intent = a.intent
   }
 
-  func attackTargets(_ i: Int, charge: Float) -> [(id: Int, distance: Float)] {
+  func attackTargets(_ i: Int, charge: Float, sector: Discharge? = nil) -> [(
+    id: Int, distance: Float
+  )] {
     let a = animals[i]
     let aim = a.attackAxis
-    let reach = a.physicalRange(charge) + a.dna[.volt] * 0.81
     var candidates = [(id: Int, distance: Float)]()
     for j in animals.indices where j != i && animals[j].hp > 0 {
       let b = animals[j]
       let d = b.pos - a.pos
-      if d.length >= reach + b.size * 0.65 { continue }
+      if d.length >= a.reachAgainst(b, charge: charge) { continue }
+      if let sector, !sector.covers(d) { continue }
       if charge > 0 && d.length > 0.01 && (d.unit * aim).sum() < 0.48 { continue }
       if b.concealed(from: a) { continue }
       if i != 0 && (a.rank < 2 || a.rank < b.rank || (j != 0 && a.rank == b.rank)) { continue }
@@ -125,7 +127,7 @@ extension World {
     return candidates
   }
 
-  mutating func attack(_ i: Int, charge: Float = 0) {
+  mutating func attack(_ i: Int, charge: Float = 0, sector: Discharge? = nil) {
     let a = animals[i]
     guard a.hp > 0, a.cooldown <= 0, (a.wounds?.stun ?? 0) == 0 else { return }
     let volt = a.dna[.volt]
@@ -135,7 +137,7 @@ extension World {
       animals[0].energy -= cost
     }
     let aim = a.attackAxis
-    let candidates = attackTargets(i, charge: charge)
+    let candidates = attackTargets(i, charge: charge, sector: sector)
     if candidates.isEmpty && i != 0 { return }
     animals[i].cooldown = i == 0 ? 0.47 + charge * 0.36 : 1.4
     animals[i].play(.bite, 0.34)
