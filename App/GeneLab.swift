@@ -151,7 +151,13 @@ struct DiveJournal: View {
             case .settings: preferences
             }
           }.padding(4).frame(maxWidth: .infinity, alignment: .leading)
-        }.id(game.journalPage)
+        }
+        #if DEBUG && targetEnvironment(simulator)
+          .defaultScrollAnchor(
+            game.journalPage == .settings && ProcessInfo.processInfo.arguments.contains("--performance")
+              ? .bottom : .top)
+        #endif
+        .id(game.journalPage)
       }.padding(13).frame(maxWidth: 580).lagoonPanel()
     }.padding(12)
   }

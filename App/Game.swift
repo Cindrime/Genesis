@@ -8,6 +8,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
 @MainActor final class Game: NSObject, ObservableObject {
   var world = World(seed: 2026)
   #if DEBUG && targetEnvironment(simulator)
+    var sceneForCheck: OceanRenderer? { renderer }
     private let check =
       ProcessInfo.processInfo.arguments.contains("--genesis-check") ? SimulatorCheck() : nil
   #endif
@@ -214,7 +215,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
     let dt = previous == 0 ? Float(1.0 / 60) : min(0.066, Float(display.timestamp - previous))
     previous = display.timestamp
     #if DEBUG && targetEnvironment(simulator)
-      if check?.waiting(self, dt: dt) == true { return }
+      if check?.waiting(self, dt: dt) == true { cadence.interrupt(); return }
     #endif
     if display.timestamp >= nextPowerCheck {
       nextPowerCheck = display.timestamp + 2

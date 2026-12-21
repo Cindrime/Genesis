@@ -85,7 +85,12 @@ assert len(texts) == 3
 PY
   exit 0
 fi
-if [[ "${1:-}" == "--titans" ]]; then
+if [[ "${1:-}" == "--performance" ]]; then
+  mkdir -p "$container/Documents"
+  cp Tools/Ascent/ascent-2033.json "$container/Documents/"
+  xcrun simctl launch "$phone" "$app" --genesis-check --performance
+  stages=(perfSetup perfHigh perfLow perfGallery perfPhoto perfBack perfRise perfReport)
+elif [[ "${1:-}" == "--titans" ]]; then
   xcrun simctl launch "$phone" "$app" --genesis-check --titan-check
   stages=(titanSetup spores vortex lungeAim lungeHit twinWarnings stillWater waveAim waveHit waveRetry waveClear)
 elif [[ "${1:-}" == "--contact" ]]; then
@@ -117,12 +122,16 @@ for stage in "${stages[@]}"; do
   xcrun simctl io "$phone" screenshot "DerivedData/Checks/$stage.png"
   test -s "$container/Documents/$stage.ready"
   case "$stage" in
-    jet|sail|waveAim|waveRetry) start_recording "DerivedData/Checks/$stage.mp4" ;;
+    perfBack|jet|sail|waveAim|waveRetry) start_recording "DerivedData/Checks/$stage.mp4" ;;
     sector) start_recording DerivedData/Checks/evade.mp4 ;;
     flank) start_recording DerivedData/Checks/counter.mp4 ;;
     origin) start_recording DerivedData/Checks/genesis.mp4 ;;
-    jetSwim|sailSwim|waveHit|waveClear|evaded|counterLoss|journal) stop_recording ;;
+    perfRise|jetSwim|sailSwim|waveHit|waveClear|evaded|counterLoss|journal) stop_recording ;;
   esac
+  if [[ "$stage" == perfReport ]]; then
+    cp "$container/Documents/"{rise.json,intervals.txt,perf*.csv} DerivedData/Checks/
+    test -s DerivedData/Checks/perfBack.mp4
+  fi
   if [[ "$stage" == deepCensus ]]; then
     cp "$container/Documents/"census-{48,132}.csv DerivedData/Checks/
   fi

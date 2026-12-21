@@ -8,6 +8,7 @@
     private let presentation = ProcessInfo.processInfo.arguments.contains("--presentation-check")
     private lazy var stages: [String] = {
       let args = ProcessInfo.processInfo.arguments
+      if args.contains("--performance") { return PerformanceCheck.stages }
       if guideOnly { return ["guideSetup", "compass", "replenish"] }
       if presentation {
         return args.contains("--after-restart") ? PresentationCheck.revisit : PresentationCheck.open
@@ -26,14 +27,15 @@
     }()
     private var phase = 0
     var staticSwim: Bool {
-      phase < stages.count
+      if phase < stages.count && PerformanceCheck.frozen.contains(stages[phase]) { return true }
+      return phase < stages.count
         && ["sector", "approach", "burn", "headOn", "flank",
             "spores", "vortex", "lungeAim", "lungeHit", "twinWarnings",
             "stillWater", "waveAim", "waveRetry", "compass"].contains(stages[phase])
     }
     // Press dash 300 ms into the 550 ms warning, independent of display refresh.
     func steer(_ game: Game) {
-      if phase < stages.count, stages[phase] == "replenish" {
+      if phase < stages.count, ["replenish", "perfRise"].contains(stages[phase]) {
         game.input.dive = -1
         game.input.move = game.world.tick >= 6592 ? (game.world.seedGuide?.bearing ?? .zero) : .zero
       }
@@ -61,7 +63,7 @@
       elapsed += dt
       let ready: Bool
       switch stage {
-      case "replenish": ready = game.world.tick >= 6754
+      case "replenish", "perfRise": ready = game.world.tick >= 6754
       case "exported": ready = game.exposure != nil && elapsed >= 1
       case "jetSwim", "sailSwim":
         ready = game.screen == .swim && game.world.tick >= 60
@@ -80,6 +82,10 @@
       }
       guard ready else { return false }
       if !announced {
+        if PerformanceCheck.stages.contains(stage) {
+          do { try PerformanceCheck.verify(stage, game) }
+          catch { return fail("Performance check failed at \(stage): \(error)") }
+        }
         if presentation || guideOnly {
           do { try PresentationCheck.verify(stage, game) }
           catch { return fail("Presentation verification failed at \(stage): \(error)") }
@@ -134,6 +140,10 @@
       }
       guard FileManager.default.fileExists(atPath: folder.appending(path: stage + ".continue").path)
       else { return true }
+      if PerformanceCheck.stages.contains(stage) {
+        do { try PerformanceCheck.advance(stage, game) }
+        catch { return fail("Performance check failed after \(stage): \(error)") }
+      }
       if presentation || guideOnly {
         do { try PresentationCheck.advance(stage, game) }
         catch { return fail("Presentation transition failed at \(stage): \(error)") }
