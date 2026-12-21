@@ -25,3 +25,7 @@ Il primo video mostrava sovrapposizioni e appendici prossime al bordo. Sono stat
 - Avviare offline in entrambi i versi orizzontali. Verificare zone sicure, joystick e attacco simultanei, scatto, laboratorio, rotazione e ritorno dal background.
 - Verificare salvataggio, ripristino dopo chiusura, preferenze, morte e rinascita. Provare audio in modalità silenziosa e interruzioni. Controllare intensità aptica e segnalazione del danno.
 - Acquisire in Release almeno dieci minuti per profilo, inclusi alta densità di animali, elettrociti e mutazioni ad Apice. Registrare versione iOS, stato termico iniziale e finale, intervallo mediano e p95 dei frame, frame persi, CPU/GPU, memoria e consumo con Instruments e Metal System Trace. Confrontare con 16,67 e 33,33 ms. Nessun FPS reale misurato.
+
+## Replay completo
+
+Tools/Replay usa lo stesso World.step del gioco, lo stesso seed e la strategia di testNaturalRun. Il primo abbattimento avviene al fotogramma 215, Predominio al 383 e Apice al 903. Il controllo finale richiede nove avanzamenti e otto catture. Il filmato verificato ha 963 fotogrammi a 20 fps (48,15 secondi), video H.264 960 × 540 e audio AAC. Il frame rate del filmato è una scelta di esportazione e non misura le prestazioni iPhone.

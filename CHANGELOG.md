@@ -7,3 +7,4 @@
 - Predisposti target iPhone, interfaccia orizzontale, sonar, shader e sintesi sonora.
 - Corretti costo degli avanzamenti, reazioni ai colpi, crescita degli organi e geometria alle estremità.
 - Aggiunti diagnostica video e audio, icona procedurale, suite XCTest e script di verifica.
+- Aggiunto il replay della partita automatica con HUD diagnostico e audio.
