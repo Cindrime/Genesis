@@ -68,3 +68,21 @@ Sotto la profondità appare la riga del titano. Un secondo avviso rimane disponi
 | Foglia e bordo verde | Campo di nutrimento della Madre |
 
 Con un grado di sensori il sonar ripete il campo in scala. Quando il centro del titano è fuori portata può essere visibile solo una parte del cerchio. La scia indica il percorso del titano. La zona d’aspirazione del Leviatano supera il cerchio rosso.
+
+## Guida ai semi · 0.8
+
+Sotto 22 punti di energia cerca il simbolo verde sotto le barre. Muovi il disco nella direzione indicata dalla freccia. Il numero accanto al fulmine è l’energia rimasta. Nel fondale tre petali luminosi identificano il seme. Se una creatura lo mangia o cambia la visibilità, la guida può spostarsi o sparire. Puoi recuperare energia raccogliendo un seme, catturando una preda o entrando nel campo della Madre.
+
+Una scarica in arrivo o un’avvertenza di sorgente sospendono la guida. Il percorso stimato evita la zona delle sorgenti e i campi ostili segnalati in quell’istante. Osserva anche la corrente e gli animali sulla rotta. Quando servono due avvisi, il consiglio relativo all’energia può lasciare il posto a una minaccia. Il controllo si disattiva in **Pausa → Opzioni → Guida ai semi**. La preferenza sopravvive alla chiusura del gioco.
+
+## Stirpe in 3D · 0.8
+
+Apri **Pausa → Stirpe → Stirpe in 3D**. Scegli un numero romano per raggiungere l’ingresso in quella fase. La corona appare quando hai sviluppato tutti i sedici gradi. Le frecce e il cursore permettono di rivedere anche le forme intermedie. Trascina il corpo per ruotarlo. Un doppio tocco o il pulsante circolare ripristina la vista.
+
+La galleria ricostruisce l’anatomia secondo l’ordine degli innesti. Le ferite e i movimenti dello scontro in corso rimangono nella partita. La prima cellula occupa la posizione zero. Se manca la cronologia necessaria, il diario conserva il riepilogo disponibile. Tornando al diario non perdi risorse o mutazioni.
+
+## Fotocamera · 0.8
+
+Dal menu di pausa scegli **Fotocamera**. Habitat allarga la visuale, Profilo porta la camera sul fianco e Dettaglio la avvicina al muso. Le icone corrispondenti sono le onde, il pesce e la lente. Per rifinire l’inquadratura trascina il fondale e sposta il cursore dello zoom. Il reticolo divide l’immagine in terzi. Puoi nasconderlo e ripristinare l’inquadratura con i due pulsanti in alto a destra.
+
+Il pulsante bianco acquisisce una foto. Durante l’attesa la croce annulla la richiesta. Quando l’immagine è pronta puoi aprire il foglio di condivisione dall’angolo inferiore sinistro. Griglia, indicatori e comandi restano fuori dal JPEG. Salva il file prima di uscire se vuoi conservarlo. La copia locale è temporanea.

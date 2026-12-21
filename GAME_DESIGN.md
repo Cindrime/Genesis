@@ -93,3 +93,11 @@ L’Antico rimane nel Santuario per 22 secondi. Ha cinque impulsi completi. Nell
 Il Divoratore esegue un unico affondo dopo 3,52 secondi. La scia mostra la traiettoria già decisa. Il richiamo a tre note comincia 1,2 secondi prima dell’affondo. Il Leviatano aspira anche fuori dal bordo del danno. La Madre delle Spore è un rifugio energetico. Il campo verde ne mostra la portata.
 
 Durante il ritorno puoi ancora nutrirti. In una partita a Vela, risalire senza seguire il cibo ha lasciato l’organismo senza energia all’ingresso della Culla. In quella partita sono bastati due secondi di raccolta mentre iniziava la risalita per arrivare con energia sufficiente a uno scatto.
+
+## Una scelta nel ritorno · 0.8
+
+Il Santuario consuma energia anche mentre prepari la risalita. Sotto 22 punti diventa visibile la direzione di un seme nel raggio percettivo. Il segnale lascia al giocatore la scelta di deviare, attaccare o continuare la fuga. Le correnti, gli animali e i cambi di profondità continuano a spostare il bersaglio. Un seme restituisce 18 punti, fino al limite di 100. Il costo dello scatto resta da 14 a 20 punti a seconda delle pinne.
+
+La guida anticipa la soglia critica di 15 e può restare visibile dopo la prima raccolta. Dopo una seconda raccolta può esserci anche abbastanza energia per tornare a rigenerare salute. Il giocatore può tenere premuto Risali e nuotare lateralmente verso il seme.
+
+La galleria rende visibili le scelte della stirpe. La stessa fase Apice può avere forme diverse in base alla sequenza degli organi e alla specializzazione delle pinne. Prima della sedicesima mutazione puoi confrontare le tappe già raggiunte. Dopo l’ultimo innesto il primo organo determina la corona.
