@@ -213,6 +213,7 @@ extension World {
         layer.spray = 1.15
       }
     }
+    let strike = giant.strikeRadius
     let direction = giant.forward
     for i in animals.indices where animals[i].hp > 0 {
       let delta = pos - animals[i].pos
@@ -224,16 +225,16 @@ extension World {
         animals[i].energy = min(100, animals[i].energy + gain * 8 * dt)
       case .leviathan:
         animals[i].vel += delta.unit * (gain * 35 * dt)
-        if r < 0.7 { hurt(i, 22 * pulse * dt, .zero) }
+        if delta.length < strike { hurt(i, 22 * pulse * dt, .zero) }
       case .devourer:
-        if r < 0.85 && giant.progress > 0.32 {
+        if delta.length < strike && !giant.windingUp {
           hurt(i, 52 * pulse * dt, .zero)
           animals[i].vel += direction * (gain * 20 * dt)
         }
       case .ancient:
         let outward = r < 0.001 ? direction : -delta.unit
         animals[i].vel += outward * (gain * 56 * dt)
-        if r < 0.62 { hurt(i, 32 * pulse * dt, .zero) }
+        if delta.length < strike { hurt(i, 32 * pulse * dt, .zero) }
       }
     }
   }

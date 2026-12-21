@@ -17,9 +17,9 @@ struct DiveHUD: View {
     if let finish = w.homecoming, w.tick - finish.tick < 360 {
       return "Ritorno alla Culla · Ciclo compiuto"
     }
+    if let giant = w.ocean.giant { return giant.instruction(for: w.player.pos) }
     if w.player.silentDrift { return "Deriva silenziosa" }
     if w.player.injury > 0 { return "Pinna ferita" }
-    if let giant = w.ocean.giant { return giant.kind.name }
     if w.ocean.temperature < 9 { return "Freddo · Consumo elevato" }
     if w.kills < w.requiredKills { return "Caccia · \(w.kills) / \(w.requiredKills)" }
     if dna.total == 0 {

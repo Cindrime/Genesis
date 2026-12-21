@@ -137,7 +137,9 @@ final class OceanRenderer {
     shell = try sculpture(Seascape.cocoon(), "chrysalis", "openCyst", [0.2, 1.0, 0.83, 0])
     shell.isEnabled = false
     root.addChild(shell)
-    threat = try halo(2, [1, 0.20, 0.05, 1])
+    threat = ModelEntity(
+      mesh: .generatePlane(width: 2.5, depth: 2.5),
+      materials: [try paint("strikeBoundary", [1, 0.20, 0.05, 1])])
     threat.isEnabled = false
     habitat.addChild(threat)
   }
@@ -196,7 +198,7 @@ final class OceanRenderer {
       desired = 5.8 * hero.size / min(2, max(0.6, magnification))
     } else {
       let speedPull = min(1.05, hero.vel.length * 0.09)
-      let danger: Float = sea.giant == nil ? 0 : 1.18
+      let danger: Float = sea.giant.map { 1.1 + 0.38 * $0.radius } ?? 0
       desired = 7.7 + hero.dna[.antenna] * 1.3 + hero.size + speedPull + danger
     }
     zoom += (desired - zoom) * (1 - exp(-dt * 5.7))

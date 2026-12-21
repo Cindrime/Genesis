@@ -30,7 +30,12 @@ struct Sonar: View {
       if let titan = world.ocean.giant {
         mark(
           titan.pos, titan.kind.hostile ? .pink.opacity(0.55) : .mint.opacity(0.55),
-          radius * CGFloat(titan.radius / reach))
+          radius * CGFloat((titan.kind.hostile ? titan.strikeRadius : titan.radius) / reach))
+        if titan.trailDuration > 0 {
+          for i in 1...12 {
+            mark(titan.forecast(titan.trailDuration * Float(i) / 12), .white, 0.85)
+          }
+        }
       }
       var heading = Path()
       heading.move(to: origin)

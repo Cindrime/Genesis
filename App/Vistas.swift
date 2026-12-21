@@ -26,8 +26,8 @@ extension OceanRenderer {
       activeZone = zone
       lastDepth = -10
     }
-    if abs(lastDepth - sea.depth) > 1 {
-      tint(oceanFloor, SIMD4(waters[zone.rawValue], sea.depth / Abyss.maximumDepth))
+    if abs(lastDepth - sea.depth) >= 0.45 || (sea.depth == 0 && lastDepth != 0) {
+      tint(oceanFloor, SIMD4(sea.hue, sea.depth / Abyss.maximumDepth))
       lastDepth = sea.depth
     }
     if let garden = gardens[zone], habitat.isEnabled {
@@ -43,7 +43,7 @@ extension OceanRenderer {
     }
     guard let g = sea.giant else { return }
     let palette: [V3] = [[1, 0.36, 0.11], [0.52, 0.38, 1], [0.21, 0.48, 1], [0.97, 0.68, 0.20]]
-    let ink = SIMD4(palette[g.kind.rawValue], g.pulse)
+    let ink = SIMD4(palette[g.kind.rawValue], Float(g.kind.rawValue * 2) + g.pulse)
     if titans[g.kind] == nil {
       let titan = try sculpture(Seascape.giant(g.kind), "titanSkin", "titanMotion", ink)
       titans[g.kind] = titan
@@ -58,9 +58,12 @@ extension OceanRenderer {
     titan.orientation = simd_quatf(angle: g.yaw, axis: [0, 1, 0])
     titan.scale = [g.radius, g.radius * 0.36, g.radius]
     tint(titan, ink)
-    threat.isEnabled = g.kind.hostile && g.pulse > 0.22
-    threat.position = [g.pos.x, -0.27, g.pos.y]
-    threat.scale = V3(repeating: g.radius * 1.18)
+    threat.isEnabled = g.kind.hostile
+    if threat.isEnabled {
+      tint(threat, g.windingUp ? [1, 0.61, 0.10, -1] : [1, 0.13, 0.04, g.pulse])
+    }
+    threat.position = [g.pos.x, 0, g.pos.y]
+    threat.scale = V3(repeating: g.strikeRadius)
   }
 
   func particles(_ world: World, dt: Float, mode: Screen, high: Bool, center: V3) {
@@ -102,6 +105,15 @@ extension OceanRenderer {
           let r = (0.6 + 0.41 * cos(k + time)) * g.radius
           surf?.add(
             [g.pos.x + r * cos(k), -0.95 + 0.23 * sin(k + time), g.pos.y + r * sin(k)], 0.12)
+        }
+      }
+      if let g = sea.giant, g.trailDuration > 0.1 {
+        let points = high ? 36 : 20
+        let span = g.trailDuration
+        for i in 1...points {
+          let u = (Float(i) - (time * 4).truncatingRemainder(dividingBy: 1)) / Float(points)
+          let q = g.forecast(span * u)
+          surf?.add([q.x, 0.04, q.y], 0.12 + 0.09 * (1 - u))
         }
       }
       if world.chargeLevel > 0 {
