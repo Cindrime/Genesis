@@ -2,7 +2,8 @@
 import Foundation
 
 let width = 1280
-let atlas = CommandLine.arguments.contains("--lineage")
+let crowns = CommandLine.arguments.contains("--crowns")
+let atlas = crowns || CommandLine.arguments.contains("--lineage")
 let sequence = CommandLine.arguments.contains("--grasp")
 let height = sequence ? 720 : atlas ? 680 : 480
 var dna = DNA()
@@ -18,6 +19,22 @@ if atlas {
   dna.ranks = Array(repeating: 2, count: 8)
   dna.finPath = .jet
   forms = Gene.allCases.map { Anatomy(parts: dna.anatomy() + $0.crown, detailed: true) }
+}
+if crowns {
+  // Eight otherwise identical organisms progress from rank fifteen to sixteen.
+  for (i, founding) in Gene.allCases.enumerated() {
+    var world = World(seed: 2026)
+    world.mass = 2000
+    world.kills = 7
+    let plan = [founding] + Gene.allCases.filter { $0 != founding } + Gene.allCases
+    for g in plan.dropLast() { precondition(world.evolve(g)) }
+    let old = world.player.dna.anatomy()
+    precondition(world.evolve(.repair))
+    precondition(world.imprint == founding && world.player.dna == dna)
+    for (index, tissue) in forms[i].parts.enumerated() where !old.contains(tissue) {
+      forms[i].budding.insert(index)
+    }
+  }
 }
 var scenarios = [World]()
 if sequence {
@@ -47,8 +64,8 @@ func project(_ p: V3, _ yaw: Float) -> V3 {
   return V3(x, z * 0.91 - p.y * 0.415, p.y * 0.91 + z * 0.415)
 }
 func edge(_ a: V3, _ b: V3) -> Float { a.x * b.y - a.y * b.x }
-for frame in 0..<(sequence ? 24 : atlas ? 1 : 180) {
-  let time = Float(frame) / (sequence ? 60 : 30)
+for frame in 0..<(sequence ? 24 : crowns ? 210 : atlas ? 1 : 180) {
+  let time = Float(frame) / (sequence || crowns ? 60 : 30)
   var colors = Array(repeating: V3(4, 17, 33), count: width * height)
   var depth = Array(repeating: Float(-1000), count: width * height)
   for k in forms.indices {
@@ -69,12 +86,21 @@ for frame in 0..<(sequence ? 24 : atlas ? 1 : 180) {
       scale = a.size * 69
       forms[k].grasp = k % 4 == 2 ? w.grasp(at: time) : nil
       forms[k].pose(time + Float(k % 2), a.action, a.progress, a.bend)
+    } else if crowns {
+      let progress = min(1, time / 1.6)
+      yaw = 0.21 * sin(time * 2.4)
+      scale = 55
+      forms[k].pose(time, progress < 1 ? .molt : .swim, progress, 0)
     } else {
       forms[k].pose(time, .swim, 0, 0.5 * sin(time * 2))
     }
     let mesh = forms[k]
     let points = mesh.vertices.map {
-      project($0.p, yaw) * scale + center
+      let p = project($0.p, yaw) * scale + center
+      if crowns {
+        precondition(abs(p.x - center.x) < 160 && abs(p.y - center.y) < 170)
+      }
+      return p
     }
     let normals = mesh.vertices.map { project($0.n, yaw) }
     for i in stride(from: 0, to: mesh.indices.count, by: 3) {
