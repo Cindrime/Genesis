@@ -1,16 +1,33 @@
-# Roadmap
+# Roadmap persistente
 
-| Fase | Risultato osservato | Criterio ancora aperto |
+La versione di lavoro corrente è 0.2.0. Il ramo feature/living-abyss integra anche parti delle fasi successive per poter testare il ciclo completo. I numeri indicano obiettivi di verifica. Nessun tag 1.x o 2.0 è stato assegnato.
+
+| Fase | Evidenza | Controllo ancora aperto |
 |---|---|---|
-| 0 · Fondamenta | Repository locale isolata, pacchetto Swift, XCTest e file Xcode | Apertura in Xcode |
-| 1 · Prova tecnica | Mesh, pose, pinne e video diagnostico tramite Swift | Esame della stessa anatomia con materiali Metal |
-| 2 · Giocabilità | Simulazione automatizzata da Origine ad Apice | Prova manuale di controllo e ritmo su iPhone |
-| 3 · Contenuti | Otto famiglie, quattro fasi e sei archetipi nel codice Swift | Bilanciamento su più strategie e leggibilità degli avversari |
-| 4 · Rifinitura | Campioni audio testati, icona generata e UI, camera, shader implementati | Verifica visiva, acustica e aptica nativa |
-| 5 · Validazione | Suite portabile superata | Build firmata locale, stabilità e misure hardware |
+| 0.1 · Fondamenta | Simulazione seed 2026, 14 test originali, prima registrazione | Conservare la compatibilità dei salvataggi |
+| 0.2 · Organismo | 157.464 pose del corpo base, impronte e limiti geometrici verificati in Swift | Illuminazione e trasparenze reali in tutte le pose |
+| 0.3 · Abisso | Cinque strati e viaggio a 164 m documentati | Leggibilità in profondità e fluidità dei cambi di bioma |
+| 0.4 · Metamorfosi | Due rami delle pinne, sinergie e prima crisalide registrata nel simulatore | Verificare innesti e impronte finali nella scena nativa |
+| 0.5 · Selezione | Ereditarietà, memoria, fame e isolamento sotto test | Variare la pressione selettiva e misurare la diversità |
+| 0.6 · Predazione | Affondo, scarica, contrattacco, lesione e recupero | Contatto preciso delle appendici, bilanciamento umano |
+| 0.7 · Titani | Quattro incontri in una singola partita | Leggibilità dei segnali prima dell'attacco |
+| 0.8 · Presentazione | Atlante, foto, stirpe, musica, HUD e ritorno alla Culla | Controllo multi-touch, foto, aptica, interruzioni audio |
+| 0.9 · Prestazioni | LOD, particelle raggruppate e profilo termico | Instruments, consumo e stabilità sui due profili |
+| 1.0 · Convalida | Build senza firma, avvio nel simulatore e rilettura del salvataggio | Build finale, prove su iPhone 14 Pro Max e regressione completa |
 
-## Ordine di ripresa
+## Dopo la convalida 1.0
 
-1. Eseguire Tools/check.sh su macOS con Xcode. Risolvere prima errori Swift, RealityKit, Metal e inclusione delle risorse.
-2. Avviare sul dispositivo, esaminare nascita, pinne e transizione di fase. Verificare che gli organi non si stacchino a piena curvatura. Registrare filmati reali.
-3. Provare le due configurazioni grafiche e documentare le misure secondo TEST_RESULTS.md. Correggere prima di ampliare il contenuto.
+A ogni passaggio ripetere una partita comparabile, raccogliere un problema misurabile, scegliere l'intervento e riportare i risultati confrontabili in TEST_RESULTS.md. Le ipotesi seguenti sono priorità da rivedere sui dati, non versioni già realizzate.
+
+- **1.1** Controlli e accessibilità in base ai problemi emersi nel primo ciclo su telefono.
+- **1.2** Riequilibrio delle strategie e dei tempi di progressione sulle stesse partite campione.
+- **1.3** Interazioni fisiche e contatto delle appendici durante la caccia.
+- **1.4** Diversificazione degli habitat e comportamento degli stormi.
+- **1.5** Variabilità ereditaria e persistenza delle stirpi.
+- **1.6** Espansione dei percorsi evolutivi e delle combinazioni anatomiche.
+- **1.7** Territorio, migrazioni e titani.
+- **1.8** Fotografia e presentazione del ciclo vitale.
+- **1.9** Test estesi di compatibilità, migrazione, consumo e stabilità termica.
+- **2.0** Sintesi delle modifiche convalidate. Ripetere tutti i test, confrontare con 1.0 e registrare il risultato reale.
+
+Nessuna pubblicazione sullo store, distribuzione, spesa o integrazione in main.

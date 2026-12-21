@@ -2,6 +2,10 @@
 
 La partita avviene in una vasca circolare di raggio 22. Le frecce permettono di scendere fino a 200 m in cinque biomi. La comunità nuota su un piano condiviso alla quota selezionata. Il bordo luminoso delimita l'habitat. Cinque sorgenti infliggono 12 danni al secondo prima della mitigazione. Le correnti spostano anche chi resta fermo.
 
+## Primi secondi
+
+Dal punto di nascita nuota verso l’alto seguendo quattro semi verdi. Nella Culla i predatori vicini si allontanano dal nuovo nato e le altre specie lasciano liberi quei quattro semi. La protezione dura fino al primo organo o al massimo dieci secondi. È attiva solo a meno di dieci metri di profondità, entro otto unità dal centro della scia iniziale (0, −3), con il morso disponibile. Attaccare la sospende durante il recupero. Restano attive correnti, contatti e sorgenti.
+
 ## Economia e rischio
 
 La salute e l'energia iniziano a 100. Il metabolismo consuma 0,62 unità al secondo più 0,32 per unità di velocità e il costo dei sensori. Con energia superiore a 22 la cura consuma energia. A zero si perdono 3 punti salute al secondo prima della mitigazione. Un seme dà 1 biomassa e fino a 18 energia. Una preda abbattuta direttamente dà 2 biomassa più il suo rango e fino a 9 energia. Gli organismi competono per gli stessi semi.
@@ -29,9 +33,31 @@ Origine ha membrana, nucleo e flagello. Adattamento parte dal primo grado e port
 
 Tra i 32 organismi ci sono filtratori passivi, prede con pinne, cacciatori a presa, guardiani che tornano al territorio, assalitori aggressivi e sifoni elettrici sensibili. Le decisioni dipendono da rango, distanza, risorse e minaccia. Il seed riproduce la disposizione e i ricambi a parità di input e ambiente di calcolo.
 
-
 ## Scelte di specializzazione
 
-La seconda mutazione delle pinne permette di scegliere tra servire la velocità di scatto e privilegiare il controllo in virata. La storia della stirpe, le sinergie e l’atlante si consultano dalla pausa.
+La seconda mutazione delle pinne permette di scegliere tra Getto per accelerare durante lo scatto e Vela per stringere le virate. La storia della stirpe, le sinergie e l’atlante si consultano dalla pausa.
 
-[Sette sinergie e colpi caricati](Docs/Combat.md) · [Titani, pressione e termoclini](Docs/ABYSS.md) · [Selezione dei discendenti](Docs/ECOLOGY.md) · [Uso del laboratorio e della fotocamera](Docs/UI.md)
+[Sinergie e colpi caricati](Docs/Combat.md) · [Titani, pressione e termoclini](Docs/ABYSS.md) · [Selezione dei discendenti](Docs/ECOLOGY.md) · [Uso del laboratorio e della fotocamera](Docs/UI.md)
+
+## Ritorno alla Culla
+
+Il diario propone un percorso per avvicinarsi alle quattro grandi creature. Raggiunto Apice e osservati i quattro titani in qualunque ordine, risalire vivi a meno di dieci metri di profondità registra un risultato permanente per la partita. La simulazione continua. Le coordinate consigliate dal diario sono 44, 85, 123 e 164 metri. Il menu di pausa indica la profondità sicura della creatura.
+
+I valori della prima economia restano disponibili nella cronologia. In profondità il bonus sui semi va da zero a due unità aggiuntive in base al bioma. La tabella completa è in [Immersioni](Docs/ABYSS.md).
+
+## Impronta della prima mutazione
+
+Il sedicesimo grado fa emergere una corona ispirata all’organo scelto per primo. La differenza fra Getto e Vela si conserva, per sedici combinazioni finali. Le otto corone hanno tessuti e movimenti differenti. L’impronta è estetica, senza moltiplicatori di danno aggiuntivi. La cronologia incompleta delle partite 0.1 impedisce di determinare il primo organo. Queste partite conservano il profilo base.
+
+| Primo organo | Forma al sedicesimo grado |
+|---|---|
+| Pinne | Ali di marea con due filamenti luminosi |
+| Tentacoli | Braccia nastriformi che si chiudono con la presa |
+| Spine | Raggiera di dieci punte |
+| Carapace | Scudo lunare con piastre sovrapposte |
+| Elettrociti | Tre coppie di archi di plasma pulsanti |
+| Mimetismo | Velo notturno con quattro lembi |
+| Sensori | Antenne a ventaglio con sei estremità mobili |
+| Rigenerazione | Rosetta vitale a dieci lobi respiranti |
+
+![Proiezione diagnostica Swift delle otto impronte nello stesso ordine della tabella, da sinistra a destra](Media/Impronte.png)

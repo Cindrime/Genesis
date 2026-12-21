@@ -2,9 +2,27 @@
 
 **0.2.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
 
+## Prima mutazione nell’app iOS
+
+[![Prima muta nel simulatore di iPhone 14 Pro Max](Media/Simulator/molt.png)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Simulator/FirstMolt.mp4)
+
+[Guarda la registrazione nativa](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Simulator/FirstMolt.mp4) · [Controllo Apple](https://github.com/Cindrime/Genesis/actions/runs/50722444944)
+
+Questa è l’app in esecuzione nel simulatore di iPhone 14 Pro Max, revisione 3e4e84b. I comandi automatici guidano il nuoto, spendono quattro unità di biomassa per le pinne e aprono il diario. Durante le acquisizioni il test sospende l’avanzamento. La registrazione di simctl è senza audio. Il filmato di 20 secondi conserva la velocità originale, con le attese di acquisizione accorciate e l’immagine ruotata in orizzontale.
+
+| [Menu](Media/Simulator/origin.png) | [Nuoto](Media/Simulator/swim.png) | [Laboratorio](Media/Simulator/lab.png) |
+|---|---|---|
+| ![Menu](Media/Simulator/origin.png) | ![Nuoto](Media/Simulator/swim.png) | ![Laboratorio](Media/Simulator/lab.png) |
+| [Muta](Media/Simulator/molt.png) | [Pinne](Media/Simulator/fins.png) | [Diario](Media/Simulator/journal.png) |
+| ![Muta](Media/Simulator/molt.png) | ![Dopo la muta](Media/Simulator/fins.png) | ![Diario](Media/Simulator/journal.png) |
+
+[Le otto impronte dell’organismo a sedici gradi](Media/Impronte.png) sono state aggiunte dopo questa registrazione. Si tratta di una tavola diagnostica generata su CPU.
+
+## Discesa a 164 m · Replay diagnostico con audio
+
 [![Spedizione a 164 m](Media/abyss.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/LivingAbyss.mp4)
 
-[Guarda la partita di 78 secondi](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/LivingAbyss.mp4) · [Build iOS con Xcode 16.4](https://github.com/Cindrime/Genesis/actions/runs/50720455330) · [Registro dei test](TEST_RESULTS.md)
+[Guarda la partita di 78 secondi](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/LivingAbyss.mp4) · [Build iOS con Xcode 16.4](https://github.com/Cindrime/Genesis/actions/runs/50724455213) · [Registro dei test](TEST_RESULTS.md)
 
 Il video riproduce una partita automatica con seed 2026 attraverso le quattro fasi e i cinque biomi. La velocità è doppia tra le trasformazioni. Il renderer diagnostico su CPU condivide anatomia, movimenti, mostri e sintesi sonora con il gioco. I materiali, l’interfaccia e la telecamera dell'app sono specifici di RealityKit e SwiftUI. La build iOS Release senza firma è riuscita. Le prestazioni su dispositivo rimangono da misurare.
 
@@ -25,7 +43,7 @@ Il video riproduce una partita automatica con seed 2026 attraverso le quattro fa
 
 Servono Xcode 16 o successivo, SDK iOS 18 o successivo e un iPhone con iOS 18 o successivo. Il requisito deriva da RealityKit LowLevelMesh. Non sono previste dipendenze esterne, credenziali integrate o servizi di gioco.
 
-Dal checkout del ramo feature/living-abyss eseguire:
+Eseguire questo comando dalla radice del ramo feature/living-abyss.
 
 ```sh
 ./Tools/check.sh
@@ -37,17 +55,18 @@ Il pacchetto Swift nella radice serve ai test del nucleo indipendente. Aprire il
 
 ## Prima partita
 
-Scegli Nuova vita e segui i semi verdi con il joystick sinistro. A quattro unità di biomassa puoi sviluppare pinne o sensori. Trascina la creatura nel laboratorio per esaminarla. Tieni premuto il mirino a distanza ravvicinata per colpire e usa la doppia freccia mentre nuoti per scattare. Le sorgenti rosse danneggiano. Una nuova partita sostituisce il salvataggio previa conferma.
+Scegli Nuova vita e spingi il joystick sinistro verso l’alto per seguire i primi quattro semi verdi. Nella Culla i predatori si allontanano per un massimo di dieci secondi, fino alla prima mutazione. A quattro unità di biomassa puoi sviluppare pinne o sensori. Trascina la creatura nel laboratorio per esaminarla. Tieni premuto il mirino a distanza ravvicinata per colpire e usa la doppia freccia mentre nuoti per scattare. Le sorgenti rosse danneggiano. Una nuova partita sostituisce il salvataggio previa conferma.
 
 ## Verifiche e riproduzione
 
-- `Tools/simulator.sh` usa un simulatore temporaneo iPhone 14 Pro Max e registra schermate di menu, immersione e laboratorio in DerivedData/Checks. Serve un runtime iOS disponibile su macOS.
+- `Tools/simulator.sh` usa un simulatore temporaneo iPhone 14 Pro Max e registra menu, immersione, laboratorio, muta, pinne e pausa in DerivedData/Checks. Serve un runtime iOS disponibile su macOS.
 - `Tools/Replay/record.sh` rigenera Media/LivingAbyss.mp4. Richiede Swift e FFmpeg con libass. Il filmato originale 0.1 è conservato in Media/Gameplay.mp4.
-- `swiftc -O -whole-module-optimization Core/*.swift Tools/Survey/*.swift -o /tmp/genesis-survey && /tmp/genesis-survey` confronta 36 partite e verifica il ripristino ogni 600 passi. [Dati 0.2](Docs/balance-0.2.csv).
+- `swiftc -O -whole-module-optimization Core/*.swift Tools/Survey/*.swift -o /tmp/genesis-survey && /tmp/genesis-survey` confronta 36 partite e verifica il ripristino ogni 600 passi. [Dati 0.2](Docs/apex-cradle.csv). Le opzioni `12 --return` e `12 --endless` prolungano le stesse spedizioni fino al ritorno e fino al decimo minuto.
+- `./Tools/regression.sh` richiede anche Python 3. Ripete le 128 aperture, i tre percorsi di prova e il controllo geometrico di 8.748 anatomie a due livelli di dettaglio. Salva cinque tabelle in una nuova directory temporanea.
 
 ## Diagnostica facoltativa
 
-Swift calcola geometrie, pixel RGB e campioni PCM. FFmpeg serve solo a codificare i file di controllo, senza generare contenuti. Da bash:
+Swift calcola geometrie, pixel RGB e campioni PCM. FFmpeg serve solo a codificare i file di controllo, senza generare contenuti. Questi comandi usano Bash.
 
 ```sh
 swiftc -O Core/*.swift Tools/Inspect/main.swift -o /tmp/genesis-inspect
