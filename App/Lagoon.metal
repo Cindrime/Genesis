@@ -45,8 +45,11 @@ using namespace metal;
     if (organ==3) light += 0.47*pow(saturate(cos(6.0*3.14159265*axis+sin(t*3.4))),4.0);
     if (organ==1 || organ==5) light += 0.65;
     float3 glow = col*light+edge*rim+float3(0.34,0.52,0.53)*glint;
-    float release = ink.w > 1.5 ? 1.0-smoothstep(2.9,3.0,ink.w) : 0.0;
-    float flash = ink.w > 1.5 ? 0.065*release : max(0.,ink.w);
+    // Keep one material bound while the petals open. 2..3 marks the
+    // complete molt. Ordinary light, feeding and impacts remain in -1..1.
+    float growth = saturate(ink.w - 2.0);
+    float release = ink.w > 1.5 ? 1.0-smoothstep(0.9,1.0,growth) : 0.0;
+    float flash = ink.w > 1.5 ? 0.21 * sin(M_PI_F * growth) : max(0.,ink.w);
     glow += flash*float3(0.38,0.72,1.);
     glow = mix(glow,float3(1.,0.21,0.14),saturate(-ink.w));
     // Submerge colonies below the swimming plane in blue scattering.

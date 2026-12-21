@@ -68,14 +68,11 @@ final class Skin {
   var surface: Anatomy
   let buffer: LowLevelMesh
   let model: ModelEntity
-  var material: CustomMaterial
   private let upload = PoseUpload()
-  private var forming = false
   init(_ dna: DNA, _ high: Bool, _ material: CustomMaterial, _ imprint: Gene?) throws {
     self.imprint = imprint
     self.dna = dna
     detailed = high
-    self.material = material
     surface = Anatomy(parts: dna.anatomy() + (imprint?.crown ?? []), detailed: high)
     var desc = LowLevelMesh.Descriptor()
     desc.vertexCapacity = surface.vertices.count
@@ -109,13 +106,6 @@ final class Skin {
     surface.injury = a.injury
     surface.pose(time, a.action, a.progress, a.bend)
     upload.copy(surface.vertices, to: buffer, in: batch)
-    // Resolve the organism before transparent petals and shock waves can occlude it.
-    let withinPetals = a.transforming && a.progress < 0.9
-    if forming != withinPetals {
-      forming = withinPetals
-      material.blending = forming ? .opaque : .transparent(opacity: 1.0)
-      model.model?.materials = [material]
-    }
   }
 }
 

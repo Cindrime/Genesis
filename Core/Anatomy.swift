@@ -144,7 +144,7 @@ struct Anatomy {
     let pulse: Float
     switch action {
     case .hit: pulse = -1
-    case .molt: pulse = progress < 0.9 ? 0.21 * beat : 2 + progress
+    case .molt: pulse = 2 + progress
     case .bite, .feed: pulse = beat
     default: pulse = 0
     }
