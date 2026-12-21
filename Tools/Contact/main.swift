@@ -55,5 +55,6 @@ func trial(_ depth: Float, _ seed: UInt64) {
 
 print("depth,seed,contactTicks,deepTicks,multipleTicks,longestDeep,minRatio,endRatio")
 for depth: Float in [0, 48, 90, 132, 174] {
-  for seed in 2026...2037 { trial(depth, UInt64(seed)) }
+  let first = CommandLine.arguments.contains("--holdout") ? 4026 : 2026
+  for seed in first..<(first + 12) { trial(depth, UInt64(seed)) }
 }
