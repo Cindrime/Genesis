@@ -1,0 +1,23 @@
+# Combattimento e specializzazioni
+
+Il morso automatico prende il bersaglio più vicino. La carica raggiunge il massimo in 0,82 secondi, riduce la spinta al 58% e usa la direzione del joystick al rilascio, oppure quella della testa se il disco è a riposo. Il cono di attacco ha semiapertura di circa 61°. A carica completa l'affondo aggiunge 0,94 di portata, aumenta la componente fisica del danno del 110%, consuma 8 energia aggiuntiva e prolunga il recupero a 0,83 s. Senza energia sufficiente il colpo non parte. Lo scatto protegge per i primi 160 ms dal danno con impulso. Pressione e calore rimangono attivi.
+
+## Interazioni
+
+| Combinazione | Effetto |
+|---|---|
+| Tentacoli + elettrociti | Presa di 280 ms con paralisi di 240 ms |
+| Carapace + spine | Contraccolpo potenziato del 45% sotto 50 salute |
+| Sensori + mimetismo | +35% al danno fisico dell'agguato quando non c'è allarme |
+| Rigenerazione + carapace | Ulteriore cura di 0,8 al secondo, con relativo costo energetico |
+| Pinne + elettrociti | Propulsione di 450 ms al posto dei consueti 340 ms |
+| Tentacoli + spine | Uncini velenosi che infliggono fino a 5,4 danni prima dell'armatura in 1,8 s |
+| Elettrociti + mimetismo | Lo scatto lascia un'esca che attira per breve tempo le creature vicine e ritarda il loro attacco |
+
+Una carica elettrica di almeno l'80% può saltare dal primo bersaglio a un organismo al di fuori della scarica che si trovi entro 2,8 unità. Le discendenze esposte alle scariche possono ereditare isolamento e diventare meno agili.
+
+## Lesioni
+
+Con almeno un grado di pinne, un colpo da 7 danni effettivi o più con impulso danneggia la pinna sinistra. Il danno cumulativo è limitato al 100%. La spinta diminuisce fino al 43% e devia lateralmente. Il recupero richiede energia residua superiore a 15 e procede al 3,5% al secondo più 9,5% per grado rigenerativo. La deformazione e la cicatrice seguono il recupero.
+
+Il secondo grado di pinne propone **Getto**, per una spinta di scatto moltiplicata per 1,35, oppure **Vela**, per anticipare le virate. Le due sagome sono differenti e la scelta viene salvata.
