@@ -13,7 +13,8 @@ final class Synth: NSObject {
   private let warningTap = UIImpactFeedbackGenerator(style: .rigid)
   private let warningThump = UIImpactFeedbackGenerator(style: .heavy)
   private var warning: AlarmSequence?
-  private var interrupted = false
+  private var output = AudioOutput()
+  var onOutputSuspended: (@MainActor () -> Void)?
   private var mix = Soundscape()
   private var canStart = false
   private var retryAfter: TimeInterval = 0
@@ -23,6 +24,9 @@ final class Synth: NSObject {
     NotificationCenter.default.addObserver(
       self, selector: #selector(sessionChanged(_:)),
       name: AVAudioSession.interruptionNotification, object: nil)
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(routeChanged(_:)),
+      name: AVAudioSession.routeChangeNotification, object: nil)
 
     guard let effectsFormat = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1),
       let scoreFormat = AVAudioFormat(
@@ -72,11 +76,47 @@ final class Synth: NSObject {
 
   @objc private nonisolated func sessionChanged(_ note: Notification) {
     guard let value = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt else { return }
-    let began = value == AVAudioSession.InterruptionType.began.rawValue
-    Task { @MainActor [weak self] in
-      self?.interrupted = began
-      if began { self?.stop() }
+    deliver(
+      value == AVAudioSession.InterruptionType.began.rawValue
+        ? .interruptionBegan : .interruptionEnded)
+  }
+
+  @objc private nonisolated func routeChanged(_ note: Notification) {
+    guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt else { return }
+    let previous =
+      note.userInfo?[AVAudioSessionRouteChangePreviousRouteKey]
+      as? AVAudioSessionRouteDescription
+    let current = AVAudioSession.sharedInstance().currentRoute
+    let removed = raw == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
+    if AudioOutput.lostOutput(
+      previous: previous?.outputs.map(\.uid),
+      current: current.outputs.map(\.uid), removal: removed)
+    {
+      deliver(.deviceLost)
     }
+  }
+
+  private nonisolated func deliver(_ event: AudioOutput.Event) {
+    DispatchQueue.main.async { [weak self] in self?.suspendIfNeeded(event) }
+  }
+
+  private func suspendIfNeeded(_ event: AudioOutput.Event) {
+    guard output.receive(event) else { return }
+    engine.mainMixerNode.outputVolume = 0
+    // Discard all scheduled audio. Only a game pause cancels ongoing haptics,
+    // so a muted player can still feel the rest of a titan warning.
+    for voice in voices { voice.stop() }
+    for stem in stems {
+      stem.volume = 0
+      stem.stop()
+    }
+    engine.stop()
+    onOutputSuspended?()
+  }
+
+  func resumeByUser() {
+    retryAfter = 0
+    output.receive(.play)
   }
 
   private func cancelWarning() {
@@ -88,22 +128,29 @@ final class Synth: NSObject {
     warning = nil
   }
 
-  private func startIfNeeded() -> Bool {
-    guard canStart else { return false }
+  private func startIfNeeded(audio: Bool) -> Bool {
+    guard canStart, output.allowsPlayback(enabled: audio) else { return false }
     if engine.isRunning { return true }
     let now = ProcessInfo.processInfo.systemUptime
     guard now >= retryAfter else { return false }
     do {
+      // Respect Ring/Silent and other apps. No override to speaker on route loss.
+      let session = AVAudioSession.sharedInstance()
+      if session.category != .ambient { try session.setCategory(.ambient) }
+      try session.setActive(true)
       try engine.start()
+      engine.mainMixerNode.outputVolume = 1
       return engine.isRunning
     } catch {
+      // Do not poll activation from the display link during a call. Pause on the next
+      // main-queue turn so an in-progress World.step or screen transition can finish.
       retryAfter = now + 2
+      deliver(.activationDenied)
       return false
     }
   }
 
   func play(_ s: Sound, audio: Bool, haptic: Bool) {
-    guard !interrupted else { return }
     if let alarm = s.titanAlarm {
       cancelWarning()
       warning = AlarmSequence(alarm)
@@ -111,14 +158,13 @@ final class Synth: NSObject {
     if haptic && [.hit, .bite, .molt, .feed].contains(s) {
       feedback.impactOccurred(intensity: s == .feed ? 0.32 : 0.86)
     }
-    guard audio, startIfNeeded() else { return }
+    guard startIfNeeded(audio: audio) else { return }
     let voice = voices[s.rawValue]
     voice.scheduleBuffer(samples[s.rawValue], at: nil, options: .interrupts)
     if !voice.isPlaying { voice.play() }
   }
 
   func update(_ world: World, dt: Float, audio: Bool, haptic: Bool, volume: Float) {
-    guard !interrupted else { return }
     let sea = world.ocean
     if let alert = warning {
       if world.dead || sea.giant?.kind != alert.alarm.titan || sea.giant?.warningProgress == nil
@@ -137,7 +183,7 @@ final class Synth: NSObject {
     if haptic && warning == nil && response.pulse > 0 {
       heartbeat.impactOccurred(intensity: CGFloat(response.pulse * 0.68))
     }
-    guard audio, score.count == ScoreLayer.allCases.count, startIfNeeded() else { return }
+    guard score.count == ScoreLayer.allCases.count, startIfNeeded(audio: audio) else { return }
     for layer in ScoreLayer.allCases {
       let i = layer.rawValue
       let player = stems[i]
