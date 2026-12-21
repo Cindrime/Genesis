@@ -68,3 +68,22 @@ struct PhotoVault {
     }
   }
 }
+
+/// Widths in points within the safe area. Identical left/right gutters keep the zoom
+/// handle centred even when a new photo replaces the rotation hint with ShareLink.
+struct PhotoControls {
+  let compact: Bool
+  init(width: Double, enlargedText: Bool) {
+    compact = width < 668 || enlargedText
+  }
+  var preset: Double { compact ? 44 : 116 }
+  var zoomWidth: Double { compact ? 192 : 250 }
+  var topGutter: Double { 94 }
+  var bottomGutter: Double { compact ? 60 : 184 }
+  var minimumWidth: Double {
+    let count = Double(PhotoPose.allCases.count)
+    let top = 2 * topGutter + count * preset + (count - 1) * 3
+    let bottom = 2 * bottomGutter + zoomWidth
+    return 32 + max(top, bottom)
+  }
+}

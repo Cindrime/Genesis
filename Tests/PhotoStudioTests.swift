@@ -53,3 +53,17 @@ final class PhotoStudioTests: XCTestCase {
     XCTAssertEqual(try Data(contentsOf: unrelated), Data([5, 6]))
   }
 }
+
+extension PhotoStudioTests {
+  func testLandscapeToolbarBudgets() {
+    // Measured in points, not pixels. SwiftUI switches at xxxLarge, also covering accessibility1.
+    for width: Double in [480, 568, 667, 668, 736, 814, 932] {
+      for size in ["large", "xxxLarge", "accessibility1"] {
+        let c = PhotoControls(width: width, enlargedText: size != "large")
+        XCTAssertEqual(c.compact, width < 668 || size != "large")
+        XCTAssertGreaterThanOrEqual(c.preset, 44)
+        XCTAssertLessThanOrEqual(c.minimumWidth, width)
+      }
+    }
+  }
+}

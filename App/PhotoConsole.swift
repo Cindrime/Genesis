@@ -31,48 +31,57 @@ struct PhotoConsole: View {
   @Environment(\.dynamicTypeSize) private var textSize
   @State private var startAngle: Float?
   @GestureState private var isRotating = false
-  @State private var selected: PhotoPose?
+  @State private var adjustedManually = false
   @State private var acknowledged = false
 
   var body: some View {
     GeometryReader { bounds in
-      let compact = bounds.size.width < 668 || textSize >= .xxxLarge
+      let layout = PhotoControls(
+        width: Double(bounds.size.width), enlargedText: textSize >= .xxxLarge)
+      let compact = layout.compact
       ZStack {
         orbitPad
         if game.photoGuides { Thirds() }
         VStack(spacing: 0) {
-          HStack(spacing: 6) {
+          HStack(spacing: 0) {
             icon("chevron.backward", "Torna alla pausa") { game.screen = .pause }
-            Spacer(minLength: 0)
-            presets(compact)
-            Spacer(minLength: 0)
-            icon("grid", "Griglia dei terzi", lit: game.photoGuides) { game.photoGuides.toggle() }
-              .accessibilityValue(game.photoGuides ? "Attiva" : "Disattivata")
-            icon("arrow.counterclockwise", "Ripristina inquadratura") {
-              game.resetPhoto()
-              selected = nil
-            }
+              .frame(width: layout.topGutter, alignment: .leading)
+            Spacer(minLength: 8)
+            presets(layout)
+            Spacer(minLength: 8)
+            HStack(spacing: 6) {
+              icon("grid", "Griglia dei terzi", lit: game.photoGuides) { game.photoGuides.toggle() }
+                .accessibilityValue(game.photoGuides ? "Attiva" : "Disattivata")
+              icon("arrow.counterclockwise", "Ripristina inquadratura") {
+                game.resetPhoto()
+                adjustedManually = false
+              }
+            }.frame(width: layout.topGutter, alignment: .trailing)
           }
           Spacer(minLength: 0)
-          HStack(spacing: 10) {
-            if let file = game.exposure {
-              ShareLink(item: file) {
-                HStack(spacing: 6) {
-                  Image(systemName: "square.and.arrow.up")
-                  if !compact { Text("Esporta") }
-                }.lineLimit(1).font(.subheadline.bold()).padding(.horizontal, compact ? 0 : 13)
-                  .frame(minWidth: 44, minHeight: 44)
-                  .background(Color.tissue, in: Capsule()).foregroundStyle(Color.lagoonInk)
-              }.accessibilityLabel("Esporta ultimo scatto")
-            } else if !compact {
-              Text("Trascina per ruotare").font(.caption.weight(.medium)).lineLimit(1)
-                .padding(.horizontal, 12).padding(.vertical, 7).background(
-                  Color.lagoonInk.opacity(0.8), in: Capsule())
-            }
-            Spacer(minLength: 0)
-            zoomBar(compact)
-            Spacer(minLength: 0)
-            shutter
+          HStack(spacing: 0) {
+            ZStack(alignment: .leading) {
+              Color.clear.frame(width: 0, height: 0)
+              if let file = game.exposure {
+                ShareLink(item: file) {
+                  HStack(spacing: 6) {
+                    Image(systemName: "square.and.arrow.up")
+                    if !compact { Text("Esporta") }
+                  }.lineLimit(1).font(.subheadline.bold()).padding(.horizontal, compact ? 0 : 13)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .background(Color.tissue, in: Capsule()).foregroundStyle(Color.lagoonInk)
+                }.accessibilityLabel("Esporta ultimo scatto")
+              } else if !compact {
+                Text("Trascina per ruotare").font(.caption.weight(.medium)).lineLimit(1)
+                  .minimumScaleFactor(0.75)
+                  .padding(.horizontal, 12).padding(.vertical, 7).background(
+                    Color.lagoonInk.opacity(0.8), in: Capsule())
+              }
+            }.frame(width: layout.bottomGutter, alignment: .leading)
+            Spacer(minLength: 8)
+            zoomBar(compact).frame(width: layout.zoomWidth)
+            Spacer(minLength: 8)
+            shutter.frame(width: layout.bottomGutter, alignment: .trailing)
           }
         }.padding(.horizontal, 8).padding(.vertical, 10)
       }
@@ -107,19 +116,24 @@ struct PhotoConsole: View {
     }
   }
 
-  private func presets(_ compact: Bool) -> some View {
-    HStack(spacing: 3) {
+  private func presets(_ layout: PhotoControls) -> some View {
+    let compact = layout.compact
+    return HStack(spacing: 3) {
       ForEach(PhotoPose.allCases, id: \.self) { mode in
-        let active = mode == selected
+        let lens = mode.lens(heading: game.world.player.yaw)
+        let active =
+          !adjustedManually && game.magnification == lens.zoom && game.orbit == lens.orbit
         Button {
           game.framePhoto(mode)
-          selected = mode
+          adjustedManually = false
         } label: {
           HStack(spacing: 5) {
             Image(systemName: symbol(mode)).font(.system(size: 17))
-            if !compact { Text(mode.rawValue).font(.caption.bold()).lineLimit(1) }
+            if !compact {
+              Text(mode.rawValue).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.75)
+            }
           }
-          .padding(.horizontal, compact ? 0 : 11).frame(minWidth: 44, minHeight: 44)
+          .padding(.horizontal, compact ? 0 : 6).frame(width: layout.preset, height: 44)
           .foregroundStyle(active ? Color.lagoonInk : Color.white)
           .background(active ? Color.tissue : Color.clear, in: Capsule())
         }.accessibilityLabel(mode.rawValue)
@@ -135,13 +149,13 @@ struct PhotoConsole: View {
           .onChanged { drag in
             if startAngle == nil { startAngle = game.orbit }
             game.orbit = (startAngle ?? game.orbit) + Float(drag.translation.width) * 0.012
-            selected = nil
+            adjustedManually = true
           }
       )
       .onChange(of: isRotating) { _, active in if !active { startAngle = nil } }
       .accessibilityElement(children: .ignore).accessibilityLabel("Rotazione della fotocamera")
       .accessibilityAdjustableAction { direction in
-        selected = nil
+        adjustedManually = true
         switch direction {
         case .increment: game.orbit += Float.pi / 12
         case .decrement: game.orbit -= Float.pi / 12
@@ -155,15 +169,15 @@ struct PhotoConsole: View {
       get: { game.magnification },
       set: {
         game.magnification = $0
-        selected = nil
+        adjustedManually = true
       })
     return HStack(spacing: 9) {
-      Slider(value: zoom, in: 0.6...2).frame(maxWidth: compact ? 120 : 180).accessibilityLabel(
+      Slider(value: zoom, in: 0.6...2).frame(maxWidth: compact ? 110 : 160).accessibilityLabel(
         "Zoom"
       )
       .accessibilityValue(String(format: "%.1f×", game.magnification))
       Text(String(format: "%.1f×", game.magnification)).monospacedDigit().font(.caption.bold())
-        .lineLimit(1).minimumScaleFactor(0.75)
+        .lineLimit(1).minimumScaleFactor(0.75).layoutPriority(1)
     }.padding(.horizontal, 12).frame(minHeight: 44)
       .background(Color.lagoonInk.opacity(0.85), in: Capsule())
   }
