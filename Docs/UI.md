@@ -86,3 +86,9 @@ La galleria ricostruisce l’anatomia secondo l’ordine degli innesti. Le ferit
 Dal menu di pausa scegli **Fotocamera**. Habitat allarga la visuale, Profilo porta la camera sul fianco e Dettaglio la avvicina al muso. Le icone corrispondenti sono le onde, il pesce e la lente. Per rifinire l’inquadratura trascina il fondale e sposta il cursore dello zoom. Il reticolo divide l’immagine in terzi. Puoi nasconderlo e ripristinare l’inquadratura con i due pulsanti in alto a destra.
 
 Il pulsante bianco acquisisce una foto. Durante l’attesa la croce annulla la richiesta. Quando l’immagine è pronta puoi aprire il foglio di condivisione dall’angolo inferiore sinistro. Griglia, indicatori e comandi restano fuori dal JPEG. Salva il file prima di uscire se vuoi conservarlo. La copia locale è temporanea.
+
+## Profili e cadenza · 0.9
+
+Apri **Pausa → Opzioni**, cambia **Dettagli elevati** e riprendi la partita. Puoi provare lo stesso organismo con entrambe le preferenze. La creatura del giocatore mantiene il dettaglio alto. Il profilo più leggero riduce il dettaglio delle altre creature, il numero di colonie e le particelle.
+
+Scorri fino a **Cadenza della sessione**. Trovi le durate, gli intervalli e i ritardi separati per profilo. Il pulsante di esportazione diventa disponibile dopo il primo intervallo raccolto. Consulta la [guida al rapporto](CADENCE.md) per leggere i valori e distinguere gli intervalli di aggiornamento dalla fluidità effettiva del rendering.

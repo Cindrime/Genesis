@@ -39,3 +39,16 @@ python3 Tools/Budget/layout.py > "$work/layout.csv"
 Due esperimenti locali confrontano il formato originale con sei Float contigui e coordinate UV nello stesso buffer (packed), poi con due SIMD3 per la posa e le coordinate UV in un array separato (split). Nel secondo caso la posa occupa 32 byte dinamici più 8 statici. La configurazione proposta richiederebbe un secondo buffer in RealityKit. Il programma prova solo gli array Swift.
 
 Il benchmark è compilato da 176c447 in una cartella temporanea. Usa quattro coppie per esperimento, scambiando l’ordine a ogni ripetizione. I checksum ridotti di Tools/Cost devono coincidere in tutte le coppie. Riguardano campioni di coordinate e conteggi. Prima di adottare una rappresentazione nuova occorre confrontare ogni posizione, normale e coordinata UV e ripetere le verifiche di rendering.
+
+## Durata delle geometrie nascoste nella 0.9
+
+```sh
+python3 Tools/Budget/measure.py --retention > "$work/retention.csv"
+cmp Docs/retention-09.csv "$work/retention.csv"
+```
+
+Questa variante mantiene la simulazione di 176c447 e applica il codice di Core/SkinWindow.swift. A ogni passo osservato il programma controlla che il livello di dettaglio coincida con quello della 0.8, anche quando si ricostruisce un organismo. Prova cinque intervalli della geometria fuori campo a entrambe le frequenze teoriche. Al rientro la prima posa viene aggiornata subito, anche quando il turno periodico di quell’organismo sarebbe successivo. I campi delle [680 righe](../../Docs/retention-09.csv) sono gli stessi della prova precedente con una prima colonna aggiuntiva in secondi. Il profilo dell’app usa 1,0 s di aggiornamenti cumulativi. Durante la pausa il tempo non avanza.
+
+## Controllare le entità RealityKit
+
+In Xcode usare un simulatore temporaneo con `bash Tools/simulator.sh --performance`. Lo script fa il confronto di due preferenze grafiche usando lo stesso stato. Con Python 3 e FFmpeg eseguire `python3 Tools/Budget/simulator.py DerivedData/Checks` oppure passare il percorso dell’archivio decompresso. I file CSV contengono, nell’ordine, passo, frequenza richiesta, numero di geometrie trattenute, numero abilitato, numero a dettaglio alto e somma dei vertici abilitati. I primi valori di cadenza servono per controllare che le due distribuzioni si popolino. Il simulatore, i fermi per le schermate e i comandi automatici non rappresentano le condizioni di una sessione su dispositivo.

@@ -101,3 +101,7 @@ Il Santuario consuma energia anche mentre prepari la risalita. Sotto 22 punti di
 La guida anticipa la soglia critica di 15 e può restare visibile dopo la prima raccolta. Dopo una seconda raccolta può esserci anche abbastanza energia per tornare a rigenerare salute. Il giocatore può tenere premuto Risali e nuotare lateralmente verso il seme.
 
 La galleria rende visibili le scelte della stirpe. La stessa fase Apice può avere forme diverse in base alla sequenza degli organi e alla specializzazione delle pinne. Prima della sedicesima mutazione puoi confrontare le tappe già raggiunte. Dopo l’ultimo innesto il primo organo determina la corona.
+
+## Continuità dei controlli · 0.9
+
+Abbassare il dettaglio grafico mantiene anatomia, costi e capacità del protagonista. Anche il raggio dei sensori e degli attacchi resta invariato. Un animale fuori vista può continuare a cacciare, a ferirsi e a consumare risorse. Se riappare, la posa viene aggiornata alla prima immagine utile. La galleria e la fotocamera conservano la situazione del mare nel momento della pausa.
