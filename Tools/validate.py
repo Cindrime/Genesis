@@ -53,4 +53,11 @@ if {r["detail"] for r in mesh} != {"true", "false"}:
 for row in mesh:
     if int(row["genomes"]) != 8748 or int(row["poses"]) != 78732:
         raise ValueError(f"Incomplete anatomy coverage {row}")
-print("Opening, expeditions, ten-minute continuity and mesh matrix passed.")
+molts = read("molts", 16)
+if [int(r["rank"]) for r in molts] != list(range(1, 17)):
+    raise ValueError("Missing or repeated rank")
+if sum(int(r["transitions"]) for r in molts) != 47385:
+    raise ValueError("Incomplete mutation graph")
+if any(int(r["addedTissues"]) < int(r["transitions"]) for r in molts):
+    raise ValueError("Missing tissues")
+print("Opening, expeditions, ten-minute continuity, mesh matrix and molts passed.")

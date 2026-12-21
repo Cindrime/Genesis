@@ -20,3 +20,15 @@ swiftc -O -whole-module-optimization Core/*.swift Tools/Inspect/main.swift -o /t
 ```
 
 La matrice di Tools/Morphology analizza le anatomie di base, inclusa la variante finale priva di cronologia. LineageTests controlla separatamente le corone al sedicesimo grado con entrambe le alternative di pinne.
+
+## Presa dei tentacoli
+
+Grasp trasforma il centro della preda nello spazio locale del cacciatore. Il mantello è approssimato da un’ellisse orientata, con semiassi 0,43 e 0,69 moltiplicati per la taglia. La quota relativa segue le oscillazioni dei due animali. La punta di ciascun braccio cerca un punto diverso sull’ellisse. Una curva quadratica mantiene l’innesto sulla spalla e porta il braccio attorno al fianco durante la presa posteriore.
+
+La tensione aumenta in 85 ms, resta massima per 120 ms e si riduce nei 75 ms finali. Oltre 2,5 volte la taglia si attenua fino a zero a tre volte la taglia. La deformazione conserva la topologia. Le collisioni fra tutte le superfici restano da verificare. Il [confronto rallentato](../Media/Depth/Grasp.mp4) mostra il medesimo attacco con e senza aggancio, in tre direzioni.
+
+## Verifica delle transizioni
+
+[Tools/Molts](../Tools/Molts/main.swift) genera i 47.385 passaggi fra le 8.748 anatomie base. Per ogni passaggio rimuove una copia di ciascun tessuto preesistente dal nuovo insieme, controlla che non vi siano perdite e confronta l’elenco residuo con il criterio di germinazione del renderer. La [tabella per grado](molts.csv) esclude dal conteggio degli innesti le corone opzionali, che dipendono dalla cronologia.
+
+Il secondo controllo include anche le corone. Per ciascuno dei 111 innesti distinti, a due livelli di dettaglio, confronta 97 istanti della muta da 0 a 1,6 secondi con lo stesso tessuto adulto animato nella stessa posa. Verifica coincidenza della radice, dimensione del germoglio, posizioni finite, normali unitarie e completamento della crescita dall’80% del tempo. Le 21.534 pose isolate sono separate dalla matrice degli organismi interi.
