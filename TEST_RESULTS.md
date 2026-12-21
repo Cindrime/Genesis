@@ -32,7 +32,7 @@ La [revisione 4399244](https://github.com/Cindrime/Genesis/actions/runs/50753842
 
 Nella [seconda esecuzione](https://github.com/Cindrime/Genesis/actions/runs/50753842538) sono passate tutte e tre le attività Apple. Il percorso Release si è concluso al passo 441 con due copie identiche. Il diario appare orizzontale e il menu ha 8.360 pixel turchesi nella regione. La prova visiva separata è fallita in nuoto con 378 pixel e nel laboratorio con zero. La foto ne ha 22.456. Le sole tracce del movimento in nuoto non bastano a riconoscere la creatura.
 
-Nel simulatore Debug il processo si è riaperto due volte durante la sedicesima muta. La seconda ripresa è partita al 24% da una copia di sicurezza. Al termine sono stati verificati DNA, sedici voci nella cronologia, stato di animazione, conservazione del principale troncato e corrispondenza delle copie aggiornate. [Filmato e schermate](Media/Candidate/README.md).
+Nel simulatore Debug il processo si è riaperto due volte durante la sedicesima muta. La seconda ripresa è partita al 24% da una copia di sicurezza. Al termine sono stati verificati DNA, sedici voci nella cronologia, stato di animazione, conservazione del principale troncato e corrispondenza delle copie aggiornate. Il filmato di questa prova è conservato nella cronologia al commit b3bc9b9.
 
 La [terza esecuzione](https://github.com/Cindrime/Genesis/actions/runs/50755547940) riguarda 6379b16. Il lampo del pasto o dell’attacco viene scritto con la posa in UV1. Il materiale viene riutilizzato per pigmento. Le posizioni, le normali, UV0 e gli indici coincidono col riferimento su 2.610 record e il passo del vertice resta di 48 byte. Superati i controlli dell’impulso su tutti i vertici nelle undici pose campione per profilo. I sei CSV della regressione coincidono con quelli di 60de518 e 4399244. La verifica del prodotto iOS generico ha superato i controlli di compilazione e di pacchetto.
 
@@ -75,6 +75,10 @@ Il controllo di prima immersione non esercita la fine della muta. Il [controllo 
 In 4607b38 la pelle conserva lo stesso materiale. L’opacità e il lampo dipendono dalla frazione di crescita inviata ai vertici. Un test aggiuntivo verifica 101 punti della muta e il ritorno al riposo. Il confronto con 155202c ha verificato di nuovo le 2.610 pose, 14.902.636 vertici campionati e 2.679.984 indici. I nove controlli negativi sono stati rilevati.
 
 La [sesta esecuzione](https://github.com/Cindrime/Genesis/actions/runs/50759912545) su 4607b38 ha superato la verifica del pacchetto con Xcode 16.4 e tutti i 154 test nelle due configurazioni. Su Linux i sei CSV di `Tools/regression.sh` coincidono byte per byte con quelli della revisione 6379b16. Il controllo geometrico esclude le nuove coordinate di luce. Per queste si usano i tre test dedicati di PoseLightTests.
+
+Sul simulatore pulito il percorso Release di 4607b38 ha superato i sette controlli CoreGraphics. Il minimo di luce è 4.785 pixel, il minimo di membrana 5.480. Le copie della partita corrispondono al passo 528. Sono quindi tre le prove consecutive con il protagonista rilevato in tutti i punti, a partire da 339b53f.
+
+La prova Debug di 4607b38 ha conservato i sedici innesti dopo entrambi i riavvii. Al passo 240 rimanevano 1,2132835 secondi della muta. Ripartenza al 24%, file danneggiato isolato, due copie identiche a fine prova. Sulla registrazione originale di 71,38 s il controllo ha esaminato tutti i 3.367 fotogrammi. Il minimo è di 213 pixel luminosi, nessuna immagine sotto soglia. Il [filmato allegato](Media/Candidate/README.md) di 9,6 s ha superato il controllo su tutte le 288 immagini con un minimo di 216 pixel. Anche all’ispezione visiva l’organismo permane durante il ritiro dei petali. La dimensione di controllo è 312 × 144. Anche un effetto luminoso può contribuire alla misura. La prova non certifica la continuità in altri scenari o sul dispositivo fisico.
 
 ## Controlli degli strumenti
 

@@ -16,10 +16,18 @@ Il controllo dell’app durante il caricamento è indipendente. Usa la scena Rea
 
 Il controllo riduce l’immagine orizzontale a 312 × 144, ritaglia una regione di 162 × 86 a partire da (89, 32) e applica il criterio di luminosità della prima immersione. Segnala ogni fotogramma con meno di 50 pixel luminosi. La tinta di Apice varia con la corona e il filtro per la membrana iniziale non è adatto. Il test è specifico per questa registrazione e questa corona. I fotogrammi sono numerati da zero. L’onda, i petali e altre creature possono coprire un’assenza. Esaminare a vista il passaggio anche se il conteggio supera la soglia.
 
-Controlli negativi riproducibili nell’archivio Git. L’estratto b3bc9b9 segnala 169 e 170 su 273. La registrazione originale di 339b53f segnala 893 e 894 su 1.209.
+Il primo controllo negativo è riproducibile nell’archivio Git. L’estratto b3bc9b9 segnala 169 e 170 su 273. La registrazione grezza del simulatore per 339b53f, conservata temporaneamente in Actions, segnala 893 e 894 su 1.209.
 
 ```sh
 work=$(mktemp -d)
 git show b3bc9b9:Media/Candidate/Recovery.mp4 > "$work/prima.mp4"
 python3 Tools/ColdLaunch/continuity.py "$work/prima.mp4"
+```
+
+
+Per il filmato di 4607b38, clip.py ha inizialmente conservato 37,4 secondi. Il movimento dei materiali durante l’attesa del simulatore ha trattenuto una lunga pausa. Per replicare l’estratto di 9,6 secondi applicare anche questo taglio sul primo montaggio a 30 fotogrammi al secondo. La convalida include comunque ogni fotogramma originale prima dei tagli.
+
+```sh
+ffmpeg -i estratto.mp4 -vf "select='lt(n,174)+gte(n,1008)',setpts=N/30/TB" -c:v libx264 -preset fast -crf 14 -pix_fmt yuv420p -movflags +faststart -an finale.mp4
+python3 Tools/ColdLaunch/continuity.py finale.mp4
 ```

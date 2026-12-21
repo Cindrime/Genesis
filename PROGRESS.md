@@ -12,6 +12,7 @@
 6. Il controllo della membrana è entrato nel collaudo con cb3c5bb. La capacità delle sorgenti è stimata in 0f67bba su 136 percorsi. I 680 risultati del controllo storico sono invariati.
 7. Il controllo a34f373 ha rilevato una sparizione di due fotogrammi alla fine della muta. L’intervento 4607b38 mantiene il materiale della pelle durante il passaggio. Superati i 154 test anche con AddressSanitizer su Linux senza controllo delle perdite. I sei CSV della regressione sono identici a quelli di 6379b16. Verificata la build senza firma con Xcode 16.4.
 8. Il lettore locale 2dbbcb4 ha superato i sedici scenari sintetici. Le esportazioni reali di cadenza rimangono da raccogliere.
+9. La [prova nativa su 4607b38](https://github.com/Cindrime/Genesis/actions/runs/50759912545) ha superato i tre controlli Apple. Sette campioni su sette della prima installazione superano la verifica visiva per la terza volta consecutiva. Il test di recupero ha mantenuto tutte le sedici mutazioni. Nessun fotogramma sotto la soglia nella registrazione integrale di 3.367 immagini e nell’[estratto di 9,6 secondi](Media/Candidate/README.md). I risultati sono riferiti al simulatore.
 
 ## Prossimo intervento · Collaudo della candidata
 
