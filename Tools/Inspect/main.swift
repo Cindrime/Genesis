@@ -31,7 +31,7 @@ for frame in 0..<180 {
     let mesh = forms[k]
     let yaw = 0.28 * sin(time * 1.6)
     let points = mesh.vertices.map {
-      project($0.p, yaw) * Float(74 + k * 2) + V3(Float(k * 320 + 160), 221, 0)
+      project($0.p, yaw) * Float(70 + k) + V3(Float(k * 320 + 160), 221, 0)
     }
     let normals = mesh.vertices.map { project($0.n, yaw) }
     for i in stride(from: 0, to: mesh.indices.count, by: 3) {

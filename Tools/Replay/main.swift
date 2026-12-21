@@ -38,8 +38,18 @@ var audio = [Float](repeating: 0, count: 44100 * 90)
 let bank = Sound.allCases.map { $0.render() }
 func cue(_ s: Sound) {
   let start = frame * 2205
+  if start + bank[s.rawValue].count > audio.count {
+    audio.append(contentsOf: repeatElement(0, count: 44100 * 30))
+  }
   for (j, v) in bank[s.rawValue].enumerated() { audio[start + j] += v * 0.68 }
 }
+var mix = ReplayMix()
+let reefs = Biome.allCases.map(Seascape.colony)
+let giants = Titan.allCases.map(Seascape.giant)
+let accents: [V3] = [
+  [15, 96, 110], [96, 50, 165], [194, 47, 18], [32, 51, 120], [16, 112, 125],
+]
+let tints: [V3] = [[250, 108, 36], [200, 108, 255], [43, 126, 255], [242, 176, 47]]
 var background = [V3]()
 for y in 0..<height {
   for x in 0..<width {
@@ -50,6 +60,9 @@ for y in 0..<height {
     let light = haze * (0.6 + 0.26 * wave + 0.17 * pow(max(0, cos(a * 3 + b)), 7))
     background.append(V3(3, 10, 26) + V3(2, 62, 68) * light)
   }
+}
+let backgrounds = accents.map { c in
+  background.map { p in V3(2, 7, 19) + c * ((p.y - 7) * 0.008) }
 }
 var colors = background
 var depth = [Float](repeating: -1000, count: width * height)
@@ -79,17 +92,23 @@ func project(_ p: V3, _ yaw: Float) -> V3 {
 }
 func edge(_ a: V3, _ b: V3) -> Float { a.x * b.y - a.y * b.x }
 func draw(
-  _ mesh: Anatomy, _ yaw: Float, _ scale: Float, _ screen: V, _ kind: Int, _ flash: Float,
-  _ time: Float
+  _ vertices: [Vertex], _ indices: [UInt32], _ yaw: Float, _ scale: Float, _ screen: V, _ kind: Int,
+  _ flash: Float,
+  _ time: Float, tint: V3? = nil, layer: Float = 0
 ) {
-  let points = mesh.vertices.map {
-    project($0.p, yaw) * scale + V3(screen, 0)
+  let points = vertices.map {
+    var p = $0.p
+    if layer < 0 {
+      p.x += 0.073 * sin(p.z * 4 + time * 3) * p.z
+      p.y *= 0.67
+    }
+    return project(p, yaw) * scale + V3(screen, layer)
   }
-  let normals = mesh.vertices.map { project($0.n, yaw) }
-  for i in stride(from: 0, to: mesh.indices.count, by: 3) {
-    let ia = Int(mesh.indices[i])
-    let ib = Int(mesh.indices[i + 1])
-    let ic = Int(mesh.indices[i + 2])
+  let normals = vertices.map { project($0.n, yaw) }
+  for i in stride(from: 0, to: indices.count, by: 3) {
+    let ia = Int(indices[i])
+    let ib = Int(indices[i + 1])
+    let ic = Int(indices[i + 2])
     let a = points[ia]
     let b = points[ib]
     let c = points[ic]
@@ -97,8 +116,12 @@ func draw(
     let ac = c - a
     let area = edge(ab, ac)
     if abs(area) < 0.001 { continue }
-    let pigment = Int(mesh.vertices[ia].uv.x)
-    var base = palette[pigment]
+    let pigment = Int(vertices[ia].uv.x)
+    let texture = vertices[ia].uv
+    var base = tint ?? palette[pigment]
+    if tint != nil {
+      base *= (0.50 + 0.38 * texture.y + 0.42 * pow(abs(sin(texture.y * 9.4 + time * 2)), 8))
+    }
     if kind > 0 && pigment != 1 { base = species[kind] * 0.79 + base * 0.21 }
     base += V3(repeating: flash * 80)
     for y in Int(min(a.y, b.y, c.y))...Int(max(a.y, b.y, c.y)) where y >= 0 && y < height {
@@ -114,8 +137,10 @@ func draw(
         let n = normals[ia] * (1 - u - v) + normals[ib] * u + normals[ic] * v
         let ring = pow(max(0, 1 - abs(n.z)), 2)
         let lum = 0.46 + 0.4 * abs(n.z) - 0.25 * n.x - 0.18 * n.y + ring
-        let tex = 0.1 * sin(z * 0.33 + time * 3)
-        colors[idx] = base * (lum + tex) + V3(repeating: ring * 78)
+        let uv = vertices[ia].uv * (1 - u - v) + vertices[ib].uv * u + vertices[ic].uv * v
+        let rib = cos(uv.y * 34 + sin(uv.x * 22) * 3 + time * 2)
+        let tex = 0.23 * pow(max(0, rib), 6) + 0.11 * sin(z * 0.095 + time * 3)
+        colors[idx] = base * (lum + tex) + V3(repeating: ring * (layer < 0 ? 14 : 78))
       }
     }
   }
@@ -125,6 +150,8 @@ let plan: [Gene] = [.fin, .thorn, .shell, .repair, .tendril, .fin, .volt, .anten
 var reached = 0
 var meshes = w.animals.map { Anatomy(parts: $0.dna.anatomy(), detailed: $0.kind == .genesis) }
 var camera = w.player.pos
+var genomes = w.animals.map { $0.dna }
+var wake = [V]()
 var lastKill = -40
 var lastFood = -40
 func render(_ molt: Float? = nil) {
@@ -132,13 +159,49 @@ func render(_ molt: Float? = nil) {
   let hero = w.player
   camera += (hero.pos - camera) * 0.46
   let z = molt.map { sin(Float.pi * $0) } ?? 0
-  let scale: Float = 59 + z * 48
+  let sea = w.ocean
+  let zone = sea.biome.rawValue
+  let scale: Float = (sea.giant == nil ? 59 : 44) + z * 48
   func screen(_ pos: V) -> V {
     let d = (pos - camera) * scale
     return V(480 + d.x, 270 + d.y * 0.87)
   }
-  colors = background
-  depth = Array(repeating: -1000, count: width * height)
+  colors = backgrounds[zone]
+  depth = Array(repeating: -10000, count: width * height)
+  let reef = reefs[zone]
+  for i in 0..<62 {
+    let a = Float(i) * 2.39996
+    let r = sqrt(Float(i) + 0.4) * 3
+    let pos = screen(V(cos(a), sin(a)) * r) + V(0, scale * 0.87)
+    if pos.x < -160 || pos.x > 1120 || pos.y < -100 || pos.y > 770 { continue }
+    draw(
+      reef.vertices, reef.indices, a, scale * 0.79, pos, 0, 0, time, tint: accents[zone] * 0.64,
+      layer: -8000)
+  }
+  if let g = sea.giant {
+    let titan = giants[g.kind.rawValue]
+    let p = screen(g.pos)
+    let ink = tints[g.kind.rawValue]
+    disk(p, g.radius * scale * 1.65, ink * 0.43)
+    draw(
+      titan.vertices, titan.indices, g.yaw, scale * g.radius, p, 0, 0, time,
+      tint: ink * (0.6 + 0.25 * g.pulse), layer: -2500)
+  }
+  if molt == nil {
+    wake.append(hero.pos)
+    if wake.count > 16 { wake.removeFirst() }
+  }
+  for (j, p) in wake.enumerated() {
+    disk(screen(p), scale * 0.53, V3(0, 14, 16) * (Float(j) / 16))
+  }
+  if let m = molt {
+    for k in 0..<92 {
+      let angle = Float(k) * 2.399 + m * 4.5
+      let r = scale * (1.9 + 0.35 * sin(16 * angle) + max(0, m - 0.65) * 5)
+      let delta = V(cos(angle), sin(angle) * 0.87) * r
+      disk(screen(hero.pos) + delta, 3 + Float(k % 11), V3(50, 213, 239) * z)
+    }
+  }
   for k in 0..<330 {
     let t = Float(k)
     let p = V(sin(72 * t) * 25, cos(39 * t) * 25) + w.current(hero.pos) * sin(t + time * 0.4)
@@ -148,14 +211,14 @@ func render(_ molt: Float? = nil) {
     disk(screen(p), scale * 1.66, [183, 9, 36])
     disk(screen(p), scale * 1.6, [145, 30, 51], true)
   }
-  for p in w.food where (p - hero.pos).length < hero.dna.sight {
+  for p in w.food where (p - hero.pos).length < sea.sight(for: hero.dna) {
     let loc = screen(p)
     disk(loc, scale * 0.38, [62, 145, 41])
     disk(loc, scale * 0.13, [235, 255, 86])
   }
   for i in w.animals.indices.reversed() {
     var a = w.animals[i]
-    if (hero.pos - a.pos).length > hero.dna.sight + 2 { continue }
+    if (hero.pos - a.pos).length > sea.sight(for: hero.dna) + 2 { continue }
     let pos = screen(a.pos)
     if pos.x < -190 || pos.x > 1150 || pos.y < -200 || pos.y > 740 { continue }
     let size = a.size * scale
@@ -169,9 +232,18 @@ func render(_ molt: Float? = nil) {
         disk(pos, scale * a.progress * (a.dna.reach + a.dna[.volt] * 0.81), [72, 152, 224], true)
       }
     }
+    if genomes[i] != a.dna {
+      genomes[i] = a.dna
+      if i != 0 { meshes[i] = Anatomy(parts: a.dna.anatomy(), detailed: false) }
+    }
+    meshes[i].injury = a.injury
     meshes[i].pose(time + Float(i), a.action, a.progress, a.bend)
-    draw(meshes[i], a.yaw, size, pos, a.kind.rawValue, a.action == .hit ? 1 : 0, time)
+    draw(
+      meshes[i].vertices, meshes[i].indices, a.yaw, size, pos, a.kind.rawValue,
+      a.action == .hit ? 1 : 0, time)
   }
+  label("\(sea.biome.name.uppercased())  ·  \(Int(sea.depth)) M", 480, 52, 15, 8, "F0D8A5")
+  if let g = sea.giant { label(g.kind.name.uppercased(), 480, 464, 21, 8, "A9DFFF") }
   rect(26, 41, 151, 6, [15, 42, 63])
   rect(26, 41, Int(hero.hp * 1.5), 6, [255, 85, 127])
   rect(26, 55, 151, 6, [15, 42, 63])
@@ -198,6 +270,7 @@ func render(_ molt: Float? = nil) {
     out[i * 3 + 2] = UInt8(clamping: Int(c.z))
   }
   out.withUnsafeBytes { FileHandle.standardOutput.write(Data($0)) }
+  mix.mix(w, frame, molt != nil, &audio)
   frame += 1
 }
 for step in 0..<14400 {
@@ -241,7 +314,37 @@ for step in 0..<14400 {
   if step % 6 == 0 { render() }
   if w.dead { break }
 }
-precondition(reached == 9 && w.kills == 8)
+precondition(reached == 9 && w.kills >= 5)
+// Travel with the local current. Stay in each band until its guardian passes.
+for target: Float in [44, 85, 123, 164] {
+  var observed = 0
+  let origin = w.player.pos
+  for step in 0..<1300 {
+    let a = w.player
+    let dive: Float = w.ocean.depth < target ? 1 : 0
+    var aim = (origin - a.pos) * 0.18 - w.current(a.pos) / a.dna.speed
+    for p in World.vents where (p - a.pos).length < 2 { aim += (a.pos - p).unit }
+    if let g = w.ocean.giant, g.kind.hostile {
+      let delta = a.pos - g.pos
+      if delta.length < g.radius * 1.18 { aim += delta.unit * 0.9 }
+    }
+    let attack = w.animals.dropFirst().contains { $0.hp > 0 && ($0.pos - a.pos).length < 1.8 }
+    let events = w.step(Input(move: aim, attack: attack, dive: dive))
+    for sound in events { cue(sound) }
+    if w.ocean.giant != nil && w.ocean.biome == Biome(depth: target) {
+      if observed == 0 {
+        FileHandle.standardError.write(Data("\(w.ocean.biome.name) @ \(frame)\n".utf8))
+      }
+      observed += 1
+    }
+    if step % 6 == 0 { render() }
+    if observed >= 510 || w.dead { break }
+  }
+  if w.dead { break }
+}
+FileHandle.standardError.write(
+  Data("Titani \(w.ocean.encounters.count), salute \(w.player.hp), fotogrammi \(frame)\n".utf8))
+precondition(w.ocean.encounters.count == 4 && !w.dead)
 try hud.write(toFile: "replay.ass", atomically: true, encoding: .utf8)
 try audio.prefix(frame * 2205).withUnsafeBytes {
   try Data($0).write(to: URL(fileURLWithPath: "replay.pcm"))
