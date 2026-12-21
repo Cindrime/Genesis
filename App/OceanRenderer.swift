@@ -11,7 +11,6 @@ final class Skin {
   let buffer: LowLevelMesh
   let model: ModelEntity
   var material: CustomMaterial
-  private var lastInk: SIMD4<Float>?
   private var forming = false
   init(_ dna: DNA, _ high: Bool, _ material: CustomMaterial, _ imprint: Gene?) throws {
     self.imprint = imprint
@@ -25,6 +24,7 @@ final class Skin {
       .init(semantic: .position, format: .float3, offset: MemoryLayout<Vertex>.offset(of: \.p)!),
       .init(semantic: .normal, format: .float3, offset: MemoryLayout<Vertex>.offset(of: \.n)!),
       .init(semantic: .uv0, format: .float2, offset: MemoryLayout<Vertex>.offset(of: \.uv)!),
+      .init(semantic: .uv1, format: .float2, offset: MemoryLayout<Vertex>.offset(of: \.light)!),
     ]
     desc.vertexLayouts = [
       .init(bufferIndex: 0, bufferOffset: 0, bufferStride: MemoryLayout<Vertex>.stride)
@@ -46,33 +46,18 @@ final class Skin {
     ])
     model = ModelEntity(mesh: try MeshResource(from: mesh), materials: [material])
   }
-  func update(_ a: Animal, _ time: Float, _ tint: V3) {
+  func update(_ a: Animal, _ time: Float) {
     surface.injury = a.injury
     surface.pose(time, a.action, a.progress, a.bend)
     buffer.withUnsafeMutableBytes(bufferIndex: 0) { dst in
       surface.vertices.withUnsafeBytes { dst.copyMemory(from: $0) }
-    }
-    let flash: Float
-    switch a.action {
-    case .hit: flash = -1
-    case .molt:
-      // After the petals withdraw, fade the mantle back to its normal translucency.
-      flash = a.progress < 0.9 ? 0.21 * sin(a.progress * Float.pi) : 2 + a.progress
-    case .bite, .feed: flash = sin(a.progress * Float.pi)
-    default: flash = 0
     }
     // Resolve the organism before transparent petals and shock waves can occlude it.
     let withinPetals = a.transforming && a.progress < 0.9
     if forming != withinPetals {
       forming = withinPetals
       material.blending = forming ? .opaque : .transparent(opacity: 1.0)
-      lastInk = nil
-    }
-    let ink = SIMD4(tint, flash)
-    if ink != lastInk {
-      material.custom.value = ink
       model.model?.materials = [material]
-      lastInk = ink
     }
   }
 }
@@ -80,6 +65,13 @@ final class Skin {
 @MainActor
 final class OceanRenderer {
   let root = AnchorEntity(world: .zero)
+  private var skinMaterials: [V3: CustomMaterial] = [:]
+  private func skinMaterial(_ pigment: V3) throws -> CustomMaterial {
+    if let cached = skinMaterials[pigment] { return cached }
+    let material = try paint("chromatophore", SIMD4(pigment, 0))
+    skinMaterials[pigment] = material
+    return material
+  }
   let camera = PerspectiveCamera()
   let library: MTLLibrary
   var skins = [Int: Skin]()
@@ -327,9 +319,11 @@ final class OceanRenderer {
       let imprint = i == 0 ? world.imprint : nil
       let rebuild = skins[i]?.dna != a.dna || skins[i]?.detailed != detailed || skins[i]?.imprint != imprint
       if rebuild {
-        skins[i]?.model.removeFromParent()
-        let skin = try Skin(a.dna, detailed, paint("chromatophore", .zero), imprint)
+        let pigment = imprint?.pigment ?? colors[a.kind.rawValue]
+        let skin = try Skin(a.dna, detailed, skinMaterial(pigment), imprint)
+        // Install the new topology before detaching its predecessor.
         root.addChild(skin.model)
+        skins[i]?.model.removeFromParent()
         skins[i] = skin
       }
       guard let skin = skins[i] else { continue }
@@ -353,7 +347,7 @@ final class OceanRenderer {
         var pose = a
         if show && !a.transforming { pose.action = .idle }
         if i == 0 { skin.surface.grasp = show ? nil : world.grasp(at: time) }
-        skin.update(pose, time + Float(i), imprint?.pigment ?? colors[a.kind.rawValue])
+        skin.update(pose, time + Float(i))
       }
     }
     shell.isEnabled = changing && hero.progress < 0.9

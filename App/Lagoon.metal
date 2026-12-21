@@ -5,6 +5,8 @@ using namespace metal;
 [[visible]] void chromatophore(realitykit::surface_parameters p) {
     auto g = p.geometry();
     float4 ink = p.uniforms().custom_parameter();
+    // Read the transient light from the same vertex buffer as the pose.
+    ink.w = g.uv1().x;
     float time = p.uniforms().time();
     float t = g.uv0().y;
     int organ = int(round(g.uv0().x));

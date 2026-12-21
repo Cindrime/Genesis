@@ -8,6 +8,8 @@ struct Vertex {
   var p: V3
   var n: V3
   var uv: SIMD2<Float>
+  // Occupies the eight alignment bytes following UV0 in the 48-byte GPU stride.
+  var light = SIMD2<Float>.zero
 }
 enum Organ {
   case tissue, mantle, heart, flagellum, fin, spine, shell, tendril, mandible, sensory, iris, pupil,
@@ -139,6 +141,14 @@ struct Anatomy {
     let settle = elapsed <= 0 || elapsed > 0.12 || action == .molt
     lastTime = time
     let beat = sin(Float.pi * progress)
+    let pulse: Float
+    switch action {
+    case .hit: pulse = -1
+    case .molt: pulse = progress < 0.9 ? 0.21 * beat : 2 + progress
+    case .bite, .feed: pulse = beat
+    default: pulse = 0
+    }
+    let light = SIMD2<Float>(pulse, 0)
     let pace: Float
     switch action {
     case .idle: pace = 0.17
@@ -317,6 +327,7 @@ struct Anatomy {
               point.x *= 1 - 0.21 * scar * notch
             }
             vertices[i].p = point
+            vertices[i].light = light
             if r == 0 { vertices[i].n = -tangent }
             if r == shape.rings { vertices[i].n = tangent }
           }

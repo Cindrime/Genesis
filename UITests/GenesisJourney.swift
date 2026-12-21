@@ -28,10 +28,13 @@ final class GenesisJourney: XCTestCase {
       let pause = button("swim-pause")
       let stick = app.descendants(matching: .any)["swim-stick"].firstMatch
       XCTAssertTrue(stick.waitForExistence(timeout: 10))
+      capture("07-BeforeDrag")
       let center = stick.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
       let north = stick.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
       center.press(forDuration: 0.1, thenDragTo: north, withVelocity: .fast, thenHoldForDuration: 1.4)
       capture("02-Swim")
+      Thread.sleep(forTimeInterval: 0.65)
+      capture("08-Coast")
       pause.tap()
       _ = button("Riprendi")
       XCUIDevice.shared.orientation = .landscapeRight
@@ -51,6 +54,8 @@ final class GenesisJourney: XCTestCase {
       button("gene-1").tap()
       XCTAssertTrue(app.staticTexts["Presa a distanza · più attrito"].waitForExistence(timeout: 10))
       capture("05-Lab")
+      Thread.sleep(forTimeInterval: 0.65)
+      capture("09-Preview")
       button("lab-return").tap()
       _ = button("swim-pause")
       XCUIDevice.shared.press(.home)
