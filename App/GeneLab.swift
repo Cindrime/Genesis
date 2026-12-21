@@ -54,6 +54,9 @@ struct GeneLab: View {
               withAnimation(.easeOut(duration: 0.2)) { reader.scrollTo(g, anchor: .center) }
             }
             Text(chosen.effect).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            if dna.total == 0 {
+              Text("Impronta finale · " + chosen.crest).font(.caption.bold()).foregroundStyle(Color.tissue)
+            }
             if special {
               Picker("Specializzazione", selection: $fins) {
                 ForEach(FinPath.allCases, id: \.self) { p in
@@ -151,6 +154,11 @@ struct DiveJournal: View {
       }
       if dna[.fin] == 2 { Text("Pinne · \(dna.finPath?.rawValue ?? "Getto")").font(.footnote) }
       Divider()
+      if let imprint = w.imprint {
+        row("Impronta · " + imprint.crest, "Primo organo · " + imprint.name)
+      } else if let origin = w.history.first, w.history.count == dna.total {
+        row("Impronta a 16 gradi", origin.crest + " · " + origin.name)
+      }
       heading("Evoluzione · \(dna.total) / 16")
       if w.history.count != dna.total {
         Text("Cronologia parziale del salvataggio precedente.").font(.footnote)

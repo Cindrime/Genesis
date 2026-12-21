@@ -9,3 +9,14 @@ Le catene flessibili seguono le curve bersaglio con molle a smorzamento critico.
 La prima coordinata UV combina l'indice intero di pigmento con una frazione fra 0 e 0,38 legata alla posizione lungo l'anello. La seconda segue la lunghezza dell'organo. Lagoon.metal usa queste coordinate per una rete vascolare ancorata alla membrana e per le pulsazioni di luce. Il rasterizzatore diagnostico Swift utilizza solo l'indice intero. La composizione trasparente e la leggibilità degli organi interni richiedono una verifica con RealityKit.
 
 Per il controllo mirato eseguire `swift test --filter AnatomicalMotion`. I test controllano le normali nei due livelli di dettaglio, le due specializzazioni delle pinne, le lesioni, il ritardo dei tentacoli, la contrazione cardiaca e la propagazione della dilatazione digestiva. I limiti dei vertici sono controlli di complessità e non misurano il frame rate.
+
+## Controllo delle impronte
+
+Gli otto assetti usano la stessa anatomia a sedici gradi con pinne a Getto per isolare l'effetto del primo organo. L'atlante è una proiezione diagnostica opaca su CPU. Gli shader Apple aggiungono trasparenze e riflessi.
+
+```sh
+swiftc -O -whole-module-optimization Core/*.swift Tools/Inspect/main.swift -o /tmp/genesis-inspect
+/tmp/genesis-inspect --lineage | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1280x680 -i - -frames:v 1 Impronte.png
+```
+
+La matrice di Tools/Morphology analizza le anatomie di base, inclusa la variante finale priva di cronologia. LineageTests controlla separatamente le corone al sedicesimo grado con entrambe le alternative di pinne.

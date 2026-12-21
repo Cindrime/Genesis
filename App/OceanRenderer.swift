@@ -5,17 +5,19 @@ import UIKit
 @MainActor
 final class Skin {
   let dna: DNA
+  let imprint: Gene?
   let detailed: Bool
   var surface: Anatomy
   let buffer: LowLevelMesh
   let model: ModelEntity
   var material: CustomMaterial
   var last: Float = -10
-  init(_ dna: DNA, _ high: Bool, _ material: CustomMaterial) throws {
+  init(_ dna: DNA, _ high: Bool, _ material: CustomMaterial, _ imprint: Gene?) throws {
+    self.imprint = imprint
     self.dna = dna
     detailed = high
     self.material = material
-    surface = Anatomy(parts: dna.anatomy(), detailed: high)
+    surface = Anatomy(parts: dna.anatomy() + (imprint?.crown ?? []), detailed: high)
     var desc = LowLevelMesh.Descriptor()
     desc.vertexCapacity = surface.vertices.count
     desc.vertexAttributes = [
@@ -188,7 +190,8 @@ final class OceanRenderer {
     let pulse = mode == .molt ? sin(Float.pi * hero.progress) : 0
     let desired: Float
     if show {
-      desired = (5.28 - 0.44 * pulse) * hero.size
+      let clearance: Float = world.imprint == nil ? 5.28 : 6.32
+      desired = (clearance - 0.44 * pulse) * hero.size
     } else if photo {
       desired = 5.8 * hero.size / min(2, max(0.6, magnification))
     } else {
@@ -218,10 +221,11 @@ final class OceanRenderer {
       }
       let existing = skins[i]?.detailed ?? false
       let detailed = i == 0 || (high && (a.pos - hero.pos).length < (existing ? 4.65 : 3.65))
-      if skins[i]?.dna != a.dna || skins[i]?.detailed != detailed {
+      let imprint = i == 0 ? world.imprint : nil
+      if skins[i]?.dna != a.dna || skins[i]?.detailed != detailed || skins[i]?.imprint != imprint {
         let old = skins[i]?.surface.parts ?? []
         skins[i]?.model.removeFromParent()
-        let skin = try Skin(a.dna, detailed, paint("chromatophore", .zero))
+        let skin = try Skin(a.dna, detailed, paint("chromatophore", .zero), imprint)
         if i == 0 && mode == .molt && a.dna.total > 0 {
           for (index, part) in skin.surface.parts.enumerated() where !old.contains(part) {
             skin.surface.budding.insert(index)
@@ -243,7 +247,7 @@ final class OceanRenderer {
       {
         var pose = a
         if show && mode != .molt { pose.action = .idle }
-        skin.update(pose, time + Float(i), colors[a.kind.rawValue])
+        skin.update(pose, time + Float(i), imprint?.pigment ?? colors[a.kind.rawValue])
       }
     }
     shell.isEnabled = mode == .molt
