@@ -18,11 +18,31 @@ using namespace metal;
     if (organ==5) col = float3(0.61,0.43,1.)*(1.3+0.6*sin(time*12.));
     if (organ==6) col = float3(0.28,0.56,0.75);
     if (organ==7) col = float3(0.42,1.,0.49);
-    float vein = pow(saturate(0.5+0.5*sin(37.*t+4.*n.x+sin(7.*n.z)-time)),9.);
-    float flux = pow(saturate(cos(7.*t-time*2.7)),6.);
-    float light = 0.18 + 0.44*saturate(n.y)+rim*1.35+vein*0.23+flux*0.22;
+    // uv.x carries an integer tissue id and a folded coordinate from one flank to the other.
+    // The branching field stays anchored on the skin while a pulse travels down it.
+    float flank = abs(fract(g.uv0().x)/0.19-1.0);
+    float axis = flank + 0.045*sin(t*16.0+flank*3.0);
+    float trunk = 1.0-smoothstep(0.0,0.043,abs(axis-0.45));
+    float path = abs(axis-0.45);
+    float branching = t*6.0 - 1.36*path;
+    float rib = abs(fract(branching+0.5)-0.5);
+    float twig = abs(fract(2.0*branching+2.6*path+0.5)-0.5);
+    float capillary = (1.0-smoothstep(0.006,0.056,twig))*smoothstep(0.0,0.22,path);
+    float vein = max(trunk,0.76*(1.0-smoothstep(0.01,0.076,rib)))+0.36*capillary;
+    vein *= smoothstep(0.0,0.21,t)*(1.0-smoothstep(0.82,1.0,t));
+    float flux = pow(saturate(cos(7.5*t+2.0*path-time*3.1)),6.0);
+    float3 key = normalize(float3(-0.45,0.86,0.26));
+    float fill = 0.16+0.45*saturate(dot(n,key));
+    float glint = pow(saturate(dot(n,normalize(float3(-0.29,0.95,0.41)))),27.0);
+    float light = fill+rim*1.1+flux*0.16;
+    float3 edge = float3(0.28,0.36,0.38);
+    if (organ==0 || organ==2 || organ==6) {
+        light += vein*(0.26+flux*0.95);
+        edge += float3(0.23,0.13,0.28)*sin(float3(1.,3.,5.)+7.0*rim+3.0*axis);
+    }
+    if (organ==3) light += 0.47*pow(saturate(cos(6.0*3.14159265*axis+sin(t*3.4))),4.0);
     if (organ==1 || organ==5) light += 0.65;
-    float3 glow = col*light+float3(0.2,0.38,0.38)*rim;
+    float3 glow = col*light+edge*rim+float3(0.34,0.52,0.53)*glint;
     glow += max(0.,ink.w)*float3(0.38,0.72,1.);
     glow = mix(glow,float3(1.,0.21,0.14),saturate(-ink.w));
     // Submerge colonies below the swimming plane in blue scattering.
@@ -30,7 +50,11 @@ using namespace metal;
     float3 fog = float3(0.008,0.058,0.093);
     glow = mix(glow,fog,depth*0.94);
     p.surface().set_emissive_color(half3(glow));
-    p.surface().set_opacity(half(organ==6 ? 0.35 : (organ==0 || organ==2 ? 0.72+0.28*rim : 1.)));
+    float opacity = 1.0;
+    if (organ==0) opacity = saturate(0.44+0.46*rim+0.18*vein);
+    if (organ==2) opacity = saturate(0.68+0.24*rim+0.08*vein);
+    if (organ==6) opacity = 0.19+0.32*rim+0.16*vein;
+    p.surface().set_opacity(half(opacity));
 }
 [[visible]] void trench(realitykit::surface_parameters p) {
     float2 q = p.geometry().world_position().xz;

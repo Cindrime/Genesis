@@ -1,0 +1,11 @@
+# Anatomia e cinematica
+
+Il profilo di ogni tessuto viene calcolato una volta in coordinate locali. Il mantello, gli organi interni, gli occhi e le appendici usano sezioni diverse. I dettagli più piccoli hanno meno anelli. Le pinne del secondo grado si distinguono per apertura e spessore in base alla scelta tra Vela e Getto.
+
+La posa applica una deformazione comune lungo la colonna, poi il gesto locale di ogni tessuto. Le branchie si aprono progressivamente, il cuore si contrae anche a riposo e l'ingestione propaga una dilatazione lungo il tubo digerente. L'attacco apre le mandibole e chiude le estremità dei tentacoli verso la linea mediana. La presa meccanica dipende dalla simulazione. La posa non risolve il contatto fra ogni vertice e il corpo della preda.
+
+Le catene flessibili seguono le curve bersaglio con molle a smorzamento critico. Il vincolo di lunghezza viene proiettato a partire dalla radice. Dopo una pausa superiore a 120 ms o durante la muta, la catena riparte dalla curva bersaglio. Le sezioni sono orientate lungo le tangenti deformate e le normali sono ricostruite dalle differenze centrali. La lesione laterale accorcia le pinne sinistre, incide il mantello e si ritira durante la guarigione. Restano superfici sovrapposte alle radici, da esaminare nelle pose estreme.
+
+La prima coordinata UV combina l'indice intero di pigmento con una frazione fra 0 e 0,38 legata alla posizione lungo l'anello. La seconda segue la lunghezza dell'organo. Lagoon.metal usa queste coordinate per una rete vascolare ancorata alla membrana e per le pulsazioni di luce. Il rasterizzatore diagnostico Swift utilizza solo l'indice intero. La composizione trasparente e la leggibilità degli organi interni richiedono una verifica con RealityKit.
+
+Per il controllo mirato eseguire `swift test --filter AnatomicalMotion`. I test controllano le normali nei due livelli di dettaglio, le due specializzazioni delle pinne, le lesioni, il ritardo dei tentacoli, la contrazione cardiaca e la propagazione della dilatazione digestiva. I limiti dei vertici sono controlli di complessità e non misurano il frame rate.
