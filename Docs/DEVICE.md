@@ -4,7 +4,15 @@
 
 ## Preparazione
 
-Usare un Mac con Xcode 16 o successivo, SDK iOS 18 o successivo e un iPhone 14 Pro Max associato. Verificare che il sistema del telefono sia supportato da Xcode. Annotare revisione Git, build, versione iOS, stato della batteria, luminosità, temperatura ambiente e impostazioni di risparmio. Non registrare identificatori personali. Usare il target **Genesis** e lo schema **Genesis** in Release con firma locale autorizzata. Lo schema **GenesisJourney** serve ai test su simulatore. Nessun caricamento esterno è necessario.
+Usare un Mac con Xcode 16 o successivo, SDK iOS 18 o successivo e un iPhone 14 Pro Max associato. Verificare che il sistema del telefono sia supportato da Xcode. Annotare revisione Git, build, versione iOS, stato della batteria, luminosità, temperatura ambiente e impostazioni di risparmio. Non registrare identificatori personali. Usare il target **Genesis** con firma locale autorizzata e scegliere lo schema **GenesisDevice**. Selezionare come destinazione il telefono associato. Nessun caricamento esterno è necessario.
+
+| Schema | Uso |
+|---|---|
+| GenesisDevice | **Product → Run** esegue Release senza LLDB. **Product → Profile** apre Instruments in Release, senza ereditare argomenti o variabili di Run. |
+| Genesis | Il comando Run usa Debug per lo sviluppo. |
+| GenesisJourney | La prova di prima installazione usa il simulatore temporaneo in Release. |
+
+Prima della prova verificare che la destinazione scelta in Xcode sia l’iPhone fisico. Il nome dello schema non vincola la destinazione. Il comando `./Tools/check.sh` compila GenesisDevice per iOS generico senza firma e controlla la destinazione del pacchetto e dell’eseguibile. Non installa l’app e non effettua misure. Il controllo `python3 Tools/Device/scheme.py` altera solo copie temporanee degli schemi per accertare che il verificatore rilevi dieci regressioni di configurazione.
 
 Usare un telefono di prova o preservare prima la partita attuale. Non cancellare l’app per simulare una prima installazione se contiene dati da mantenere. Le prove di danneggiamento sono riservate al simulatore temporaneo di Tools/simulator.sh.
 

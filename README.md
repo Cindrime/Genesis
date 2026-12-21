@@ -113,7 +113,7 @@ Eseguire questo comando dalla radice del ramo feature/living-abyss.
 ./Tools/check.sh
 ```
 
-Con Xcode selezionato lo script prova anche la build Release per iOS generico senza firma. Per l'installazione locale aprire Genesis.xcodeproj, selezionare il target Genesis e il team personale in Signing & Capabilities. L'identificatore provvisorio it.cindrime.genesis può richiedere un suffisso univoco. Selezionare l'iPhone abbinato con modalità sviluppatore e avviare Run. Nessuna pubblicazione è necessaria.
+Con Xcode selezionato lo script prova anche la build Release per iOS generico senza firma. Per l'installazione locale aprire Genesis.xcodeproj, selezionare il target Genesis e il team personale in Signing & Capabilities. L'identificatore provvisorio it.cindrime.genesis può richiedere un suffisso univoco. Per il [collaudo sul telefono](Docs/DEVICE.md) scegliere lo schema **GenesisDevice**, selezionare l’iPhone abbinato con modalità sviluppatore e avviare Run. Sia Run sia Profile usano Release. Lo schema Genesis mantiene Run in Debug. Nessuna pubblicazione è necessaria.
 
 Il pacchetto Swift nella radice serve ai test del nucleo indipendente. Aprire il progetto Xcode per l'app. Il ramo main contiene solo l'inizializzazione. Per scaricare il progetto eseguire `git clone -b feature/living-abyss https://github.com/Cindrime/Genesis.git` in una directory libera.
 
@@ -301,6 +301,7 @@ python3 Tools/ColdLaunch/check.py DerivedData/Checks/Journey
 ./Tools/simulator.sh --restart
 python3 Tools/ColdLaunch/continuity.py DerivedData/Checks/Recovery.mp4
 python3 Tools/Device/test.py
+python3 Tools/Device/scheme.py
 ```
 
 Il percorso Release usa CoreGraphics per controllare i sette fotogrammi. La seconda lettura dei PNG e la verifica del filmato richiedono FFmpeg e FFprobe. Le procedure creano simulatori temporanei separati. Usare una cartella DerivedData nuova per ciascuna esecuzione. Il percorso Release usa lo schema GenesisJourney, senza argomenti o partite iniettate nell’app. L’altro test usa lo schema Genesis in Debug con una muta predisposta. Il workflow accetta i marcatori `[journey] [simulator] [restart]` sul ramo di sviluppo quando cambiano i percorsi osservati. Le misure su disco sono riproducibili con [SaveTiming](Tools/SaveTiming/README.md).

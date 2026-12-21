@@ -8,6 +8,7 @@
 - Ripristino del comando di profondità ancora premuto e annullamento della carica dopo un’interruzione. Ripresa volontaria dell’audio dopo la perdita delle cuffie.
 - Il segnale luminoso segue la posa dei vertici. Un comando Metal coordina la consegna di corpi e particelle a RealityKit. Il controllo delle schermate distingue la membrana iniziale dai nuotatori blu.
 - La pelle conserva lo stesso materiale durante l’apertura dei petali. Aggiunti il controllo fotogramma per fotogramma del recupero e la lettura locale dei rapporti di cadenza.
+- Aggiunto GenesisDevice per Run e Profile in Release senza LLDB, con verifica della piattaforma iOS nel pacchetto e nel file eseguibile.
 - Schemi condivisi Genesis e GenesisJourney, verifica del pacchetto Release e manifesto privacy. Compilazione senza firma, nessuna distribuzione. Collaudo fisico ancora aperto.
 
 ## 0.9.0 in sviluppo · Profili e movimento
