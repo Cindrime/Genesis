@@ -1,18 +1,23 @@
 import Combine
 import RealityKit
 import SwiftUI
+import UIKit
 
-enum Screen { case menu, swim, pause, genes, molt, lost }
+enum Screen { case menu, swim, pause, genes, molt, lost, photo }
 
 @MainActor final class Game: NSObject, ObservableObject {
   var world = World(seed: 2026)
   @Published var screen = Screen.menu
   @Published var error: String?
   @Published var saved = false
+  private var profile = FrameGuide()
+  private var nextPowerCheck: TimeInterval = 0
+  @Published private(set) var energySaving = false
+  var effectiveHigh: Bool { high && !energySaving }
   @Published var high = !UserDefaults.standard.bool(forKey: "eco") {
     didSet {
       UserDefaults.standard.set(!high, forKey: "eco")
-      link?.preferredFramesPerSecond = high ? 60 : 30
+      link?.preferredFramesPerSecond = effectiveHigh ? 60 : 30
     }
   }
   @Published var audio = !UserDefaults.standard.bool(forKey: "mute") {
@@ -21,16 +26,27 @@ enum Screen { case menu, swim, pause, genes, molt, lost }
       if !audio { synth.stop() }
     }
   }
+  @Published var scoreVolume =
+    UserDefaults.standard.object(forKey: "score.volume") as? Float ?? 0.75
+  {
+    didSet { UserDefaults.standard.set(scoreVolume, forKey: "score.volume") }
+  }
   @Published var haptics = !UserDefaults.standard.bool(forKey: "quiet") {
     didSet { UserDefaults.standard.set(!haptics, forKey: "quiet") }
   }
+  @Published var magnification: Float = 1
+  @Published private(set) var exposure: URL?
+  @Published private(set) var capturing = false
+  @Published private(set) var mutation: Gene?
   var input = Input()
   var orbit: Float = 0
   private let synth = Synth()
+  private weak var view: ARView?
   private var renderer: OceanRenderer?
   private var link: CADisplayLink?
   private var previous: CFTimeInterval = 0
   private var accumulator: Float = 0
+  private var lastRefresh = 0
   private var nextSave = 600
   private let file = URL.documentsDirectory.appending(path: "ocean-v1.json")
   override init() {
@@ -38,56 +54,120 @@ enum Screen { case menu, swim, pause, genes, molt, lost }
     if let data = try? Data(contentsOf: file), let run = Archive.restore(data), !run.dead {
       saved = true
       world = run
+      mutation = run.history.last
+      world.cancelCharge()
     }
   }
   func attach(_ view: ARView) {
+    self.view = view
     do { renderer = try OceanRenderer(view) } catch {
       DispatchQueue.main.async { self.error = error.localizedDescription }
       return
     }
     link?.invalidate()
     let display = CADisplayLink(target: self, selector: #selector(frame(_:)))
-    display.preferredFramesPerSecond = high ? 60 : 30
+    display.preferredFramesPerSecond = effectiveHigh ? 60 : 30
     display.add(to: .main, forMode: .common)
     link = display
   }
+  func detach(_ target: ARView) {
+    guard view === target else { return }
+    link?.invalidate()
+    link = nil
+    renderer = nil
+    synth.stop()
+  }
   func save() {
+    nextSave = world.tick + 600
     do {
       try Archive.pack(world).write(to: file, options: .atomic)
       saved = !world.dead
-      nextSave = world.tick + 600
     } catch { self.error = error.localizedDescription }
   }
   func start(fresh: Bool) {
     if fresh {
       world = World(seed: UInt64.random(in: 1...UInt64.max))
       world.animals[0].play(.molt, 1.6)
-      orbit = 0
+      mutation = nil
       synth.play(.molt, audio: audio, haptic: haptics)
       save()
     }
-    screen = fresh ? .molt : .swim
+    orbit = 0
+    accumulator = 0
+    screen = world.player.action == .molt && world.player.remaining > 0 ? .molt : .swim
     input = Input()
     nextSave = world.tick + 600
+    lastRefresh = world.tick
+  }
+  private func suspendControls() {
+    input = Input()
+    world.cancelCharge()
+    synth.stop()
   }
   func pause() {
     if screen == .swim || screen == .genes || screen == .molt {
-      input = Input()
+      suspendControls()
       screen = world.dead ? .lost : .pause
       save()
     }
     synth.stop()
   }
-  func evolve(_ gene: Gene) {
-    guard world.evolve(gene) else { return }
+  func lab() {
+    guard !world.dead else { return }
+    suspendControls()
+    orbit = 0
+    screen = .genes
+  }
+  func photo() {
+    suspendControls()
+    exposure = nil
+    magnification = 1
+    orbit = 0
+    screen = .photo
+  }
+  func capture() {
+    guard screen == .photo, !capturing, let view else { return }
+    capturing = true
+    view.snapshot(saveToHDR: false) { [weak self] image in
+      Task { @MainActor in
+        guard let self else { return }
+        self.capturing = false
+        guard self.screen == .photo else { return }
+        guard let bits = image?.jpegData(compressionQuality: 0.96) else {
+          self.error = "Scatto non disponibile. Riprova."
+          return
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(
+          "Genesis-\(UUID().uuidString).jpg")
+        do {
+          try bits.write(to: url, options: .atomic)
+          self.exposure = url
+        } catch { self.error = error.localizedDescription }
+      }
+    }
+  }
+  func evolve(_ gene: Gene, fins: FinPath) {
+    guard screen == .genes, world.evolve(gene, fins: fins) else { return }
+    mutation = gene
     screen = .molt
     orbit = 0
     synth.play(.molt, audio: audio, haptic: haptics)
     save()
   }
   @objc func frame(_ display: CADisplayLink) {
-    let dt = min(0.066, Float(display.timestamp - previous))
+    let dt = previous == 0 ? Float(1.0 / 60) : min(0.066, Float(display.timestamp - previous))
     previous = display.timestamp
+    if display.timestamp >= nextPowerCheck {
+      nextPowerCheck = display.timestamp + 2
+      let info = ProcessInfo.processInfo
+      let hot = info.thermalState == .critical || info.thermalState == .serious
+      let reduced = profile.reduced(
+        at: display.timestamp, hot: hot, lowPower: info.isLowPowerModeEnabled)
+      if energySaving != reduced {
+        energySaving = reduced
+        display.preferredFramesPerSecond = effectiveHigh ? 60 : 30
+      }
+    }
     guard screen != .pause && screen != .lost else { return }
     if screen == .swim {
       accumulator += dt
@@ -97,12 +177,16 @@ enum Screen { case menu, swim, pause, genes, molt, lost }
         accumulator -= 1 / 60
       }
       if world.dead && world.player.remaining == 0 {
+        suspendControls()
         screen = .lost
         save()
       } else if world.tick >= nextSave {
         save()
       }
-      if world.tick % 3 == 0 { objectWillChange.send() }
+      if world.tick - lastRefresh >= 3 {
+        lastRefresh = world.tick
+        objectWillChange.send()
+      }
     } else if screen == .molt {
       world.animals[0].remaining = max(0, world.player.remaining - dt)
       orbit = world.player.progress * 2 * Float.pi
@@ -111,8 +195,16 @@ enum Screen { case menu, swim, pause, genes, molt, lost }
         input = Input()
       }
     }
-    do { try renderer?.draw(world, mode: screen, high: high, dt: dt, orbit: orbit) } catch {
+    if screen == .swim || screen == .molt {
+      synth.update(world, dt: dt, audio: audio, haptic: haptics, volume: scoreVolume)
+    }
+    do {
+      try renderer?.draw(
+        world, mode: screen, high: effectiveHigh, dt: dt, orbit: orbit, magnification: magnification
+      )
+    } catch {
       self.error = error.localizedDescription
+      suspendControls()
       link?.invalidate()
     }
   }
@@ -120,10 +212,12 @@ enum Screen { case menu, swim, pause, genes, molt, lost }
 
 struct OceanView: UIViewRepresentable {
   let game: Game
+  func makeCoordinator() -> Game { game }
   func makeUIView(context: Context) -> ARView {
     let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
     game.attach(view)
     return view
   }
+  static func dismantleUIView(_ uiView: ARView, coordinator: Game) { coordinator.detach(uiView) }
   func updateUIView(_ uiView: ARView, context: Context) {}
 }

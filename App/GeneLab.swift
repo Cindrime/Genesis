@@ -1,0 +1,230 @@
+import SwiftUI
+
+struct GeneLab: View {
+  @ObservedObject var game: Game
+  @State private var chosen = Gene.fin
+  @State private var fins = FinPath.jet
+  @State private var lastAngle: Float = 0
+  private var w: World { game.world }
+  private var dna: DNA { w.player.dna }
+  private var special: Bool { chosen == .fin && dna[.fin] == 1 }
+  private var offer: MutationOffer {
+    MutationOffer(chosen, dna: dna, mass: w.mass, kills: w.kills, goal: w.requiredKills)
+  }
+  private var newPair: String? {
+    guard dna[chosen] == 0 else { return nil }
+    var next = dna
+    next.ranks[chosen.rawValue] += 1
+    return next.synergies.first { !dna.synergies.contains($0) }
+  }
+  var body: some View {
+    GeometryReader { geo in
+      HStack(spacing: 4) {
+        VStack(alignment: .leading, spacing: 4) {
+          Button("‹   Ritorna") { game.screen = .swim }
+          Color.clear.contentShape(Rectangle()).gesture(
+            DragGesture().onChanged { game.orbit = lastAngle + Float($0.translation.width) * 0.018 }
+              .onEnded { _ in lastAngle = game.orbit })
+          Text(dna.title).font(.title2)
+          Text("Trascina per ruotare").font(.caption).foregroundStyle(Color.tissue)
+        }.padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
+        ScrollViewReader { reader in
+          VStack(alignment: .leading, spacing: 8) {
+            HStack {
+              Text("BIOMASSA   \(w.mass)").foregroundStyle(Color.tissue)
+              Spacer()
+              Text("PREDE   \(w.kills)")
+            }.font(.caption.bold()).tracking(1.5)
+            ScrollView {
+              LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                ForEach(Gene.allCases, id: \.self) { g in
+                  Button {
+                    chosen = g
+                  } label: {
+                    HStack(spacing: 5) {
+                      Text(g.name).minimumScaleFactor(0.7).lineLimit(1)
+                      Spacer(minLength: 0)
+                      Text("\(dna.ranks[g.rawValue])/2").font(.caption2.monospacedDigit())
+                    }
+                  }.buttonStyle(Glass(active: chosen == g)).id(g)
+                }
+              }.padding(1)
+            }
+            .onChange(of: chosen) { _, g in
+              withAnimation(.easeOut(duration: 0.2)) { reader.scrollTo(g, anchor: .center) }
+            }
+            Text(chosen.effect).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            if special {
+              Picker("Specializzazione", selection: $fins) {
+                ForEach(FinPath.allCases, id: \.self) { p in
+                  Text(p == .jet ? "Getto · Scatto" : "Vela · Virata").tag(p)
+                }
+              }.pickerStyle(.segmented)
+            } else if let newPair {
+              Text("Sinergia · \(newPair)").font(.caption.bold()).foregroundStyle(Color.tissue)
+            }
+            Button {
+              game.evolve(chosen, fins: fins)
+            } label: {
+              Text(offer.prompt).frame(maxWidth: .infinity)
+            }.buttonStyle(Glass(active: offer.ready)).disabled(!offer.ready)
+          }.padding(13).frame(width: geo.size.width * 0.52).lagoonPanel()
+        }
+      }
+    }.padding(.vertical, 10)
+      .onAppear { chosen = Gene.allCases.first(where: { dna[$0] < 2 }) ?? .fin }
+  }
+}
+
+private enum JournalPage: String, CaseIterable {
+  case life = "Stirpe"
+  case atlas = "Atlante"
+  case controls = "Comandi"
+  case settings = "Opzioni"
+}
+
+struct DiveJournal: View {
+  @ObservedObject var game: Game
+  @State private var page = JournalPage.life
+  private var w: World { game.world }
+  private var dna: DNA { w.player.dna }
+  var body: some View {
+    HStack(spacing: 14) {
+      VStack(alignment: .leading, spacing: 12) {
+        Text("PAUSA").tracking(4).font(.caption.bold()).foregroundStyle(Color.tissue)
+        Text(dna.title).font(.title3.bold())
+        Text(w.ocean.biome.name).font(.subheadline)
+        Spacer(minLength: 6)
+        action("Riprendi", "play.fill", active: true) { game.start(fresh: false) }
+        action("Fotocamera", "camera") { game.photo() }
+        action("Menu", "house") { game.screen = .menu }
+      }.padding(16).frame(width: 198).lagoonPanel()
+      VStack(spacing: 8) {
+        Picker("Diario", selection: $page) {
+          ForEach(JournalPage.allCases, id: \.self) { section in Text(section.rawValue).tag(section)
+          }
+        }.pickerStyle(.segmented)
+        ScrollView {
+          VStack(alignment: .leading, spacing: 13) {
+            switch page {
+            case .life: lineage
+            case .atlas: atlas
+            case .controls: manual
+            case .settings: preferences
+            }
+          }.padding(4).frame(maxWidth: .infinity, alignment: .leading)
+        }.id(page)
+      }.padding(13).frame(maxWidth: 580).lagoonPanel()
+    }.padding(12)
+  }
+  private func action(
+    _ label: String, _ icon: String, active: Bool = false, perform: @escaping () -> Void
+  ) -> some View {
+    Button(action: perform) {
+      Label(label, systemImage: icon).frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .buttonStyle(Glass(active: active))
+  }
+  private func heading(_ title: String) -> some View {
+    Text(title.uppercased()).font(.caption.bold()).tracking(1.5).foregroundStyle(Color.tissue)
+  }
+  private func row(_ title: String, _ value: String) -> some View {
+    VStack(alignment: .leading, spacing: 3) {
+      Text(title).font(.subheadline.bold())
+      Text(value).font(.footnote).foregroundStyle(.white.opacity(0.84)).fixedSize(
+        horizontal: false, vertical: true)
+    }
+  }
+  private var lineage: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      heading("Il tuo ciclo")
+      Text("\(Int(w.clock)) s   ·   \(w.kills) prede   ·   \(Int(w.ocean.deepest)) m di profondità")
+        .font(.subheadline.monospacedDigit())
+      Text("Profondità sicura fino a \(Int(w.safeDepth)) m").font(.footnote)
+      if !dna.synergies.isEmpty {
+        row("Sinergie attive", dna.synergies.joined(separator: "   ·   "))
+      }
+      if dna[.fin] == 2 { Text("Pinne · \(dna.finPath?.rawValue ?? "Getto")").font(.footnote) }
+      Divider()
+      heading("Evoluzione · \(dna.total) / 16")
+      if w.history.count != dna.total {
+        Text("Cronologia parziale del salvataggio precedente.").font(.footnote)
+      }
+      if dna.total == 0 { Text("Raccogli quattro semi per la prima mutazione.").font(.footnote) }
+      if w.history.count == dna.total {
+        ForEach(LineageStep.trace(w.history)) { step in
+          HStack {
+            Text(String(format: "%02d", step.id + 1)).monospacedDigit().foregroundStyle(
+              Color.tissue)
+            Text("\(step.gene.name)  ·  \(step.rank)")
+            Spacer()
+            if let arrival = step.arrival { Text(arrival).foregroundStyle(Color.tissue) }
+          }.font(.footnote)
+        }
+      } else {
+        ForEach(Gene.allCases.filter { dna[$0] > 0 }, id: \.self) { gene in
+          Text("\(gene.name) · \(Int(dna[gene]))").font(.footnote)
+        }
+      }
+    }
+  }
+  private var atlas: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      heading("Fauna osservata · \(w.discoveries.count) / \(Species.allCases.count-1)")
+      if w.discoveries.isEmpty { Text("Avvicinati ad altre forme di vita.").font(.footnote) }
+      ForEach(w.discoveries, id: \.self) { species in
+        row(species.displayName, species.fieldNote)
+      }
+      Divider()
+      heading("Titani · \(w.ocean.encounters.count) / \(Titan.allCases.count)")
+      ForEach(Biome.allCases, id: \.self) { biome in
+        if let titan = biome.guardian {
+          row(biome.name, w.ocean.encounters.contains(titan) ? titan.name : "Presenza sconosciuta")
+        }
+      }
+      Divider()
+      heading("Ecosistema")
+      Text("Nuovi nati · \(w.ecology?.births ?? 0)").font(.footnote)
+    }
+  }
+  private var manual: some View {
+    VStack(alignment: .leading, spacing: 11) {
+      row(
+        "Nuoto e immersione",
+        "Usa il disco a sinistra. Tieni premuti i pulsanti ↑ e ↓ per cambiare profondità. Oltre \(Int(w.safeDepth)) m la pressione ti ferisce."
+      )
+      row(
+        "Caccia",
+        "Tieni premuto il mirino per mordere. Con gli elettrociti, il fulmine attiva la scarica.")
+      row(
+        "Affondo",
+        "Tieni premuto ↗ per caricare, mira con il disco e rilascia ↗. Lo scatto » aiuta a schivare."
+      )
+      row(
+        "Nutrimento",
+        "Assimila i semi verdi. Evita le sorgenti rosse e risali quando la pressione diventa critica."
+      )
+      row(
+        "Mutazioni",
+        "Apri Evolvi per spendere biomassa. Per Predominio servono cinque gradi e due prede. Per Apice servono nove gradi e cinque prede."
+      )
+    }
+  }
+  private var preferences: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Toggle("Dettagli elevati", isOn: $game.high)
+      Text(game.effectiveHigh ? "Obiettivo · 60 fotogrammi/s" : "Obiettivo · 30 fotogrammi/s")
+        .font(.caption).foregroundStyle(Color.tissue)
+      if game.energySaving && game.high {
+        Text("Dettagli ridotti per temperatura o risparmio energetico.").font(.caption)
+      }
+      Toggle("Audio", isOn: $game.audio)
+      HStack {
+        Text("Musica").font(.subheadline)
+        Slider(value: $game.scoreVolume, in: 0...1).accessibilityLabel("Volume musica")
+        Text("\(Int(game.scoreVolume * 100))%").font(.footnote.monospacedDigit())
+      }.disabled(!game.audio)
+      Toggle("Feedback aptico", isOn: $game.haptics)
+    }
+  }
+}

@@ -6,7 +6,7 @@ struct Sonar: View {
     Canvas { context, size in
       let radius = size.width / 2
       let origin = CGPoint(x: radius, y: radius)
-      let reach = world.player.dna.sight
+      let reach = world.ocean.sight(for: world.player.dna)
       func mark(_ pos: V, _ color: Color, _ r: CGFloat) {
         let d = pos - world.player.pos
         guard d.length < reach else { return }
@@ -27,8 +27,21 @@ struct Sonar: View {
       for a in world.animals.dropFirst() where a.hp > 0 {
         mark(a.pos, a.rank >= 2 ? .orange : .cyan, 2.4)
       }
+      if let titan = world.ocean.giant {
+        mark(
+          titan.pos, titan.kind.hostile ? .pink.opacity(0.55) : .mint.opacity(0.55),
+          radius * CGFloat(titan.radius / reach))
+      }
+      var heading = Path()
+      heading.move(to: origin)
+      let course = -world.player.yaw
+      heading.addLine(
+        to: CGPoint(x: radius + CGFloat(sin(course)) * 10, y: radius - CGFloat(cos(course)) * 10))
+      context.stroke(heading, with: .color(.white), lineWidth: 1.5)
       mark(world.player.pos, .white, 2.2)
-    }.frame(width: 84, height: 84).background(.black.opacity(0.34), in: Circle()).allowsHitTesting(
+    }.frame(width: 84, height: 84).clipShape(Circle()).background(
+      .black.opacity(0.34), in: Circle()
+    ).allowsHitTesting(
       false)
   }
 }

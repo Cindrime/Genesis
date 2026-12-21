@@ -1,0 +1,171 @@
+import SwiftUI
+
+struct DiveHUD: View {
+  @ObservedObject var game: Game
+  @GestureState private var stick = V.zero
+  private var w: World { game.world }
+  private var dna: DNA { w.player.dna }
+  private var warning: String? {
+    if w.ocean.depth > w.safeDepth { return "Pressione critica · Risali" }
+    if w.ocean.temperature > 39 { return "Calore estremo" }
+    if w.player.energy < 15 { return "Energia critica · Cerca i semi" }
+    if w.chargeLevel > 0 {
+      if w.player.cooldown > 0 { return "Attendi il recupero" }
+      if w.player.energy < w.attackCost(w.chargeLevel) { return "Energia insufficiente" }
+      return w.chargeLevel >= 1 ? "Rilascia per colpire" : "Carica · \(Int(w.chargeLevel * 100))%"
+    }
+    if w.player.injury > 0 { return "Pinna ferita" }
+    if let giant = w.ocean.giant { return giant.kind.name }
+    if w.ocean.temperature < 9 { return "Freddo · Consumo elevato" }
+    if w.kills < w.requiredKills { return "Caccia · \(w.kills) / \(w.requiredKills)" }
+    if dna.total == 0 {
+      return w.mass < 4 ? "Prima mutazione · \(w.mass) / 4" : "Sviluppa il primo organo"
+    }
+    return nil
+  }
+  private var available: Bool {
+    !w.dead
+      && Gene.allCases.contains {
+        MutationOffer($0, dna: dna, mass: w.mass, kills: w.kills, goal: w.requiredKills).ready
+      }
+  }
+  var body: some View {
+    VStack(spacing: 4) {
+      toolbar
+      ZStack(alignment: .top) {
+        if let message = warning {
+          Text(message).font(.caption.bold()).foregroundStyle(
+            w.ocean.depth > w.safeDepth ? .orange : .white
+          )
+          .padding(.horizontal, 12).padding(.vertical, 6).background(
+            .black.opacity(0.4), in: Capsule())
+        }
+        if dna[.antenna] > 0 {
+          HStack {
+            Spacer()
+            Sonar(world: w)
+          }
+        }
+      }
+      Spacer(minLength: 0)
+      controls
+    }.padding(.horizontal, 8).padding(.vertical, 10)
+      .overlay {
+        if w.player.hp < 32 || w.player.action == .hit {
+          RoundedRectangle(cornerRadius: 34).stroke(Color.red.opacity(0.52), lineWidth: 16)
+            .blur(radius: 17).ignoresSafeArea().allowsHitTesting(false)
+        }
+      }
+      .onDisappear { game.input = Input() }
+  }
+  private func bar(_ value: Float, _ color: Color, _ icon: String, _ label: String) -> some View {
+    HStack(spacing: 6) {
+      Image(systemName: icon).font(.caption).frame(width: 15)
+      Capsule().fill(.white.opacity(0.16)).frame(width: 96, height: 5)
+        .overlay(alignment: .leading) {
+          Capsule().fill(color).frame(width: CGFloat(max(0, min(100, value))) * 0.96)
+        }
+    }.foregroundStyle(color).accessibilityElement(children: .ignore).accessibilityLabel(label)
+      .accessibilityValue("\(Int(value)) su 100")
+  }
+  private var toolbar: some View {
+    HStack(spacing: 8) {
+      VStack(alignment: .leading, spacing: 4) {
+        bar(w.player.hp, .pink, "heart.fill", "Salute")
+        bar(w.player.energy, .tissue, "bolt.fill", "Energia")
+      }.padding(9).background(Color.lagoonInk.opacity(0.65), in: RoundedRectangle(cornerRadius: 14))
+      Spacer(minLength: 0)
+      VStack(spacing: 2) {
+        Text(w.ocean.biome.name).font(.subheadline.bold()).lineLimit(1)
+        Text(
+          "\(Int(w.ocean.depth)) m   ·   \(Int(w.ocean.temperature)) °C   ·   \(Int(w.ocean.pressure)) atm"
+        )
+        .font(.caption.monospacedDigit()).foregroundStyle(Color.tissue)
+      }.shadow(radius: 3).minimumScaleFactor(0.7)
+      Spacer(minLength: 0)
+      if w.threats {
+        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+          .accessibilityLabel("Pericolo")
+      }
+      Button {
+        game.lab()
+      } label: {
+        Label("Evolvi · \(w.mass)", systemImage: "sparkles")
+      }.buttonStyle(Glass(active: available)).disabled(w.dead)
+      Button {
+        game.pause()
+      } label: {
+        Image(systemName: "pause.fill")
+      }.accessibilityLabel("Pausa")
+    }
+  }
+  private var controls: some View {
+    HStack(alignment: .bottom, spacing: 12) {
+      Circle().fill(Color.lagoonInk.opacity(0.45)).overlay(Circle().stroke(.white.opacity(0.24)))
+        .frame(width: 124, height: 124)
+        .overlay(
+          Circle().fill(Color.tissue.opacity(0.6)).frame(width: 47)
+            .offset(x: CGFloat(stick.x) * 40, y: CGFloat(stick.y) * 40)
+        )
+        .contentShape(Circle())
+        .gesture(
+          DragGesture(minimumDistance: 0, coordinateSpace: .local).updating($stick) { d, state, _ in
+            state = SwimStick.movement(V(Float(d.location.x - 62), Float(d.location.y - 62)))
+          }
+        ).onChange(of: stick) { _, dir in game.input.move = dir }
+        .accessibilityLabel("Direzione di nuoto")
+      VStack(spacing: 8) {
+        HoldControl(icon: "chevron.up", name: "Risali", size: 46) { down in
+          if down || game.input.dive < 0 { game.input.dive = down ? -1 : 0 }
+        }
+        HoldControl(icon: "chevron.down", name: "Immergiti", size: 46) { down in
+          if down || game.input.dive > 0 { game.input.dive = down ? 1 : 0 }
+        }
+      }
+      Spacer(minLength: 0)
+      VStack(spacing: 0) {
+        HoldControl(icon: "arrow.up.right", name: "Carica", size: 56, level: w.chargeLevel) {
+          game.input.charge = $0
+        }
+        Button {
+          game.input.dash = true
+        } label: {
+          Image(systemName: "forward.fill").font(.title3).frame(width: 56, height: 56).background(
+            Color.lagoonInk.opacity(0.65), in: Circle()
+          ).overlay(Circle().stroke(.white.opacity(0.3)))
+        }.buttonStyle(.plain).padding(.top, 9).opacity(
+          w.player.rest > 0 || w.player.energy < 14 + 3 * dna[.fin] ? 0.42 : 1
+        ).accessibilityLabel("Scatto")
+      }
+      HoldControl(
+        icon: dna[.volt] > 0 ? "bolt.fill" : "scope", name: dna[.volt] > 0 ? "Scarica" : "Morso",
+        size: 86
+      ) {
+        game.input.attack = $0
+      }.opacity(w.player.cooldown > 0 || w.player.energy < w.attackCost(0) ? 0.58 : 1)
+    }
+  }
+}
+
+/// GestureState resets on cancellation as well as on normal touch-up.
+private struct HoldControl: View {
+  let icon: String
+  let name: String
+  let size: CGFloat
+  var level: Float = 0
+  let changed: (Bool) -> Void
+  @GestureState private var down = false
+  var body: some View {
+    Image(systemName: icon).font(.system(size: size * 0.39)).frame(width: size, height: size)
+      .background(down ? Color.tissue.opacity(0.6) : Color.lagoonInk.opacity(0.6), in: Circle())
+      .overlay(Circle().stroke(Color.tissue.opacity(0.6), lineWidth: 1))
+      .overlay(
+        Circle().trim(from: 0, to: CGFloat(level)).stroke(Color.tissue, lineWidth: 4)
+          .rotationEffect(.degrees(-90))
+      )
+      .contentShape(Circle())
+      .gesture(DragGesture(minimumDistance: 0).updating($down) { _, state, _ in state = true })
+      .onChange(of: down) { _, new in changed(new) }
+      .accessibilityLabel(name).accessibilityHint("Tieni premuto")
+  }
+}

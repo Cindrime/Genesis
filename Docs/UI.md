@@ -1,0 +1,34 @@
+# Comandi e diario
+
+## In immersione
+
+- Il disco a sinistra controlla la spinta. Ha una zona neutra centrale di quattro punti e raggiunge la spinta piena a 44 punti. Le frecce verticali modificano la profondità finché restano premute.
+- Le barre rosa e verde indicano rispettivamente salute ed energia. La fascia centrale indica il bioma, la profondità in metri, la temperatura e la pressione. Se appare l’avviso di compressione, risali.
+- Il mirino attacca ripetutamente. Con gli elettrociti diventa un fulmine. Tieni premuta la freccia obliqua per caricare, mira con il disco e rilascia per l’affondo. La doppia freccia attiva lo scatto. La pausa e il laboratorio annullano una carica in corso.
+- I sensori attivano il sonar. La portata tiene conto della visibilità del bioma. La linea bianca mostra l’orientamento della creatura.
+
+## Evolvi
+
+La simulazione si sospende nel laboratorio. Trascina il modello per ruotarlo. Scegli un organo per consultare i compromessi, la prima sinergia inedita eventualmente disponibile e i requisiti ancora da soddisfare. Al secondo grado di pinne puoi privilegiare velocità di scatto o precisione nelle virate. La conferma acquista il grado e avvia la metamorfosi.
+
+## Pausa
+
+| Voce | Funzione |
+|---|---|
+| Stirpe | Statistiche del ciclo, limite di profondità, sinergie e mutazioni con passaggi di fase. Per i salvataggi precedenti viene mostrato un riepilogo quando manca la cronologia. |
+| Atlante | Specie osservate, incontri con titani per bioma e nascite. |
+| Comandi | Guida consultabile durante la partita. |
+| Opzioni | Dettaglio, audio, volume della musica e aptica. |
+| Fotocamera | Sposta la visuale trascinando e regola lo zoom da 0,6× a 2×. Scatta acquisisce la vista RealityKit senza i controlli SwiftUI. Esporta scatto apre il foglio di condivisione di sistema per il JPEG temporaneo. |
+
+La preferenza per i dettagli elevati resta memorizzata. Ogni due secondi l'app controlla lo stato termico e il risparmio energetico. In risparmio energetico, con temperatura grave o critica e per trenta secondi dopo l'ultimo rilevamento termico critico o grave, richiede il profilo ridotto a 30 Hz al display link e al renderer.
+
+## Controlli di qualità
+
+Le prove Swift di InterfaceModelTests coprono joystick, acquisti dei sedici gradi, precedenza dei requisiti, cronologia e criteri termici. La validazione iOS deve ancora controllare i seguenti punti.
+
+1. Provare entrambi i versi orizzontali e le aree sicure su iPhone 14 Pro Max. Controllare scorrimento delle griglie, selettori e caratteri grandi.
+2. Tenere contemporaneamente direzione e carica, interrompere con la pausa o passando in background e verificare che al ritorno la creatura sia ferma e non attacchi.
+3. Controllare l'aggancio di pinne a getto o a vela e la cronologia dopo chiusura e ripristino.
+4. Acquisire una foto a ogni estremo di zoom. Esportarla in File, controllare che il JPEG contenga solo la scena, poi riprendere la stessa partita.
+5. Confrontare in Instruments i profili, attivare il risparmio energetico e verificarne l'effetto sul ritmo di aggiornamento. La frequenza richiesta al display link non è una misura dei fotogrammi renderizzati.

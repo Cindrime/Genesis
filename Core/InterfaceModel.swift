@@ -84,3 +84,12 @@ extension Species {
     }
   }
 }
+
+/// Stay in the lighter profile briefly after overheating to avoid oscillating detail levels.
+struct FrameGuide {
+  private var recoveryEnd: TimeInterval = 0
+  mutating func reduced(at now: TimeInterval, hot: Bool, lowPower: Bool) -> Bool {
+    if hot { recoveryEnd = now + 30 }
+    return lowPower || now < recoveryEnd
+  }
+}

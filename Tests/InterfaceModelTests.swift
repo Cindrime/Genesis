@@ -39,3 +39,42 @@ final class InterfaceModelTests: XCTestCase {
     XCTAssertFalse(Species.allCases.contains { $0.fieldNote.isEmpty })
   }
 }
+
+extension InterfaceModelTests {
+  func testOffersAgreeWithActualSimulationThroughEveryUpgrade() {
+    var w = World(seed: 124)
+    w.mass = 5000
+    w.kills = 10
+    for _ in 0..<2 {
+      for gene in Gene.allCases {
+        let offer = MutationOffer(
+          gene, dna: w.player.dna, mass: w.mass, kills: w.kills, goal: w.requiredKills)
+        XCTAssertTrue(offer.ready)
+        let before = w.mass
+        XCTAssertTrue(w.evolve(gene))
+        XCTAssertEqual(offer, .available(before - w.mass))
+        let timeline = LineageStep.trace(w.history)
+        XCTAssertEqual(timeline.last?.gene, gene)
+        XCTAssertEqual(timeline.last?.rank, Int(w.player.dna[gene]))
+      }
+    }
+    XCTAssertTrue(
+      Gene.allCases.allSatisfy {
+        MutationOffer($0, dna: w.player.dna, mass: w.mass, kills: w.kills, goal: w.requiredKills)
+          == .maxed
+      })
+  }
+}
+
+extension InterfaceModelTests {
+  func testTemporaryPowerReductionAndThermalCooldown() {
+    var policy = FrameGuide()
+    XCTAssertFalse(policy.reduced(at: 0, hot: false, lowPower: false))
+    XCTAssertTrue(policy.reduced(at: 1, hot: false, lowPower: true))
+    XCTAssertFalse(policy.reduced(at: 2, hot: false, lowPower: false))
+    XCTAssertTrue(policy.reduced(at: 3, hot: true, lowPower: false))
+    XCTAssertTrue(policy.reduced(at: 29, hot: true, lowPower: false))
+    XCTAssertTrue(policy.reduced(at: 58, hot: false, lowPower: false))
+    XCTAssertFalse(policy.reduced(at: 59, hot: false, lowPower: false))
+  }
+}
