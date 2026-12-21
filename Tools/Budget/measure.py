@@ -6,12 +6,19 @@ import tempfile
 import sys
 
 trim = '--retention' in sys.argv
+uploads = '--uploads' in sys.argv
+if uploads and trim:
+    sys.exit('Choose a single policy')
 
 root = Path(__file__).resolve().parents[2]
 tool = root / "Tools/Budget"
 header = ("build,seed,hz,arrival,frames,cold,builds,lodChanges,repeated,peakVisible,"
           "peakResidentBytes,peakHiddenBytes,poses,vertices,heroVertices,p95Vertices,maxVertices,"
           "initBytes,duplicateBytes,energy,hp")
+
+
+if uploads:
+    header = "build,seed,hz,arrival,frames,skinSourceBytes,plumeCapacityBytes,oneSourceBytes,threeSourceBytes,energy,hp"
 
 
 def patch(source, old, new):
@@ -42,6 +49,9 @@ with tempfile.TemporaryDirectory() as work:
         }
       }
       if w.dead || w.homecoming""")
+    if uploads:
+        source = patch(source, "hi = Budget(high: true), eco = Budget(high: false)",
+                       "hi = Budget(high: true, lifetime: 1), eco = Budget(high: false, lifetime: 1)")
     if trim:
         source = patch(source, "var observed = 0, hi = Budget(high: true), eco = Budget(high: false)",
                        """var observed = 0
@@ -55,7 +65,7 @@ with tempfile.TemporaryDirectory() as work:
           eco.report(w, build: build, seed: seed)""",
                        "for b in budgets { b.report(w, build: build, seed: seed) }")
     (survey / "Return.swift").write_text(source)
-    sp.run(["swiftc", "-O", "-whole-module-optimization", *sorted((folder / "Core").glob("*.swift")),
+    sp.run(["swiftc", "-O", "-whole-module-optimization", *(["-DUPLOADS"] if uploads else []), *sorted((folder / "Core").glob("*.swift")),
             *sorted(survey.glob("*.swift")), tool / "Budget.swift", root / "Core/SkinWindow.swift", "-o", folder / "budget"], check=True)
     print(("seconds," if trim else "") + header)
     for start, label in [(2026, "guide-08"), (2140, "guide-independent-08")]:

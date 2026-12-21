@@ -52,3 +52,16 @@ Questa variante mantiene la simulazione di 176c447 e applica il codice di Core/S
 ## Controllare le entità RealityKit
 
 In Xcode usare un simulatore temporaneo con `bash Tools/simulator.sh --performance`. Lo script fa il confronto di due preferenze grafiche usando lo stesso stato. Con Python 3 e FFmpeg eseguire `python3 Tools/Budget/simulator.py DerivedData/Checks` oppure passare il percorso dell’archivio decompresso. I file CSV contengono, nell’ordine, passo, frequenza richiesta, numero di geometrie trattenute, numero abilitato, numero a dettaglio alto e somma dei vertici abilitati. I primi valori di cadenza servono per controllare che le due distribuzioni si popolino. Il simulatore, i fermi per le schermate e i comandi automatici non rappresentano le condizioni di una sessione su dispositivo.
+
+## Sorgenti dei trasferimenti della candidata
+
+Ripetere il modello 176c447 con la conservazione di un secondo e la topologia della serie storica. I vertici usano ancora 48 byte. La stima tiene conto delle geometrie fuori campo temporaneamente conservate e di tre lotti di particelle con 136, 100 e 184 quadrilateri. I 68 percorsi di ritorno sono simulati in entrambi i profili.
+
+```sh
+work=$(mktemp -d)
+python3 Tools/Budget/measure.py --uploads > "$work/uploads.csv"
+cmp Docs/uploads-10.csv "$work/uploads.csv"
+python3 Tools/Budget/uploads.py
+```
+
+Per ogni percorso [il CSV](../../Docs/uploads-10.csv) riporta il massimo dei byte dei vertici residenti e la capacità complessiva delle tre famiglie di particelle. Le ultime due colonne di memoria assumono una o tre copie per superficie simultaneamente. Nella realtà il numero di copie riutilizzabili è variabile. Queste cifre escludono allineamento delle allocazioni Metal, transitori durante i cambi di superficie, copie in volo oltre le tre conservate, indici, texture, destinazioni RealityKit, array Swift e comandi di rendering. Non rappresentano il picco di memoria dell’app. Le risalite usano creature al nono grado senza corona.
