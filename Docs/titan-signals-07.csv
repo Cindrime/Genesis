@@ -1,0 +1,5 @@
+kind,ticks,redTicks,activeTicks,redWhileInactive,longestInactiveRed,firstAtOrigin,intervals
+leviathan,900,900,900,0,0,363,1
+mother,1020,0,0,0,0,-1,0
+devourer,659,448,448,0,0,308,1
+ancient,1320,360,360,0,0,186,5

@@ -1,6 +1,6 @@
 import Foundation
 
-// Reproduce the 0.6 visual rule in Vistas.swift, independent of future HUD changes.
+// Read the actual encoded shader input in 0.7. Build with -D LEGACY_RING for 0.6.
 // Each sample follows the titan's centre. This is potential danger, not a voyage.
 print("kind,ticks,redTicks,activeTicks,redWhileInactive,longestInactiveRed,firstAtOrigin,intervals")
 for kind in Titan.allCases {
@@ -13,7 +13,11 @@ for kind in Titan.allCases {
     giant.age += dt
     guard giant.progress < 1 else { break }
     samples += 1
-    let visibleRed = kind.hostile && !giant.windingUp
+    #if LEGACY_RING
+      let visibleRed = kind.hostile && !giant.windingUp
+    #else
+      let visibleRed = (0...1).contains(giant.fieldColor.w)
+    #endif
     let dangerous = giant.canStrike(at: giant.pos)
     if giant.canStrike(at: .zero) && first < 0 { first = tick }
     if visibleRed { red += 1 }
