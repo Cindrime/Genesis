@@ -150,6 +150,7 @@ let plan: [Gene] = [.fin, .thorn, .shell, .repair, .tendril, .fin, .volt, .anten
 var reached = 0
 var meshes = w.animals.map { Anatomy(parts: $0.dna.anatomy(), detailed: $0.kind == .genesis) }
 var camera = w.player.pos
+var field: Float = 59
 var genomes = w.animals.map { $0.dna }
 var wake = [V]()
 var lastKill = -40
@@ -161,7 +162,8 @@ func render(_ molt: Float? = nil) {
   let z = molt.map { sin(Float.pi * $0) } ?? 0
   let sea = w.ocean
   let zone = sea.biome.rawValue
-  let scale: Float = (sea.giant == nil ? 59 : 44) + z * 48
+  field += ((sea.giant == nil ? 59 : 44) - field) * 0.18
+  let scale: Float = field + z * 48
   func screen(_ pos: V) -> V {
     let d = (pos - camera) * scale
     return V(480 + d.x, 270 + d.y * 0.87)

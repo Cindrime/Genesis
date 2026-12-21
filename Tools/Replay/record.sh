@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 work=$(mktemp -d)
-output="$PWD/Media/Gameplay.mp4"
+output="$PWD/Media/LivingAbyss.mp4"
 swiftc -O Core/*.swift Tools/Replay/*.swift -o "$work/replay"
 cd "$work"
 ./replay | ffmpeg -loglevel error -f rawvideo -pix_fmt rgb24 -s 960x540 -r 20 -i - -c:v libx264rgb -preset ultrafast -crf 0 replay.mkv
