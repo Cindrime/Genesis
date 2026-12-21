@@ -23,14 +23,16 @@ struct DNA: Codable, Equatable, Hashable {
   var ranks = Array(repeating: 0, count: 8)
   subscript(_ g: Gene) -> Float { Float(ranks[g.rawValue]) }
   var total: Int { ranks.reduce(0, +) }
-  var stage: Int { total >= 9 ? 3 : total >= 5 ? 2 : total >= 1 ? 1 : 0 }
+  static func stage(at rank: Int) -> Int { rank >= 9 ? 3 : rank >= 5 ? 2 : rank >= 1 ? 1 : 0 }
+  static func size(at rank: Int) -> Float { 0.62 + Float(stage(at: rank)) * 0.19 }
+  var stage: Int { Self.stage(at: total) }
   var title: String {
     ["I   Origine", "II   Adattamento", "III   Predominio", "IV   Apice"][stage]
   }
   var speed: Float { 3.65 + self[.fin] * 0.85 - self[.shell] * 0.48 - self[.tendril] * 0.21 }
   var agility: Float { 5 + self[.fin] * 2 - self[.thorn] * 0.65 }
   var sight: Float { 6.5 + self[.antenna] * 2 }
-  var size: Float { 0.62 + Float(stage) * 0.19 }
+  var size: Float { Self.size(at: total) }
   var power: Float { 13 + Float(stage) * 7 - self[.veil] * 2 }
   var armor: Float { 1 / (1 + 0.38 * self[.shell]) }
   var reach: Float { size + 0.45 + self[.tendril] * 0.68 }

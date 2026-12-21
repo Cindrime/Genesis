@@ -49,16 +49,6 @@ struct World: Codable {
     return V(cos(t), sin(t)) * sqrt(minimum * minimum + random() * (441 - minimum * minimum))
   }
   func current(_ p: V) -> V { V(sin(0.32 * p.y + clock * 0.23), cos(p.x * 0.27)) * 0.43 }
-  @discardableResult mutating func evolve(_ g: Gene, fins: FinPath = .jet) -> Bool {
-    let cost = player.dna.price(g)
-    guard kills >= requiredKills, !dead, player.dna[g] < 2, mass >= cost else { return false }
-    mass -= cost
-    mutations = history + [g]
-    if g == .fin && player.dna[.fin] == 1 { animals[0].dna.finPath = fins }
-    animals[0].dna.ranks[g.rawValue] += 1
-    animals[0].play(.molt, 1.6)
-    return true
-  }
   mutating func hurt(_ i: Int, _ amount: Float, _ impulse: V) {
     guard animals[i].hp > 0 else { return }
     if i == 0 && impulse.length > 0 {
