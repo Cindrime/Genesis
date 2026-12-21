@@ -8,8 +8,11 @@ let builds: [[Gene]] = [
   [.fin, .veil, .antenna, .tendril, .fin, .veil, .tendril, .antenna, .volt],
 ]
 let runs = Int(CommandLine.arguments.dropFirst().first ?? "12") ?? 12
-let full = CommandLine.arguments.contains("--return")
-print("build,seed,ticks,upgrades,kills,births,health,status")
+let endless = CommandLine.arguments.contains("--endless")
+let full = endless || CommandLine.arguments.contains("--return")
+print(
+  "build,seed,ticks,upgrades,kills,births,health,status"
+    + (endless ? ",finish,restores,maxBytes" : ""))
 for (index, build) in builds.enumerated() {
   for seed in 0..<runs {
     var w = World(seed: UInt64(2026 + seed))
@@ -39,6 +42,14 @@ for (index, build) in builds.enumerated() {
       if w.dead || w.player.dna.stage == 3 { break }
     }
     if full && !w.dead && w.player.dna.stage == 3 { try voyage(&w) }
+    if endless {
+      let results = try freeSwim(&w)
+      let status = w.dead ? "lost" : w.homecoming == nil ? "timeout" : "survived"
+      print(
+        "\(index),\(2026+seed),\(w.tick),\(w.player.dna.total),\(w.kills),\(w.ecology?.births ?? 0),\(Int(w.player.hp)),\(status),\(w.homecoming?.tick ?? 0),\(results.checks),\(results.bytes)"
+      )
+      continue
+    }
     let status =
       w.homecoming != nil
       ? "returned" : w.dead ? "lost" : w.player.dna.stage == 3 ? "apex" : "timeout"
