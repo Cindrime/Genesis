@@ -72,6 +72,9 @@ struct Console: View {
     .persistentSystemOverlays(.hidden)
     .buttonStyle(Glass())
     .onChange(of: lifecycle) { _, phase in if phase != .active { game.pause() } }
+    .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+      game.trimHidden()
+    }
     .confirmationDialog("Sostituire la partita salvata?", isPresented: $replace) {
       Button("Nuova vita", role: .destructive) { game.start(fresh: true) }
     }

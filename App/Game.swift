@@ -14,6 +14,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
   @Published var journalPage = JournalPage.life
   @Published var screen = Screen.menu {
     didSet {
+      if screen != .swim && screen != .molt { cadence.interrupt() }
       if screen != .genes { illustration = nil }
       if oldValue == .photo && screen != .photo { cancelCapture() }
     }
@@ -38,6 +39,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
   @Published var high = !UserDefaults.standard.bool(forKey: "eco") {
     didSet {
       UserDefaults.standard.set(!high, forKey: "eco")
+      cadence.interrupt()
       link?.preferredFramesPerSecond = effectiveHigh ? 60 : 30
     }
   }
@@ -84,6 +86,8 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
     }
   }
   func attach(_ view: ARView) {
+    previous = 0
+    cadence.interrupt()
     self.view = view
     do { renderer = try OceanRenderer(view) } catch {
       DispatchQueue.main.async { self.error = error.localizedDescription }
@@ -97,6 +101,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
   }
   func detach(_ target: ARView) {
     guard view === target else { return }
+    cadence.interrupt()
     cancelCapture()
     link?.invalidate()
     link = nil
@@ -131,7 +136,11 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
     world.cancelCharge()
     synth.stop()
   }
+  func trimHidden() { renderer?.trimHidden() }
   func pause() {
+    cadence.interrupt()
+    previous = 0
+    nextPowerCheck = 0
     cancelCapture()
     if screen == .swim || screen == .genes || screen == .molt || screen == .lineage || screen == .photo {
       suspendControls()
@@ -214,6 +223,8 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
       let reduced = profile.reduced(
         at: display.timestamp, hot: hot, lowPower: info.isLowPowerModeEnabled)
       if energySaving != reduced {
+        cadence.interrupt()
+        if reduced { trimHidden() }
         energySaving = reduced
         display.preferredFramesPerSecond = effectiveHigh ? 60 : 30
       }

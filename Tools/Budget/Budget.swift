@@ -20,6 +20,9 @@ private struct Footprint {
 
 struct Budget {
   let high: Bool
+  var lifetime: Float?
+  private var prior = [Int: Bool]()
+  private var windows = [Int: SkinWindow]()
   private var known = [SurfaceKey: Footprint]()
   private var skins = [Int: SurfaceKey]()
   private var frames = 0, builds = 0, first = 0, swaps = 0, repeatBuilds = 0
@@ -27,7 +30,10 @@ struct Budget {
   private var poses = 0, heroVertices = 0, initialBytes = 0, duplicateBytes = 0
   private var copies = [Int]()
 
-  init(high: Bool) { self.high = high }
+  init(high: Bool, lifetime: Float? = nil) {
+    self.high = high
+    self.lifetime = lifetime
+  }
 
   mutating func draw(_ w: World, step: Int) {
     // At 30 Hz render after every pair of 60 Hz simulation steps.
@@ -37,14 +43,30 @@ struct Budget {
     precondition(w.imprint == nil && hero.dna.total == 9)
     let sight = w.ocean.sight(for: hero.dna)
     if skins.count > 0 {
-      for i in skins.keys.filter({ $0 >= w.animals.count }) { skins[i] = nil }
+      for i in prior.keys.filter({ $0 >= w.animals.count }) { prior[i] = nil; windows[i] = nil }
+      for i in skins.keys.filter({ $0 >= w.animals.count }) { skins[i] = nil; windows[i] = nil }
     }
     var visible = 0, activeBytes = 0, vertices = 0
     for (i, a) in w.animals.enumerated() {
       let d = (a.pos - hero.pos).length
-      if i != 0 && d > sight + 0.7 { continue }
+      let shown = i == 0 || d <= sight + 0.7
+      var returning = false
+      if let lifetime {
+        let decision = windows[i, default: SkinWindow()].advance(
+          player: i == 0, visible: shown, distance: d, high: high,
+          dt: high ? 1.0 / 60 : 1.0 / 30, lifetime: lifetime)
+        switch decision {
+        case .absent, .hide: precondition(!shown); continue
+        case .release: precondition(!shown); skins[i] = nil; continue
+        case .display(let detail, let refresh):
+          precondition(shown && detail == (i == 0 || (high && d < (prior[i] == true ? 4.65 : 3.65))))
+          returning = refresh
+        }
+      }
+      if !shown { continue }
       let old = skins[i]
-      let detailed = i == 0 || (high && d < (old?.detailed == true ? 4.65 : 3.65))
+      let detailed = i == 0 || (high && d < (prior[i] == true ? 4.65 : 3.65))
+      prior[i] = detailed
       let key = SurfaceKey(dna: a.dna, detailed: detailed)
       let rebuild = old != key
       if rebuild {
@@ -62,7 +84,9 @@ struct Budget {
       visible += 1
       activeBytes += cost.bytes
       let skip = detailed ? 2 : high ? 3 : 2
-      if rebuild || i == 0 || (frames + i) % skip == 0 {
+      let due = SkinWindow.scheduled(index: i, frame: frames, high: high, detailed: detailed)
+      precondition(due == (i == 0 || (frames + i) % skip == 0))
+      if rebuild || returning || due {
         if i == 0 { heroVertices += cost.vertices }
         vertices += cost.vertices
         poses += 1
@@ -81,6 +105,7 @@ struct Budget {
     let totals: [Int] = [build, seed, high ? 60 : 30, w.tick, frames, first, builds, swaps,
                         repeatBuilds, peakVisible, peakResident, peakHidden, poses, copies.reduce(0, +),
                         heroVertices, p95, sorted.last!, initialBytes, duplicateBytes]
-    print("budget," + totals.map(String.init).joined(separator: ",") + ",\(w.player.energy),\(w.player.hp)")
+    let prefix = lifetime.map { "trim,\($0)" } ?? "budget"
+    print("\(prefix)," + totals.map(String.init).joined(separator: ",") + ",\(w.player.energy),\(w.player.hp)")
   }
 }

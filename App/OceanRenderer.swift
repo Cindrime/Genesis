@@ -11,7 +11,7 @@ final class Skin {
   let buffer: LowLevelMesh
   let model: ModelEntity
   var material: CustomMaterial
-  var last: Float = -10
+  private var lastInk: SIMD4<Float>?
   private var forming = false
   init(_ dna: DNA, _ high: Bool, _ material: CustomMaterial, _ imprint: Gene?) throws {
     self.imprint = imprint
@@ -66,12 +66,13 @@ final class Skin {
     if forming != withinPetals {
       forming = withinPetals
       material.blending = forming ? .opaque : .transparent(opacity: 1.0)
-      last = -10
+      lastInk = nil
     }
-    if flash != last {
-      material.custom.value = SIMD4(tint, flash)
+    let ink = SIMD4(tint, flash)
+    if ink != lastInk {
+      material.custom.value = ink
       model.model?.materials = [material]
-      last = flash
+      lastInk = ink
     }
   }
 }
@@ -82,6 +83,21 @@ final class OceanRenderer {
   let camera = PerspectiveCamera()
   let library: MTLLibrary
   var skins = [Int: Skin]()
+  private var windows = [SkinWindow]()
+  private var lastHigh: Bool?
+
+  func trimHidden() {
+    for index in windows.indices where windows[index].discardIfHidden() {
+      skins.removeValue(forKey: index)?.model.removeFromParent()
+    }
+    for zone in Array(gardens.keys) where zone != activeZone {
+      gardens.removeValue(forKey: zone)?.removeFromParent()
+    }
+    for kind in Array(titans.keys) where kind != displayedTitan {
+      titans.removeValue(forKey: kind)?.removeFromParent()
+    }
+  }
+
   var plankton: Plume?
   var seeds: Plume?
   var surf: Plume?
@@ -231,7 +247,12 @@ final class OceanRenderer {
     _ world: World, mode: Screen, high: Bool, dt: Float, orbit: Float, magnification: Float = 1, guidance: Bool = true
   ) throws {
     let photo = mode == .photo
-    defer { lastScreen = mode }
+    defer {
+      lastScreen = mode
+      lastHigh = high
+    }
+    let oldFocus = focus
+    let oldZoom = zoom
     if !photo { time += dt }
     frame += 1
     let hero = world.player
@@ -272,6 +293,11 @@ final class OceanRenderer {
     precession = photo ? orbit : 0
     let origin = V3(shake + sin(precession) * zoom * tilt, zoom, cos(precession) * zoom * tilt)
     camera.look(at: focus, from: focus + origin, relativeTo: nil)
+    // A stationary photo changes only the camera orbit. Keep the existing buffers,
+    // including the frozen pose and particles, until zoom or quality changes.
+    if photo && lastScreen == mode && lastHigh == high && focus == oldFocus && zoom == oldZoom {
+      return
+    }
     try scenery(sea, high: high)
     try signalsAround(world, active: mode == .swim, sight: sight)
     if mode == .swim, let id = world.counterTarget {
@@ -283,18 +309,24 @@ final class OceanRenderer {
     } else {
       barbs.isEnabled = false
     }
-    for index in skins.keys.filter({ $0 >= world.animals.count }) {
-      skins.removeValue(forKey: index)?.model.removeFromParent()
+    while windows.count > world.animals.count {
+      windows.removeLast()
+      skins.removeValue(forKey: windows.count)?.model.removeFromParent()
     }
+    while windows.count < world.animals.count { windows.append(SkinWindow()) }
     for (i, a) in world.animals.enumerated() {
-      if i != 0 && (show || (a.pos - hero.pos).length > sight + 0.7) {
-        skins[i]?.model.isEnabled = false
+      let distance = (a.pos - hero.pos).length
+      let plan = windows[i].advance(
+        player: i == 0, visible: !show && distance <= sight + 0.7,
+        distance: distance, high: high, dt: dt)
+      guard case .display(let detailed, let refresh) = plan else {
+        if plan == .hide { skins[i]?.model.isEnabled = false }
+        if plan == .release { skins.removeValue(forKey: i)?.model.removeFromParent() }
         continue
       }
-      let existing = skins[i]?.detailed ?? false
-      let detailed = i == 0 || (high && (a.pos - hero.pos).length < (existing ? 4.65 : 3.65))
       let imprint = i == 0 ? world.imprint : nil
-      if skins[i]?.dna != a.dna || skins[i]?.detailed != detailed || skins[i]?.imprint != imprint {
+      let rebuild = skins[i]?.dna != a.dna || skins[i]?.detailed != detailed || skins[i]?.imprint != imprint
+      if rebuild {
         skins[i]?.model.removeFromParent()
         let skin = try Skin(a.dna, detailed, paint("chromatophore", .zero), imprint)
         root.addChild(skin.model)
@@ -307,7 +339,7 @@ final class OceanRenderer {
         skin.surface.budding = world.growingParts(in: skin.surface.parts)
       }
       let node = skin.model
-      node.isEnabled = true
+      if !node.isEnabled { node.isEnabled = true }
       node.position = [a.pos.x, 0.09 * sin(time * 2 + Float(i)), a.pos.y]
       node.scale = V3(repeating: i == 0 ? a.moltSize : a.size)
       let drift = sin(time * 0.68) * 0.41
@@ -316,9 +348,8 @@ final class OceanRenderer {
         ? a.moltAngle(start: resuming ? 0 : orbit, drift: drift)
         : show ? orbit + drift : a.yaw
       node.orientation = simd_quatf(angle: yaw, axis: [0, 1, 0])
-      let skip = detailed ? 2 : high ? 3 : 2
-      if (lastScreen != mode || (!photo && (i == 0 || (frame + i) % skip == 0))) || skin.last == -10
-      {
+      let scheduled = SkinWindow.scheduled(index: i, frame: frame, high: high, detailed: detailed)
+      if rebuild || refresh || lastScreen != mode || (!photo && scheduled) {
         var pose = a
         if show && !a.transforming { pose.action = .idle }
         if i == 0 { skin.surface.grasp = show ? nil : world.grasp(at: time) }

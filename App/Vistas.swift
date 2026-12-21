@@ -33,7 +33,8 @@ extension OceanRenderer {
     if let garden = gardens[zone], habitat.isEnabled {
       for (i, node) in garden.children.enumerated() {
         let near = simd_distance(focus, node.position) < zoom * 1.52 + 7
-        node.isEnabled = near && (high || i % 2 == 0)
+        let visible = near && (high || i % 2 == 0)
+        if node.isEnabled != visible { node.isEnabled = visible }
       }
     }
     if let old = displayedTitan, old != sea.giant?.kind {
