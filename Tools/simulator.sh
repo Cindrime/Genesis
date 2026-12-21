@@ -26,7 +26,7 @@ elif [[ "${1:-}" == "--deep" ]]; then
   stages=(setup mother leviathan warning devourer ancient lastMolt fin tendril thorn shell volt veil antenna repair largeText)
 else
   xcrun simctl launch "$phone" "$app" --genesis-check
-  stages=(origin swim lab molt fins journal forestCensus deepCensus)
+  stages=(origin swim lab molt fins journal forestScene forestCensus deepScene deepCensus)
 fi
 for stage in "${stages[@]}"; do
   for ((n=0;n<90;n++)); do

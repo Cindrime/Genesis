@@ -17,6 +17,11 @@
         _ = world.step(Input())
       }
       game.world = world
+      // Render the actual habitat without advancing simulation time before pausing.
+      game.photo()
+    }
+
+    static func showAtlas(_ game: Game) {
       game.start(fresh: false)
       game.pause()
       game.journalPage = .atlas

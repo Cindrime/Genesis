@@ -11,7 +11,10 @@
       if args.contains("--after-restart") { return ["restored", "growing", "lastMolt", "mature"] }
       return deep
         ? DeepCheck.stages
-        : ["origin", "swim", "lab", "molt", "fins", "journal", "forestCensus", "deepCensus"]
+        : [
+          "origin", "swim", "lab", "molt", "fins", "journal", "forestScene", "forestCensus",
+          "deepScene", "deepCensus",
+        ]
     }()
     private var phase = 0
     private var elapsed: Float = 0
@@ -109,6 +112,7 @@
       case "swim": game.lab()
       case "lab": game.evolve(.fin, fins: .jet)
       case "fins": game.pause()
+      case "forestScene", "deepScene": PopulationCheck.showAtlas(game)
       case "journal": PopulationCheck.prepare(game, depth: 48)
       case "forestCensus": PopulationCheck.prepare(game, depth: 132)
       default: break

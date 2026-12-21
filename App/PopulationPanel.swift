@@ -2,6 +2,12 @@ import SwiftUI
 
 struct PopulationPanel: View {
   let snapshot: Census
+  @Environment(\.dynamicTypeSize) private var textSize
+
+  private var columns: [GridItem] {
+    Array(
+      repeating: GridItem(.flexible(), spacing: 18), count: textSize.isAccessibilitySize ? 1 : 2)
+  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
@@ -15,8 +21,8 @@ struct PopulationPanel: View {
         counter("Stirpi", snapshot.families)
         counter("Nuovi arrivi", snapshot.entries)
       }
-      Text("Organi acquisiti · individui viventi").font(.subheadline.bold())
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 165), spacing: 18)], spacing: 10) {
+      Text("Portatori di organi acquisiti").font(.subheadline.bold())
+      LazyVGrid(columns: columns, spacing: 10) {
         ForEach(Census.traits, id: \.self) { gene in
           meter(gene, count: snapshot.carriers[gene] ?? 0)
         }
@@ -32,7 +38,8 @@ struct PopulationPanel: View {
         .font(.footnote.bold()).foregroundStyle(.orange)
       }
       Text(
-        "Stirpi e organi riguardano la fauna attuale. Gli arrivi includono nascite e immigrazioni dall’inizio della partita."
+        (snapshot.favored == nil ? "" : "La freccia indica il tratto favorito. ")
+          + "Gli arrivi comprendono nascite e immigrazioni dall’inizio della partita."
       )
       .font(.caption).foregroundStyle(.white.opacity(0.74)).fixedSize(
         horizontal: false, vertical: true)
