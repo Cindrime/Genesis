@@ -13,7 +13,7 @@ La versione di lavoro è la candidata 1.0.0, build 10. Il collaudo fisico è anc
 | 0.7 · Titani | [Cinque onde dell’Antico](Media/Titans/README.md), avvisi simultanei e 10.944 prove controllate | Distinguibilità dei segnali su telefono, tempi di reazione e aptica |
 | 0.8 · Presentazione | [Galleria 3D, inquadrature e guida ai semi](Media/Presentation/README.md), [272 confronti di risalita](TEST_RESULTS.md) | Multitocco, esportazione in File, aptica e interruzioni audio su dispositivo |
 | 0.9 · Prestazioni | [2.610 pose identiche](Tools/PoseCheck/README.md), [680 confronti di memoria geometrica](Tools/Budget/README.md) e [rapporto locale](Docs/CADENCE.md) | Instruments, consumo e stabilità sui due profili |
-| 1.0 · Convalida | [Build senza firma, prove di riavvio, integrità e comandi in Release](TEST_RESULTS.md) | [Prove su iPhone 14 Pro Max](Docs/DEVICE.md) e ripetizione della regressione dopo le correzioni |
+| 1.0 · Convalida | [Build GenesisDevice arm64 senza firma, prove di riavvio, integrità e comandi in Release](TEST_RESULTS.md) | [Prove su iPhone 14 Pro Max](Docs/DEVICE.md) e ripetizione della regressione dopo le correzioni |
 
 ## Dopo la convalida 1.0
 

@@ -2,7 +2,12 @@
 
 **Versione di lavoro** 1.0.0 candidata, build 10. Ramo `feature/living-abyss` di Cindrime/Genesis. Il ramo principale resta a 15c021f. Nessun tag né distribuzione.
 
-## Ultimo ciclo · Prima immersione e recupero
+## Ultimo ciclo · Preparazione al collaudo fisico
+
+- La revisione applicativa rimane 4607b38. Il commit 1bcb8c6 aggiunge GenesisDevice, che usa Release per Run e Profile e disabilita LLDB. La [prova Apple](https://github.com/Cindrime/Genesis/actions/runs/50762898900) ha compilato il pacchetto generico senza firma e verificato piattaforma iPhoneOS, codice arm64 e iOS minimo 18.0. Superati i 154 test in Debug e Release su macOS e Linux. Il controllo e36ae12 su dieci alterazioni dello schema è passato su Linux.
+- Il collaudo fisico resta aperto. Il sistema di lavoro è Linux, senza un iPhone associato a Xcode. Non sono disponibili misure di Instruments. Il ramo non introduce modifiche al gioco dopo la prova della muta riportata sotto.
+
+## Ciclo precedente · Prima immersione e recupero
 
 1. I commit 3e6191a e c6cb6a6 correggono le pressioni contrapposte, le cancellazioni e la ripresa audio. I commit f2efea9 e 825b52a aggiungono protezione e recupero della partita, registrazione del colpo fatale e conferma della sostituzione.
 2. Con 60de518 è entrato il test di prima installazione in Release. La prima esecuzione ha rivelato uno schema mancante e catture senza la creatura all’avvio. Il commit ef259b7 condivide lo schema Genesis e 4399244 verifica la comparsa del corpo nel menu. In bbe4fda la prova nel simulatore danneggia deliberatamente il principale durante l’ultimo innesto.
@@ -16,7 +21,7 @@
 
 ## Prossimo intervento · Collaudo della candidata
 
-Ripartire dalla revisione applicativa indicata nei [risultati](TEST_RESULTS.md). Collegare un iPhone 14 Pro Max a un Mac con Xcode e firma locale autorizzata. Eseguire il [protocollo fisico](Docs/DEVICE.md). Registrare tempi e difetti, ripetere la regressione e valutare il primo intervento della 1.1 soltanto dopo la convalida della 1.0.
+Ripartire dalla revisione applicativa indicata nei [risultati](TEST_RESULTS.md). Collegare un iPhone 14 Pro Max a un Mac con Xcode e firma locale autorizzata. Selezionare GenesisDevice e il telefono come destinazione. Eseguire il [protocollo fisico](Docs/DEVICE.md). Registrare tempi e difetti, ripetere la regressione e valutare il primo intervento della 1.1 soltanto dopo la convalida della 1.0.
 
 ## Problemi aperti
 

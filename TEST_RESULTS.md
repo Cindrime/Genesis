@@ -97,6 +97,12 @@ L’[analisi](Tools/Budget/README.md) ripete 68 percorsi di risalita per ciascun
 
 Il modello considera solo la capacità riutilizzabile delle sorgenti in quei percorsi. Non comprende l’eventuale allocazione aggiuntiva in volo quando tutte e tre le sorgenti sono impegnate, il cambio simultaneo di topologia o le risorse di RealityKit. Il picco su telefono può essere maggiore.
 
+## Preparazione del bersaglio fisico
+
+La [verifica Apple di 1bcb8c6](https://github.com/Cindrime/Genesis/actions/runs/50762898900) ha compilato lo schema GenesisDevice in Release con Xcode 16.4 senza firma e ha verificato il pacchetto, il codice arm64, la piattaforma iOS del file Mach-O e il requisito minimo iOS 18.0. Ripetuti i 154 XCTest in Debug e in Release su macOS e Linux. I test su simulatore non sono stati richiesti in questa esecuzione. Il codice in App, Core, Tests e UITests coincide con la revisione applicativa 4607b38.
+
+Su Linux `python3 Tools/Device/scheme.py` accetta il progetto e rileva dieci regressioni in copie temporanee, comprese l’attivazione del debugger e le configurazioni Debug. L’uso effettivo di Run e Profile con il dispositivo collegato resta da provare.
+
 ## Controlli aperti
 
 Il [protocollo su iPhone](Docs/DEVICE.md) rimane da eseguire. Non sono state misurate le prestazioni reali di presentazione, il consumo, la memoria di picco o la temperatura dell’iPhone. Il simulatore non conferma multitocco umano, audio, aptica o comportamento termico. Nessuna versione da 1.0 a 2.0 è convalidata.
