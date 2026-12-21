@@ -90,6 +90,7 @@ final class OceanRenderer {
   var shell = ModelEntity()
   var threat = ModelEntity()
   var barbs = ModelEntity()
+  private var beacon = ModelEntity()
   private var signals = [ModelEntity]()
   var titans = [Titan: ModelEntity]()
   var gardens = [Biome: Entity]()
@@ -141,6 +142,11 @@ final class OceanRenderer {
       materials: [try paint("spineSignal", .zero)])
     barbs.isEnabled = false
     habitat.addChild(barbs)
+    beacon = ModelEntity(
+      mesh: .generatePlane(width: 1.48, depth: 1.48),
+      materials: [try paint("seedPetals", .zero)])
+    beacon.isEnabled = false
+    habitat.addChild(beacon)
     let pulse = try halo(2, [0.36, 0.92, 1, 1])
     wave.model = pulse.model
     root.addChild(wave)
@@ -222,7 +228,7 @@ final class OceanRenderer {
   }
 
   func draw(
-    _ world: World, mode: Screen, high: Bool, dt: Float, orbit: Float, magnification: Float = 1
+    _ world: World, mode: Screen, high: Bool, dt: Float, orbit: Float, magnification: Float = 1, guidance: Bool = true
   ) throws {
     let photo = mode == .photo
     defer { lastScreen = mode }
@@ -344,6 +350,12 @@ final class OceanRenderer {
       }
     }
     seeds?.submit()
+    if mode == .swim, guidance, let goal = world.seedGuide {
+      beacon.isEnabled = true
+      beacon.position = [goal.point.x, 0.125 * sin(time + goal.point.x), goal.point.y]
+    } else {
+      beacon.isEnabled = false
+    }
     particles(world, dt: dt, mode: mode, high: high, center: center)
   }
 }

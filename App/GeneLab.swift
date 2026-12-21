@@ -83,7 +83,7 @@ struct GeneLab: View {
             .onChange(of: chosen) { _, g in
               withAnimation(.easeOut(duration: 0.2)) { reader.scrollTo(g, anchor: .center) }
             }
-            Text(chosen.effect).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            Text(chosen.effect).font(.footnote).lineLimit(2).minimumScaleFactor(0.75).fixedSize(horizontal: false, vertical: true)
             if let imprint = w.imprint {
               Text("Impronta · " + imprint.crest).font(.caption.bold()).foregroundStyle(
                 Color.tissue)
@@ -128,8 +128,8 @@ struct DiveJournal: View {
     HStack(spacing: 14) {
       VStack(alignment: .leading, spacing: 12) {
         Text("PAUSA").tracking(4).font(.caption.bold()).foregroundStyle(Color.tissue)
-        Text(dna.title).font(.title3.bold())
-        Text(w.ocean.biome.name).font(.subheadline)
+        Text(dna.title).font(.title3.bold()).lineLimit(1).minimumScaleFactor(0.57)
+        Text(w.ocean.biome.name).font(.subheadline).lineLimit(1).minimumScaleFactor(0.55)
         Spacer(minLength: 6)
         action("Riprendi", "play.fill", active: true) { game.start(fresh: false) }
         action("Fotocamera", "camera") { game.photo() }
@@ -173,6 +173,18 @@ struct DiveJournal: View {
   }
   private var lineage: some View {
     VStack(alignment: .leading, spacing: 10) {
+      if w.ancestor(w.history.count) != nil {
+        Button {
+          game.gallery()
+        } label: {
+          HStack {
+            Label("Stirpe in 3D", systemImage: "rotate.3d")
+            Spacer()
+            Text("Gradi · \(dna.total)").monospacedDigit()
+            Image(systemName: "chevron.forward")
+          }
+        }.buttonStyle(Glass(active: true))
+      }
       heading("Il tuo ciclo")
       row("Rotta · Ritorno alla Culla", w.objective)
       if let finish = w.homecoming {
@@ -262,7 +274,7 @@ struct DiveJournal: View {
       )
       row(
         "Nutrimento",
-        "Assimila i semi verdi. Evita le sorgenti rosse e risali quando la pressione diventa critica."
+        "Sotto 22 di energia segui la freccia verso il seme con tre petali verdi. Evita predatori e sorgenti. La direzione può cambiare se il seme viene mangiato."
       )
       row(
         "Mutazioni",
@@ -272,6 +284,8 @@ struct DiveJournal: View {
   }
   private var preferences: some View {
     VStack(alignment: .leading, spacing: 12) {
+      Toggle("Guida ai semi", isOn: $game.guidance)
+      Text("Indica un seme nel raggio sensoriale quando resta poca energia. Controlla la corrente e i predatori.").font(.caption)
       Toggle("Dettagli elevati", isOn: $game.high)
       Text(game.effectiveHigh ? "Obiettivo · 60 fotogrammi/s" : "Obiettivo · 30 fotogrammi/s")
         .font(.caption).foregroundStyle(Color.tissue)

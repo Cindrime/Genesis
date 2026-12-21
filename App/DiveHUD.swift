@@ -11,7 +11,9 @@ struct DiveHUD: View {
     if let alert = w.ventAlert { return alert.message }
     if w.ocean.depth > w.safeDepth { return "Pressione critica · Risali" }
     if w.ocean.temperature > 39 { return "Calore estremo" }
-    if w.player.energy < 15 { return "Energia critica · Cerca i semi" }
+    if w.player.energy < 15 {
+      return game.guidance && w.seedGuide != nil ? "Energia critica · Segui la freccia" : "Energia critica · Cerca i semi"
+    }
     if w.chargeLevel > 0 {
       if w.player.cooldown > 0 { return "Attendi il recupero" }
       if w.player.energy < w.attackCost(w.chargeLevel) { return "Energia insufficiente" }
@@ -93,8 +95,15 @@ struct DiveHUD: View {
     HStack(spacing: 8) {
       VStack(alignment: .leading, spacing: 4) {
         bar(w.player.hp, .pink, "heart.fill", "Salute")
-        bar(w.player.energy, .tissue, "bolt.fill", "Energia")
+        bar(w.player.energy, w.player.energy < 15 ? .orange : .tissue, "bolt.fill", "Energia")
       }.padding(9).background(Color.lagoonInk.opacity(0.65), in: RoundedRectangle(cornerRadius: 14))
+      .overlay(alignment: .bottomLeading) {
+        if game.guidance, let seed = w.seedGuide {
+          SeedBearing(guide: seed, energy: w.player.energy)
+            .alignmentGuide(.bottom) { _ in -6 }
+            .allowsHitTesting(false)
+        }
+      }
       Spacer(minLength: 0)
       VStack(spacing: 2) {
         Text(w.ocean.biome.name).font(.subheadline.bold()).lineLimit(1)
@@ -174,6 +183,29 @@ struct DiveHUD: View {
         }
       }.opacity(w.player.cooldown > 0 || w.player.energy < w.attackCost(0) ? 0.58 : 1)
     }
+  }
+}
+
+private struct SeedBearing: View {
+  let guide: SeedGuide
+  let energy: Float
+  var body: some View {
+    HStack(spacing: 6) {
+      Image(systemName: "arrow.right.circle.fill")
+        .font(.system(size: 24))
+        .rotationEffect(.degrees(guide.degrees))
+      Text("Seme").font(.caption.bold()).lineLimit(1)
+      Image(systemName: "bolt.fill").font(.system(size: 10))
+      Text("\(Int(energy))").monospacedDigit().font(.caption.bold()).lineLimit(1)
+    }
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    .foregroundStyle(Color(red: 0.74, green: 1, blue: 0.34))
+    .padding(.horizontal, 9).padding(.vertical, 4)
+    .background(Color.lagoonInk.opacity(0.94), in: Capsule())
+    .overlay(Capsule().stroke(Color.green.opacity(0.65)))
+    .fixedSize()
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("Seme, \(guide.direction). Energia \(Int(energy)) su 100")
   }
 }
 

@@ -3,7 +3,7 @@ import RealityKit
 import SwiftUI
 import UIKit
 
-enum Screen { case menu, swim, pause, genes, molt, lost, photo }
+enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
 
 @MainActor final class Game: NSObject, ObservableObject {
   var world = World(seed: 2026)
@@ -17,6 +17,12 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
       if screen != .genes { illustration = nil }
       if oldValue == .photo && screen != .photo { cancelCapture() }
     }
+  }
+  @Published var generation = 0 {
+    didSet { if screen == .lineage { illustration = world.ancestor(generation) } }
+  }
+  @Published var guidance = !UserDefaults.standard.bool(forKey: "hideSeedGuide") {
+    didSet { UserDefaults.standard.set(!guidance, forKey: "hideSeedGuide") }
   }
   @Published var study = MutationStudy(DNA()) {
     didSet { illustration = screen == .genes ? study.projection(of: world) : nil }
@@ -127,13 +133,20 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
   }
   func pause() {
     cancelCapture()
-    if screen == .swim || screen == .genes || screen == .molt {
+    if screen == .swim || screen == .genes || screen == .molt || screen == .lineage || screen == .photo {
       suspendControls()
       journalPage = .life
       screen = world.dead ? .lost : .pause
       save()
     }
     synth.stop()
+  }
+  func gallery() {
+    guard screen == .pause, world.ancestor(world.history.count) != nil else { return }
+    suspendControls()
+    orbit = 0
+    screen = .lineage
+    generation = world.history.count
   }
   func lab() {
     guard !world.dead else { return }
@@ -249,8 +262,8 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
     }
     do {
       try renderer?.draw(
-        illustration ?? world, mode: screen, high: effectiveHigh, dt: dt, orbit: orbit,
-        magnification: magnification
+        illustration ?? world, mode: screen == .lineage ? .genes : screen, high: effectiveHigh, dt: dt, orbit: orbit,
+        magnification: magnification, guidance: guidance
       )
     } catch {
       self.error = error.localizedDescription

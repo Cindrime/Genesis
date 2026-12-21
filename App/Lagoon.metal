@@ -140,3 +140,17 @@ using namespace metal;
     p.surface().set_emissive_color(half3(color));
     p.surface().set_opacity(half(saturate((seam + rim)*0.93 + arc*range*cap + wave*0.68)));
 }
+
+// Three inward-facing leaf tips. The original seed remains visible at the centre.
+[[visible]] void seedPetals(realitykit::surface_parameters p) {
+    float2 q = 2.0 * (p.geometry().uv0() - 0.5);
+    float t = p.uniforms().time();
+    float d = length(q);
+    float petal = cos(3.0 * atan2(q.y, q.x) + 1.5 * t);
+    float ridge = abs(d - (0.66 + 0.10 * petal + 0.05 * sin(4.0 * t)));
+    float blade = smoothstep(-0.45, 0.96, petal) * (1.0 - smoothstep(0.035, 0.14, ridge));
+    float inner = 0.58 * exp(-50.0 * abs(d - 0.42));
+    float glow = 0.36 * exp(-12.0 * ridge) * smoothstep(0.55, 0.98, petal);
+    p.surface().set_emissive_color(half3(0.60, 1.0, 0.17));
+    p.surface().set_opacity(half(saturate(blade + inner + glow)));
+}

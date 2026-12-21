@@ -44,6 +44,7 @@ struct Console: View {
       case .menu: menu
       case .swim: DiveHUD(game: game)
       case .pause: DiveJournal(game: game)
+      case .lineage: LineageGallery(game: game)
       case .genes: GeneLab(game: game)
       case .photo: PhotoConsole(game: game)
       case .lost: ending
