@@ -5,8 +5,15 @@ struct Input {
   var move = V.zero
   var attack = false
   var dash = false
+  var dive: Float = 0
+  var charge = false
 }
 struct World: Codable {
+  var storedCharge: Float?
+  var seen: [Species]?
+  var mutations: [Gene]?
+  var ecology: Ecology?
+  var abyss: Abyss?
   var seed: UInt64
   var animals: [Animal] = [Animal(.genesis, .zero)]
   var food: [V] = []
@@ -34,10 +41,12 @@ struct World: Codable {
     return V(cos(t), sin(t)) * sqrt(minimum * minimum + random() * (441 - minimum * minimum))
   }
   func current(_ p: V) -> V { V(sin(0.32 * p.y + clock * 0.23), cos(p.x * 0.27)) * 0.43 }
-  @discardableResult mutating func evolve(_ g: Gene) -> Bool {
+  @discardableResult mutating func evolve(_ g: Gene, fins: FinPath = .jet) -> Bool {
     let cost = player.dna.price(g)
     guard kills >= requiredKills, !dead, player.dna[g] < 2, mass >= cost else { return false }
     mass -= cost
+    mutations = history + [g]
+    if g == .fin && player.dna[.fin] == 1 { animals[0].dna.finPath = fins }
     animals[0].dna.ranks[g.rawValue] += 1
     animals[0].play(.molt, 1.6)
     return true
@@ -49,50 +58,17 @@ struct World: Codable {
       animals[0].immunity = 1.1
     }
     let damage = amount * animals[i].dna.armor
+    if impulse.length > 0 && damage >= 7 && animals[i].dna[.fin] > 0 {
+      var wounds = animals[i].wounds ?? Wounds()
+      wounds.fin = min(1, wounds.fin + damage / 25)
+      animals[i].wounds = wounds
+    }
     animals[i].hp = max(0, animals[i].hp - damage)
     animals[i].vel += impulse
     if animals[i].hp <= 0 {
       animals[i].play(.death, 1)
     } else if impulse.length > 0 {
       animals[i].play(.hit, 0.29)
-    }
-  }
-  mutating func attack(_ i: Int) {
-    let a = animals[i]
-    guard a.hp > 0, a.cooldown <= 0 else { return }
-    let volt = a.dna[.volt]
-    let cost = 3 + volt * 6
-    if i == 0 {
-      guard a.energy >= cost else { return }
-      animals[0].energy -= cost
-    }
-    let reach = a.size + 0.45 + a.dna[.tendril] * 0.68 + volt * 0.81
-    for j in animals.indices where i != j && animals[j].hp > 0 {
-      let b = animals[j]
-      let d = b.pos - a.pos
-      guard d.length < reach + b.size * 0.65 else { continue }
-      if i != 0 && j == 0 && a.rank < b.rank { continue }
-      if i != 0 && (a.rank < 2 || (j != 0 && a.rank <= b.rank)) { continue }
-      animals[i].cooldown = i == 0 ? 0.47 : 1.4
-      animals[i].play(.bite, 0.34)
-      let power = i == 0 ? a.dna.power : Float(3 + a.rank * 2)
-      hurt(j, power + volt * 5, d.unit * (a.dna[.tendril] > 0 ? -3 : 3))
-      if animals[j].hp <= 0 {
-        if i == 0 {
-          mass += 2 + b.rank
-          kills += 1
-        }
-        animals[i].energy = min(100, animals[i].energy + 9)
-      }
-      if b.dna[.thorn] > 0 && d.length < a.size + b.size + 0.5 {
-        hurt(i, 6 * b.dna[.thorn], -d.unit * 2)
-        if animals[i].hp <= 0 { return }
-      }
-      if volt == 0 { return }
-    }
-    if i == 0 {
-      animals[i].play(.bite, 0.34)
-      animals[i].cooldown = 0.47
     }
   }
   mutating func step(_ input: Input, dt: Float = 1 / 60) -> [Sound] {
@@ -104,42 +80,57 @@ struct World: Codable {
     tick += 1
     clock += dt
     let before = player
+    updateAbyss(input.dive, dt, &events)
+    if dead { return events + [.hit] }
+    updateEcology(dt)
+    for i in animals.indices { recover(i, dt) }
+    if dead { return events + [.hit] }
     if tick % 480 == 0 { events.append(.tide) }
     animals[0].intent = input.move.limited(1)
     let cost = 14 + before.dna[.fin] * 3
     if input.dash && before.rest <= 0 && before.energy >= cost {
       animals[0].energy -= cost
-      animals[0].boost = 0.34
+      animals[0].boost = before.dna.pair(.fin, .volt) ? 0.45 : 0.34
+      animals[0].immunity = max(player.immunity, 0.16)
+      if before.dna.pair(.volt, .veil) {
+        for j in animals.indices.dropFirst() where (animals[j].pos - before.pos).length < 4 {
+          animals[j].intent = (before.pos - animals[j].pos).unit
+          animals[j].cooldown = max(0.65, animals[j].cooldown)
+        }
+      }
       animals[0].rest = 1.2
       animals[0].play(.dash, 0.36)
       events.append(.dash)
     }
-    let regen = 0.54 + before.dna[.repair] * 1.65
+    let regen: Float =
+      0.54 + before.dna[.repair] * 1.65 + (before.dna.pair(.shell, .repair) ? 0.8 : 0)
     let healing = before.hp < 100 && before.energy > 22
     let drain = 0.62 + before.vel.length * 0.32 + before.dna[.antenna] * 0.27
     animals[0].energy = max(0, player.energy - dt * (drain + (healing ? regen : 0)))
-    if healing { animals[0].hp = min(100, before.hp + dt * regen) }
+    if healing { animals[0].hp = min(100, player.hp + dt * regen) }
     if player.energy == 0 { hurt(0, dt * 3, .zero) }
-    if input.attack && player.cooldown <= 0 && !dead {
-      attack(0)
-      if player.cooldown > 0 { events.append(.bite) }
-    }
-    var nearby = false
+    if !dead { prepareCombat(input, dt, &events) }
+    var nearby = oceanHazard
     for i in animals.indices {
       if animals[i].hp <= 0 {
         if i != 0 {
           animals[i].remaining = max(0, animals[i].remaining - dt)
           if animals[i].remaining <= 0 {
             let spot = point(minimum: 13)
-            if (spot - player.pos).length > 7 { animals[i] = Animal(animals[i].kind, spot) }
+            if (spot - player.pos).length > 7 { reproduce(i, at: spot) }
           }
         }
         continue
       }
       if i > 0 && (tick + i) % 12 == 0 { think(i) }
       let flow = current(animals[i].pos)
-      animals[i].advance(dt, flow)
+      swim(i, dt, flow)
       let a = animals[i]
+      if i > 0 && tick % 6 == 0 && (a.pos - player.pos).length < ocean.sight(for: player.dna)
+        && !discoveries.contains(a.kind)
+      {
+        seen = discoveries + [a.kind]
+      }
       if i > 0 && a.rank >= 2 && (a.pos - player.pos).length < 5 { nearby = true }
       if i > 0 && a.rank >= 2 && a.action != .escape && (tick + i) % 6 == 0 { attack(i) }
       if Self.vents.contains(where: { ($0 - a.pos).length < 1.48 }) {
@@ -155,7 +146,7 @@ struct World: Codable {
         animals[i].energy = min(100, animals[i].energy + 18)
         animals[i].play(.feed, 0.31)
         if i == 0 {
-          mass += 1
+          mass += 1 + (abyss?.biomassBonus ?? 0)
           events.append(.feed)
         } else {
           animals[i].hp = min(Float(10 + a.kind.strength * 11), animals[i].hp + 3)

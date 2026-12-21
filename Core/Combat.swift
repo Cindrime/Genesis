@@ -1,0 +1,170 @@
+import Foundation
+
+enum FinPath: String, Codable, CaseIterable {
+  case jet = "Getto"
+  case sail = "Vela"
+}
+
+struct Wounds: Codable {
+  var fin: Float = 0
+  var poison: Float = 0
+  var stun: Float = 0
+  var tether: Float = 0
+}
+
+extension Animal {
+  var injury: Float { wounds?.fin ?? 0 }
+}
+
+extension DNA {
+  func pair(_ g: Gene, _ h: Gene) -> Bool { self[g] > 0 && self[h] > 0 }
+
+  var synergies: [String] {
+    var names: [String] = []
+    if pair(.volt, .tendril) { names.append("Presa paralizzante") }
+    if pair(.shell, .thorn) { names.append("Corazza reattiva") }
+    if pair(.antenna, .veil) { names.append("Agguato fantasma") }
+    if pair(.repair, .shell) { names.append("Armatura vivente") }
+    if pair(.fin, .volt) { names.append("Scatto bioelettrico") }
+    if pair(.thorn, .tendril) { names.append("Uncini velenosi") }
+    if pair(.volt, .veil) { names.append("Esca fotonica") }
+    return names
+  }
+}
+
+extension World {
+  var chargeLevel: Float { storedCharge ?? 0 }
+  var discoveries: [Species] { seen ?? [] }
+  // Old saves lack temporal order. Never fabricate a timeline for those upgrades.
+  var history: [Gene] { mutations ?? [] }
+  mutating func cancelCharge() { storedCharge = nil }
+
+  mutating func prepareCombat(_ input: Input, _ dt: Float, _ sounds: inout [Sound]) {
+    if input.charge {
+      storedCharge = min(1, chargeLevel + dt / 0.82)
+      animals[0].intent *= 0.58
+    } else if chargeLevel > 0 {
+      let amount = chargeLevel
+      cancelCharge()
+      if player.cooldown <= 0 && player.energy >= attackCost(amount) {
+        attack(0, charge: amount)
+        sounds.append(.bite)
+      }
+    } else if input.attack && player.cooldown <= 0 {
+      attack(0)
+      if player.cooldown > 0 { sounds.append(.bite) }
+    }
+  }
+
+  func attackCost(_ power: Float) -> Float { 3 + player.dna[.volt] * 6 + 8 * power }
+
+  mutating func recover(_ i: Int, _ dt: Float) {
+    guard var state = animals[i].wounds, animals[i].hp > 0 else { return }
+    let a = animals[i]
+    if state.poison > 0 { hurt(i, 3 * min(dt, state.poison), .zero) }
+    state.poison = max(0, state.poison - dt)
+    state.tether = max(0, state.tether - dt)
+    state.stun = max(0, state.stun - dt)
+    if a.energy > 15 {
+      state.fin = max(0, state.fin - dt * (0.035 + a.dna[.repair] * 0.095))
+    }
+    animals[i].wounds = state
+  }
+
+  mutating func swim(_ i: Int, _ dt: Float, _ flow: V) {
+    let a = animals[i]
+    var thrust = a.intent
+    if a.dna[.fin] == 2 {
+      if a.dna.finPath == .sail {
+        animals[i].vel += (a.intent * a.dna.speed - a.vel) * min(1, dt * 6)
+      } else if a.boost > 0 {
+        thrust *= 1.35
+      }
+    }
+    if a.injury > 0 {
+      thrust *= 1 - 0.43 * a.injury
+      thrust += V(-thrust.y, thrust.x) * (a.injury * 0.52)
+    }
+    if let wounds = a.wounds {
+      if wounds.tether > 0 { thrust *= 0.2 }
+      if wounds.stun > 0 { thrust = .zero }
+    }
+    animals[i].intent = thrust
+    animals[i].advance(dt, flow)
+    animals[i].intent = a.intent
+  }
+
+  mutating func attack(_ i: Int, charge: Float = 0) {
+    let a = animals[i]
+    guard a.hp > 0, a.cooldown <= 0, (a.wounds?.stun ?? 0) == 0 else { return }
+    let volt = a.dna[.volt]
+    if i == 0 {
+      let cost = attackCost(charge)
+      guard a.energy >= cost else { return }
+      animals[0].energy -= cost
+    }
+    let aim = a.intent.length > 0.1 ? a.intent.unit : V(-sin(a.yaw), -cos(a.yaw))
+    let reach = a.size + 0.45 + a.dna[.tendril] * 0.68 + volt * 0.81 + charge * 0.94
+    var candidates = [(id: Int, distance: Float)]()
+    for j in animals.indices where j != i && animals[j].hp > 0 {
+      let b = animals[j]
+      let d = b.pos - a.pos
+      if d.length >= reach + b.size * 0.65 { continue }
+      if charge > 0 && d.length > 0.01 && (d.unit * aim).sum() < 0.48 { continue }
+      if i != 0 && (a.rank < 2 || a.rank < b.rank || (j != 0 && a.rank == b.rank)) { continue }
+      candidates.append((j, d.length))
+    }
+    if candidates.isEmpty && i != 0 { return }
+    candidates.sort { $0.distance < $1.distance }
+    animals[i].cooldown = i == 0 ? 0.47 + charge * 0.36 : 1.4
+    animals[i].play(.bite, 0.34)
+    if charge > 0 { animals[i].vel += aim * (charge * 5) }
+    var struck = Set<Int>()
+    for candidate in candidates {
+      let j = candidate.id
+      guard animals[j].hp > 0 else { continue }
+      let b = animals[j]
+      let d = b.pos - a.pos
+      var power = i == 0 ? a.dna.power : Float(3 + a.rank * 2)
+      if i == 0 && a.dna.pair(.veil, .antenna) && !threats { power *= 1.35 }
+      witnessAttack(j, by: i)
+      let impulse: Float = a.dna[.tendril] > 0 ? -3 : 3
+      hurt(j, power * (1 + charge * 1.1) + volt * 5 * b.shockFactor, d.unit * impulse)
+      struck.insert(j)
+      if animals[j].hp <= 0 {
+        if i == 0 {
+          mass += 2 + b.rank
+          kills += 1
+        }
+        animals[i].energy = min(100, animals[i].energy + 9)
+      } else if i == 0 && a.dna[.tendril] > 0 {
+        var wounds = animals[j].wounds ?? Wounds()
+        wounds.tether = 0.28
+        if volt > 0 { wounds.stun = 0.24 }
+        if a.dna[.thorn] > 0 { wounds.poison = 1.8 }
+        animals[j].wounds = wounds
+      }
+      if b.dna[.thorn] > 0 && d.length < a.size + b.size + 0.5 {
+        let multiplier: Float = b.dna[.shell] > 0 && b.hp < 50 ? 1.45 : 1
+        hurt(i, 6 * b.dna[.thorn] * multiplier, -d.unit * 2)
+        if animals[i].hp <= 0 { return }
+      }
+      if volt == 0 { break }
+    }
+    // A fully charged discharge jumps once beyond the immediate cone.
+    if i == 0 && charge >= 0.8 && volt > 0, let source = candidates.first?.id {
+      let p = animals[source].pos
+      if let j = animals.indices.filter({ $0 != i && animals[$0].hp > 0 && !struck.contains($0) })
+        .min(by: { (animals[$0].pos - p).length < (animals[$1].pos - p).length }),
+        (animals[j].pos - p).length < 2.8
+      {
+        witnessAttack(j, by: 0)
+        hurt(j, volt * 12 * animals[j].shockFactor, (animals[j].pos - p).unit)
+        if animals[j].hp <= 0 {
+          kills += 1
+          mass += 2 + animals[j].rank
+        }
+      }
+    }
+  }
+}

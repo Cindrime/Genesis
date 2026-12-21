@@ -3,19 +3,47 @@ import Foundation
 struct Archive: Codable {
   let version: Int
   let world: World
+
   static func pack(_ world: World) throws -> Data {
     let encoder = JSONEncoder()
     encoder.outputFormatting = .sortedKeys
-    return try encoder.encode(Archive(version: 1, world: world))
+    return try encoder.encode(Archive(version: 2, world: world))
   }
+
   static func restore(_ data: Data) -> World? {
-    guard let a = try? JSONDecoder().decode(Self.self, from: data),
-      a.version == 1, a.world.animals.first?.kind == .genesis,
-      a.world.animals.allSatisfy({
-        $0.dna.ranks.count == 8 && $0.dna.ranks.allSatisfy { (0...2).contains($0) }
-          && $0.duration > 0
-      })
+    guard data.count < 2_000_000, let a = try? JSONDecoder().decode(Self.self, from: data),
+      (1...2).contains(a.version), a.world.isPlausible
     else { return nil }
     return a.world
+  }
+}
+
+extension World {
+  fileprivate var isPlausible: Bool {
+    guard animals.first?.kind == .genesis, animals.count <= 128,
+      animals.dropFirst().allSatisfy({ $0.kind != .genesis }),
+      food.count <= 500, food.allSatisfy({ $0.length <= 22.01 }),
+      (0...1_000_000_000).contains(tick), (0...20_000_000).contains(clock),
+      (0...100_000_000).contains(mass), (0...100_000_000).contains(kills),
+      (0...1).contains(chargeLevel), history.count <= 16,
+      discoveries.count == Set(discoveries).count, !discoveries.contains(.genesis),
+      ecology?.valid ?? true, abyss?.valid ?? true, animals.allSatisfy({ $0.isPlausible })
+    else { return false }
+    return Gene.allCases.allSatisfy { gene in
+      history.filter { $0 == gene }.count <= player.dna.ranks[gene.rawValue]
+    }
+  }
+}
+
+extension Animal {
+  fileprivate var isPlausible: Bool {
+    guard dna.ranks.count == Gene.allCases.count, dna.ranks.allSatisfy({ (0...2).contains($0) }),
+      (0...100).contains(hp), (0...100).contains(energy),
+      duration > 0, duration <= 60, (0...duration).contains(remaining),
+      pos.length <= 22.01, vel.length < 500, intent.length < 10, home.length < 50,
+      (0...1).contains(injury), (-1.01...1.01).contains(bend),
+      temperament?.valid ?? true, (0...1).contains(shockFactor), (0...100_000_000).contains(temperament?.generation ?? 0)
+    else { return false }
+    return true
   }
 }
