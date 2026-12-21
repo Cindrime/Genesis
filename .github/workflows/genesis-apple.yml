@@ -13,7 +13,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: genesis-validation
+  group: genesis-apple-compile
   cancel-in-progress: true
 jobs:
   verify:
@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
       - run: xcodebuild -version && ./Tools/check.sh
   simulator:
-    if: github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
+    if: contains(github.event.head_commit.message, '[simulator]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
     runs-on: macos-15
     timeout-minutes: 14
     steps:

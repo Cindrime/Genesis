@@ -43,7 +43,7 @@ Scegli Nuova vita e segui i semi verdi con il joystick sinistro. A quattro unit�
 
 - `Tools/simulator.sh` usa un simulatore temporaneo iPhone 14 Pro Max e registra schermate di menu, immersione e laboratorio in DerivedData/Checks. Serve un runtime iOS disponibile su macOS.
 - `Tools/Replay/record.sh` rigenera Media/LivingAbyss.mp4. Richiede Swift e FFmpeg con libass. Il filmato originale 0.1 è conservato in Media/Gameplay.mp4.
-- `swiftc -O -whole-module-optimization Core/*.swift Tools/Survey/main.swift -o /tmp/genesis-survey && /tmp/genesis-survey` confronta 36 partite e verifica il ripristino ogni 600 passi. [Dati 0.2](Docs/balance-0.2.csv).
+- `swiftc -O -whole-module-optimization Core/*.swift Tools/Survey/*.swift -o /tmp/genesis-survey && /tmp/genesis-survey` confronta 36 partite e verifica il ripristino ogni 600 passi. [Dati 0.2](Docs/balance-0.2.csv).
 
 ## Diagnostica facoltativa
 
@@ -61,3 +61,7 @@ swiftc -O Tools/Icon/main.swift -o /tmp/genesis-icon
 Il video affianca Origine, Adattamento, Predominio e Apice. La proiezione ortografica e il colore diagnostico sostituiscono la camera e i materiali dell'app. L'audio contiene alimentazione, scatto, attacco, danno, mutazione, pericolo e corrente, con pause di 250 ms.
 
 [Regole](GAME_DESIGN.md) · [Architettura](TECHNICAL_ARCHITECTURE.md) · [Piano](ROADMAP.md) · [Registro](PROGRESS.md) · [Modifiche](CHANGELOG.md)
+
+## Convalida Apple
+
+Il workflow nel ramo di sviluppo compila per iOS generico senza firmare e senza distribuire. Un commit con indicazione `[simulator]` che riguarda i percorsi del workflow attiva anche la prova del simulatore temporaneo. La compilazione richiede la repository pubblica su runner standard. Il controllo grafico in locale è sempre disponibile con `Tools/simulator.sh`.
