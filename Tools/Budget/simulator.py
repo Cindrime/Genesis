@@ -59,8 +59,12 @@ archive = json.loads((capture / "rise.json").read_text())["world"]
 require(6754 <= rise[0] == archive["tick"] <= 6758 and archive["mass"] == 23 and
         archive["animals"][0]["energy"] > 22, "ascent did not finish")
 text = (capture / "intervals.txt").read_text()
-for token in ["60 Hz", "30 Hz", "p50", "p95", "p99", "sessione breve"]:
-    require(text.count(token) >= 2, "missing " + token)
+sections = text.split("\n\n")
+require(len(sections) >= 4, "incomplete cadence report")
+for rate, paragraph in zip((60, 30), sections[1:3]):
+    require(paragraph.startswith(f"{rate} Hz · "), "missing profile header")
+    for token in ["p50", "p95", "p99", "sessione breve", f"Oltre {1500//rate} ms"]:
+        require(paragraph.count(token) == 1, f"invalid {token} in {rate} Hz profile")
 require("nessun campione" not in text, "missing samples")
 require((capture / "perfBack.mp4").stat().st_size > 0, "missing film")
 print("Both profiles, frozen presentation, report and return verified")

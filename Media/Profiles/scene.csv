@@ -1,0 +1,8 @@
+stage,tick,requestedHz,resident,active,detailed,activeVertices
+perfHigh,6574,60,6,6,2,23323
+perfLow,6574,30,6,6,1,19409
+perfGallery,6574,30,1,1,1,3900
+perfPhoto,6574,30,6,6,1,19409
+perfBack,6574,60,6,6,2,23323
+perfRise,6755,60,5,4,1,14200
+perfReport,6755,60,5,4,1,14200

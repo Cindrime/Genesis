@@ -1,0 +1,15 @@
+GENESIS · Cadenza della sessione
+Intervalli di CADisplayLink durante nuoto e muta, separati per frequenza richiesta. Non misurano i fotogrammi mostrati dalla GPU.
+
+60 Hz · 0 min 7 s · sessione breve
+p50 33 ms · p95 66 ms · p99 198 ms
+Oltre 25 ms · 118 ritardi su 199 intervalli (59,30%)
+
+30 Hz · 0 min 1 s · sessione breve
+p50 37 ms · p95 67 ms · p99 68 ms
+Oltre 50 ms · 15 ritardi su 34 intervalli (44,12%)
+
+p50 è la mediana. Il 95% degli intervalli rientra in p95 e il 99% in p99, salvo arrotondamenti. Un ritardo supera 1,5 periodi. Raccogli almeno 10 minuti per profilo.
+Le pause e gli intervalli tra profili diversi sono esclusi. Le durate sono cumulative.
+I percentili sono arrotondati al millisecondo. Gli intervalli da 1 s in su sono raggruppati.
+Per stimare i fotogrammi effettivamente presentati occorre misurarli con Instruments su iPhone.
