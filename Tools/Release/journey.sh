@@ -33,3 +33,6 @@ w = save['world']
 assert save['version'] == 2 and w['tick'] > 0 and w['animals'][0]['hp'] > 0
 print('Mirrored living archive after relaunch at tick', w['tick'])
 PY
+# An accessible button cannot prove that the animated creature was rendered.
+xcrun swiftc -O Tools/ColdLaunch/Region.swift -o "$work/region"
+python3 Tools/ColdLaunch/check.py "$out" "$work/region" | tee "$out/light.txt"
