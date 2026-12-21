@@ -17,3 +17,19 @@ Il simulatore di iPhone 14 Pro Max parte da una partita predisposta in Debug. Al
 | ![Muta in fase avanzata](lastMolt10.jpg) | ![Nuoto con le ali](mature10.jpg) |
 
 La registrazione originale di 26,42 s proviene dalla revisione 4399244. L’estratto conserva gli intervalli 0–2,3 s, 10,9–12,9 s e 16,0–20,8 s. Sono state accorciate le attese del simulatore per le catture. Il video è senza audio. Il tempo del filmato non rappresenta una misura delle prestazioni dell’iPhone.
+
+## Dalla nascita all’anteprima dei tentacoli
+
+[Prova Release sul simulatore](https://github.com/Cindrime/Genesis/actions/runs/50757257193) · [Risultati e difetti rilevati](../../TEST_RESULTS.md) · [Controllo dei fotogrammi](../../Tools/ColdLaunch/README.md)
+
+La revisione 339b53f parte da una nuova installazione. Il test usa i pulsanti del gioco e trascina il joystick verso l’alto. Il primo seme porta il contatore a 1/4. Poco dopo compare l’avviso viola del predatore. Dopo la foto l’app viene chiusa e riaperta. La creatura può provare l’aspetto dei tentacoli senza possedere i quattro punti ancora necessari per l’acquisto. Al ritorno dalla schermata Home la partita è in pausa al secondo 9, con entrambe le copie identiche al passo 544.
+
+| Nascita | Prima del gesto | Primo seme |
+|---|---|---|
+| ![Menu principale](menu10.jpg) | ![Nuoto a riposo](beforedrag10.jpg) | ![Seme assimilato](swim10.jpg) |
+| **Minaccia dal fianco** | **Diario in pausa** | **Scatto pronto** |
+| ![Settore viola a destra](coast10.jpg) | ![Stirpe alla rotazione](journal10.jpg) | ![Scatto salvato localmente](photo10.jpg) |
+| **Prova dei tentacoli** | **Movimento in anteprima** | **Rientro dalla Home** |
+| ![Anteprima in laboratorio](lab10.jpg) | ![Tentacoli in seconda posa](preview10.jpg) | ![Pausa dopo il rientro](resumed10.jpg) |
+
+Le nove schermate provengono da XCUIScreen, ruotate e convertite in JPEG per la lettura. Le misure usano i PNG originali. I due pannelli di pausa coprono il corpo e sono verificati a vista. Gli altri sette campioni superano i due controlli di colore. La sequenza non misura la continuità fra un’acquisizione e l’altra.
