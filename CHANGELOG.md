@@ -1,6 +1,13 @@
 # Registro delle modifiche
 
-## 0.4.0 in sviluppo · Metamorfosi
+## 0.5.0 in sviluppo · Selezione
+
+- L’habitat e il numero di parenti vivi influiscono sulla scelta del genitore. Le mutazioni locali interessano le nascite successive.
+- Nella deriva silenziosa prede e predatori usano la stessa soglia di contatto del combattimento.
+- Un animale con pinne già al massimo può sviluppare mimetismo quando subisce inseguimenti ripetuti. Il secondo grado di isolamento sostituisce un altro tratto accessorio quando i due spazi sono pieni.
+- L’Atlante mostra stirpi viventi, generazione più avanzata, portatori di organi acquisiti e consigli in base alla quota.
+
+## 0.4.0 · Metamorfosi
 
 - Il laboratorio mostra la forma prevista per ciascun organo. Il cursore percorre la crescita e le due frecce alternano originale e risultato.
 - La selezione delle pinne modifica il modello prima della spesa. La forma al sedicesimo grado include la corona quando la cronologia è completa.

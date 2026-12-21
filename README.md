@@ -1,6 +1,14 @@
 # Genesis — Living Abyss
 
-**0.4.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
+**0.5.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
+
+## La fauna si adatta · 0.5
+
+[![La nascita delle pinne](Media/Population/molt.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Population/FirstDive.mp4)
+
+[Guarda i primi 20 secondi](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Population/FirstDive.mp4) · [Foresta e Abisso nell’Atlante](Media/Population/README.md) · [Prove e limiti](TEST_RESULTS.md)
+
+Nell’Atlante puoi leggere come si trasforma la fauna intorno a te. La Foresta favorisce il mimetismo, le Fosse il carapace, l’Abisso i sensori e il Santuario le pinne. Il filmato è una registrazione senza audio dell’app guidata automaticamente nel simulatore di iPhone 14 Pro Max. Le misure sul telefono fisico restano aperte.
 
 ## La seconda coppia di pinne · 0.4
 
@@ -119,4 +127,42 @@ swiftc -O -whole-module-optimization Core/*.swift Tools/FinTrials/main.swift -o 
 "$work/trials" > "$work/fin-trials.csv"
 "$work/trials" --trace > "$work/fin-paths.csv"
 python3 Tools/FinTrials/verify.py "$work"
+```
+
+## Ripetere il censimento
+
+Dalla radice del progetto con Swift, Python 3 e Bash.
+
+```sh
+work=$(mktemp -d)
+swiftc -O -whole-module-optimization Core/*.swift Tools/Population/main.swift -o "$work/population"
+"$work/population" > "$work/current.csv"
+"$work/population" --holdout > "$work/holdout.csv"
+python3 Tools/Population/verify.py Docs/population-*.csv "$work/current.csv" "$work/holdout.csv"
+swiftc -O -whole-module-optimization Core/*.swift Tools/Population/Pressure/main.swift -o "$work/pressure"
+"$work/pressure" > "$work/pressure.csv"
+cmp Docs/pressure.csv "$work/pressure.csv"
+```
+
+Per controllare le barre nelle schermate archiviate esegui `python3 Tools/Population/checkMeters.py` con FFmpeg.
+
+Per ripetere la misura iniziale usa lo strumento corrente con la logica della 0.4 dal commit c0ab1c1. Per esempio, nella stessa sessione Bash esegui i comandi seguenti.
+
+```sh
+git archive c0ab1c1 Core | tar -xf - -C "$work"
+swiftc -O -whole-module-optimization "$work"/Core/*.swift Tools/Population/main.swift -o "$work/base"
+"$work/base" > "$work/base.csv"
+"$work/base" --holdout > "$work/base-holdout.csv"
+python3 Tools/Population/verify.py "$work/base.csv" "$work/base-holdout.csv"
+```
+
+La simulazione è riproducibile con gli stessi binari e la stessa piattaforma. Differenze numeriche fra architetture possono cambiare gli incontri successivi. Su macOS, `Tools/simulator.sh` include il controllo dell’Atlante dopo la prima mutazione.
+
+La diagnosi del danno fatale dipende dalle righe della revisione misurata e dai risultati archiviati. Eseguila con il codice della 0.5 e la cartella temporanea della 0.4 appena estratta. Lo strumento verifica che la strumentazione non cambi i risultati della partita.
+
+```sh
+python3 Tools/Population/finalHit.py "$work/Core" 0.4 > "$work/final04.csv"
+python3 Tools/Population/finalHit.py > "$work/final05.csv"
+cmp Docs/final-hit-04.csv "$work/final04.csv"
+cmp Docs/final-hit-05.csv "$work/final05.csv"
 ```

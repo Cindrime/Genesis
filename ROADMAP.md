@@ -1,6 +1,6 @@
 # Roadmap persistente
 
-La versione di lavoro corrente è 0.4.0. Il ramo feature/living-abyss integra anche parti delle fasi successive per poter testare il ciclo completo. I numeri indicano obiettivi di verifica. Nessun tag 1.x o 2.0 è stato assegnato.
+La versione di lavoro corrente è 0.5.0. Il ramo feature/living-abyss integra anche parti delle fasi successive per poter testare il ciclo completo. I numeri indicano obiettivi di verifica. Nessun tag 1.x o 2.0 è stato assegnato.
 
 | Fase | Evidenza | Controllo ancora aperto |
 |---|---|---|
@@ -8,7 +8,7 @@ La versione di lavoro corrente è 0.4.0. Il ramo feature/living-abyss integra an
 | 0.2 · Organismo | 157.464 pose del corpo base, impronte e limiti geometrici verificati in Swift | Illuminazione e trasparenze reali in tutte le pose |
 | 0.3 · Abisso | Cinque strati, viaggio a 164 m e schermate native dei quattro incontri | Leggibilità in profondità e fluidità dei cambi di bioma |
 | 0.4 · Metamorfosi | Anteprima reversibile, otto corone, 47.385 transizioni, 24 direzioni e [filmati di Getto e Vela](Media/Metamorphosis/README.md) | Verificare il cursore touch e la trasparenza delle corone su GPU del telefono |
-| 0.5 · Selezione | Ereditarietà, memoria, fame e isolamento sotto test | Variare la pressione selettiva e misurare la diversità |
+| 0.5 · Selezione | Selezione locale, censimento, deriva e 60 prove comparabili a cinque quote | Monitorare la convergenza nel lungo periodo e la sopravvivenza dopo Apice |
 | 0.6 · Predazione | Affondo, scarica, contrattacco, lesione, presa orientata e recupero | Contatto preciso delle appendici, bilanciamento umano |
 | 0.7 · Titani | Quattro incontri, soglie di danno e previsioni verificate in Swift | Leggibilità dei segnali prima dell'attacco |
 | 0.8 · Presentazione | Atlante, foto, stirpe, musica, HUD e ritorno alla Culla | Controllo multi-touch, foto, aptica, interruzioni audio |

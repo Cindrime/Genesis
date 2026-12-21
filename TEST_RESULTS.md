@@ -1,4 +1,84 @@
-# Verifiche di Living Abyss · 0.4.0 in sviluppo
+# Verifiche di Living Abyss · 0.5.0 in sviluppo
+
+## Cinque habitat
+
+[Misure iniziali](Docs/population-04.csv) · [Misure dopo la taratura](Docs/population-05.csv) · [Confronto delle spedizioni](Docs/voyages-04-05.csv)
+
+Il nucleo Swift è stato eseguito su Linux x86_64 con Swift 6.1.2. Per ciascuna versione sono state simulate 60 comunità, cioè cinque profondità per i seed da 2026 a 2037. Ogni sessione dura 7.200 passi e usa lo stesso osservatore in deriva senza attacchi, con energia e salute ripristinate a ogni passo. Ai secondi 0, 30, 60, 90 e 120 l’archivio viene scritto, riletto e confrontato byte per byte prima di continuare. Una seconda esecuzione della 0.5 ha riprodotto esattamente le 300 righe.
+
+| Quota | Stirpi 0.4 | Stirpi 0.5 | Tratto locale | Gradi 0.4 | Gradi 0.5 |
+|---|---:|---:|---|---:|---:|
+| 0 m | 8,17 | 8,08 | Nessuno | — | — |
+| 48 m | 7,92 | 8,58 | Mimetismo | 12,25 | 25,92 |
+| 90 m | 7,08 | 8,33 | Carapace | 5,83 | 13,00 |
+| 132 m | 8,42 | 9,17 | Sensori | 5,25 | 13,58 |
+| 174 m | 9,50 | 9,08 | Pinne | 4,17 | 12,50 |
+
+Le colonne sono medie a 120 secondi. I gradi sono la somma degli incrementi rispetto al DNA di base degli animali vivi. L’Atlante in gioco conta i portatori una sola volta per organo. Il numero di stirpi comprende i nuovi fondatori. L’indice inverso di Simpson è il quadrato del numero di animali vivi diviso per la somma dei quadrati delle dimensioni delle singole stirpi. Un valore maggiore indica meno concentrazione in poche famiglie. La media delle 60 prove passa da 6,80 a 7,18. Le stirpi vive passano da 8,22 a 8,65, con una lieve diminuzione nella Culla e nel Santuario.
+
+La prima taratura della 0.5 con il 30% di tentativi locali e 0,045 punti per grado aggiungeva in media 39,42 gradi di mimetismo nella Foresta contro 4,50 per tutti gli altri tratti insieme. Si è scesi al 12% e 0,03 punti. Nella stessa prova ora si osservano 25,92 gradi di mimetismo e 11,67 degli altri tratti. Questi 12 seed per quota sono usati anche per tarare il sistema. Le medie descrivono gli scenari ripetuti.
+
+## Verifica su 60 scenari indipendenti dalla taratura
+
+[Altri seed nella 0.4](Docs/population-holdout-04.csv) · [Gli stessi nella 0.5](Docs/population-holdout-05.csv)
+
+Con la taratura fissata si è ripetuto l’esperimento su 12 seed nuovi da 4026 a 4037 per ciascuna quota. Tra 0.4 e 0.5 il numero medio di stirpi sale da 8,23 a 8,78 e l’indice medio da 6,84 a 7,25. Quest’ultimo migliora in 38 coppie di partite, resta uguale in una e diminuisce in 21. Crescono in media tutti e quattro i tratti favoriti nel proprio habitat. Il mimetismo nella Foresta passa da 11,00 a 25,42 gradi, il carapace nelle Fosse da 6,42 a 18,83, i sensori nell’Abisso da 2,58 a 11,25 e le pinne nel Santuario da 3,25 a 13,17.
+
+Il lettore mobile emulato ha verificato 400 valori aggregati dei due campioni, oltre a riproduzione, navigazione e larghezza su tre formati. Corretto un simbolo mancante sostituendolo con un tracciato vettoriale e assegnato un collegamento diretto alla sezione Ecologia. Restano da provare apertura e comandi in Safari su iPhone.
+
+## Risposta a pressioni alternate
+
+[Trenta combinazioni di specie e ambiente](Docs/pressure.csv). Il test mirato ha seguito 32 stirpi per ognuna delle sei specie e dei cinque habitat per 96 generazioni, cioè 92.160 discendenti. Ogni blocco di dodici generazioni impone due esposizioni elettriche massime, due inseguimenti massimi e otto nascite senza queste pressioni. Tutte le 7.680 verifiche dopo la seconda esposizione hanno raggiunto il 70% di isolamento. In tutti i 7.680 controlli dopo la coppia di inseguimenti il discendente aveva pinne o mimetismo sopra il livello innato. Rispettati i due spazi accessori, le soglie di isolamento e la discendenza. È una prova forzata dello stesso donatore per ciascuna nascita, separata dalla competizione tra famiglie.
+
+## Gioco completo e regressioni
+
+80 test XCTest superati in Debug e 80 in Release su Linux. Confermati i casi di riavvio, la perdita dell’isolamento quando un grado di carapace viene sostituito, i limiti dei genomi e la distinzione tra sensori innati e acquisiti. Una prova iniziale della deriva silenziosa falliva con l’Assalitore a distanza 1,4, già dentro la soglia di contatto di 1,64. Ora verifica entrambi i lati della soglia per due specie, a distanza di 0,02 dal limite, e il ritorno alla visibilità con la ripresa della spinta.
+
+Le sei tabelle di regressione hanno superato i controlli di coerenza. Tre sono identiche alle precedenti, comprese le 128 aperture, 157.464 pose e 47.385 transizioni. Le spedizioni usano un giocatore automatico che conosce la mappa. La salute e l’energia seguono le normali regole di gioco.
+
+| Risultato su 12 prove per strategia | Pinne e spine | Corazza | Vela e mimetismo | Totale su 36 |
+|---|---:|---:|---:|---:|
+| Apice 0.4 → 0.5 | 10 → 11 | 12 → 12 | 9 → 9 | 31 → 32 |
+| Ritorno 0.4 → 0.5 | 9 → 7 | 12 → 11 | 6 → 8 | 27 → 26 |
+| Dieci minuti 0.4 → 0.5 | 9 → 7 | 12 → 11 | 5 → 5 | 26 → 23 |
+
+Il calo nella prova lunga riguarda soprattutto pinne e spine. La variante Vela guadagna due ritorni ma tre dei suoi otto sopravvissuti al viaggio muoiono dopo il ritorno. Il pilota automatico non usa sistematicamente la deriva silenziosa. La tabella non determina da sola la difficoltà per una persona.
+
+### Origine del danno fatale
+
+[0.4](Docs/final-hit-04.csv) · [0.5](Docs/final-hit-05.csv)
+
+Lo strumento `Tools/Population/finalHit.py` compila una copia temporanea che registra il punto di chiamata della funzione di danno. Ogni riga dei 72 riepiloghi di fine partita coincide con l’archivio della prova lunga. Dopo il ritorno anche la copia ricaricata deve terminare nello stesso passo con la stessa causa. Nella prima prova diagnostica le istruzioni aggiunte spostavano le righe nel file temporaneo. Lo strumento ha interrotto l’esportazione. Corretto il problema preservando la numerazione delle righe, poi ripetute tutte le partite.
+
+| Ultimo danno subito | 0.4 | 0.5 |
+|---|---:|---:|
+| Attacco diretto | 6 | 4 |
+| Contrattacco delle spine | 1 | 2 |
+| Energia esaurita | 2 | 3 |
+| Temperatura o compressione | 1 | 0 |
+| Divoratore | 0 | 2 |
+| Sorgente | 0 | 2 |
+
+Dei tre decessi dopo il ritorno nella 0.5, due seguono il contrattacco delle spine e uno il contatto con una sorgente. Questo identifica l’ultimo evento di danno. Per capire se il pericolo fosse evitabile servono dati sui segnali e sulle azioni precedenti. Il confronto non giustifica da solo un aumento generale della salute.
+
+## App iOS e verifica dell’Atlante
+
+[Prima prova](https://github.com/Cindrime/Genesis/actions/runs/50731254920) · [Ripetizione](https://github.com/Cindrime/Genesis/actions/runs/50732284396) · [Immagini e metodo](Media/Population/README.md) · [Filmato](Media/Population/FirstDive.mp4)
+
+Nelle due sessioni Xcode 16.4 ha completato la compilazione Release senza firma e la build Debug del simulatore. Su macOS si sono conclusi senza errori 80 test in Debug e 80 in Release in ciascuna sessione. Il filmato della prima sessione è stato decodificato integralmente dopo la conversione, 600 fotogrammi in 20 secondi, senza audio. L’acquisizione include soste automatiche. Le diverse durate osservate tra le due sessioni non sono utilizzabili come misura della fluidità su iPhone.
+
+In 35dc5f7 la griglia disponeva tre barre sulla prima riga e una sola sulla seconda. Le due schermate dell’Atlante avevano lo stesso fondale perché la prova metteva in pausa la partita prima che venisse disegnata la nuova scena. In bee485c la griglia mostra due colonne nel formato esaminato e la prova visualizza l’habitat in modalità foto prima di aprire l’Atlante. I due file CSV dei conteggi sono identici fra le acquisizioni. Il simulatore ha confrontato il censimento corrente con quello ricaricato dopo il salvataggio.
+
+| Ambiente | Vivi | Stirpi | Arrivi | Generazione | Pinne | Mimetismo | Sensori | Carapace |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Foresta a 48 m | 30 | 11 | 79 | 4 | 4 | 7 | 3 | 3 |
+| Abisso a 132 m | 31 | 19 | 52 | 3 | 2 | 8 | 1 | 1 |
+
+Le otto lunghezze misurate con `python3 Tools/Population/checkMeters.py` corrispondono ai conteggi dei portatori con errore inferiore a 1,4 pixel a 920 × 424. Il controllo rifiuta la prima griglia. Nel lettore mobile emulato funzionano i quattro capitoli del nuovo filmato, le due coppie di immagini, i filmati precedenti e i pannelli della guida.
+
+**Problema aperto.** Nelle due prove in modalità foto diverse sagome coprono la larva in deriva. Verificare collisioni, posizione della camera e possibilità di fuga nella 0.6. I comandi automatici non collaudano le gesture reali. Mancano ancora prove di prestazioni, audio, aptica, energia e temperatura sul dispositivo fisico.
+
+# Archivio · 0.4.0
 
 ## Anteprime e movimento
 

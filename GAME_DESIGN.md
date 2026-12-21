@@ -73,3 +73,9 @@ Durante la caccia i tentacoli si chiudono sulla prima preda sopravvissuta a port
 Getto privilegia l’allungo. Vela riduce lo spazio necessario per deviare, utile quando una preda cambia direzione o un Divoratore prepara l’affondo. Entrambe le forme hanno quattro pinne dopo il secondo innesto. La seconda coppia è stretta e arretrata per Getto, larga per Vela. Le due scelte hanno lo stesso prezzo.
 
 Nelle [prove di nuoto](Docs/fin-trials.csv) su 24 direzioni, lo scatto da fermo di Getto copre 4,29 unità in mediana nel primo terzo di secondo. Vela copre 2,88 unità. Nella virata di 90° senza scatto Vela impiega 8 passi, Getto 12. Il criterio è portare la velocità entro 10° dalla direzione richiesta. Il risultato dipende dal movimento del corpo e dal comando. La vista del modello nel laboratorio permette di osservare le due scelte prima dell’acquisto.
+
+## Adattamenti della fauna
+
+Nell’Atlante puoi leggere quali organi si stanno diffondendo. Se una preda della Foresta sviluppa il mimetismo, avvicinati in deriva silenziosa con due gradi di sensori e mimetismo. Aspetta che il recupero del morso termini da più di mezzo secondo, conserva oltre 15 punti energia, evita lo scatto e limita la spinta a meno del 45%. A contatto la fauna ti rileva comunque. Le prede spaventate possono ricordare un’aggressione precedente.
+
+I quattro habitat profondi favoriscono tratti diversi nelle nuove generazioni. Salire e scendere non resetta la popolazione. Le stirpi già numerose competono tra loro per la riproduzione. I dettagli sono in [Ecologia](Docs/ECOLOGY.md).

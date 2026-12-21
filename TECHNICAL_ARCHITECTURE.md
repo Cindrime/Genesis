@@ -49,3 +49,9 @@ La prova comprende la serializzazione in memoria di un mondo al sedicesimo grado
 MutationStudy rappresenta la selezione del giocatore. La proprietà illustration di Game è una copia del mondo creata solo al cambio della selezione, del cursore o del ramo delle pinne. Alla frazione zero viene usato il mondo originale. Una copia può rappresentare anche un acquisto ancora bloccato. La copia non viene passata al salvataggio, al motore audio o alla simulazione. Tutte le uscite dal laboratorio la scartano.
 
 MutationStudy.projection e World.evolve condividono la stessa funzione interna per l’innesto. Soltanto evolve controlla e consuma il prezzo, dopo la verifica di salute, disponibilità e soglia di caccia. Game salva l’inizio della trasformazione, l’eventuale pausa e ora anche il termine prima di riprendere la simulazione. All’apertura del menu dopo un’interruzione il renderer ricostruisce i germogli usando la cronologia della partita.
+
+## Selezione · 0.5
+
+`World.reproduce` conta i parenti per stirpe della stessa specie in una prima scansione. Nella seconda sceglie un donatore idoneo. Il costo è lineare nel numero di organismi per sostituzione. `Ecology.offspring` riceve il bioma corrente, conserva il generatore indipendente e limita il DNA a due gradi accessori. Le scelte dipendono dallo stato già salvato. Lo schema di archivio resta alla versione 2.
+
+`Census` deriva i conteggi dal mondo in pausa. Non avanza la simulazione e non introduce dati duplicati nei salvataggi. `PopulationPanel` distingue il numero di portatori dalla somma dei gradi usata in `Tools/Population`. `Animal.concealed(from:)` centralizza la soglia per reazione di fuga, caccia e danno diretto.

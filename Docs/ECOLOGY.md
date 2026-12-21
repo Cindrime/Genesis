@@ -10,12 +10,28 @@ Il nuoto consuma energia. Sotto 38 punti, i predatori non impegnati in un combat
 
 ## Selezione e contromisure
 
-Sono idonei gli individui vivi della stessa specie con almeno cinque secondi di età e trenta punti energia. Il punteggio combina salute relativa (45%), riserva energetica (35%) e maturità (20%). L'individuo con il punteggio maggiore spende dodici punti energia. Il nuovo organismo conserva la stirpe, eredita il DNA e può variare il temperamento. Le memorie di pericolo si azzerano.
+Sono idonei gli individui vivi della stessa specie con almeno cinque secondi di età e trenta punti energia. Il punteggio combina salute relativa (45%), riserva energetica (35%) e maturità (20%). Al punteggio si aggiungono 0,22 diviso per il numero di parenti vivi della specie, incluso il candidato, e 0,03 per grado acquisito del tratto favorito dall’habitat. Contano anche i parenti troppo giovani per riprodursi. A parità di punteggio vince il primo candidato nell’ordine della simulazione. Il vincitore spende dodici punti energia. Il nuovo organismo conserva la stirpe, eredita il DNA e può variare il temperamento. Le memorie di pericolo si azzerano.
 
-Gli attacchi del giocatore aumentano due indicatori separati che si attenuano con il tempo. Se il giocatore usa ripetutamente scariche, i nuovi nati hanno maggiori probabilità di acquisire un carapace isolante. Ogni grado di isolamento riduce del 35% la componente elettrica del danno e riduce la velocità. Le altre aggressioni favoriscono pinne o mimetismo. Indipendentemente da questi indicatori, esistono anche variazioni spontanee. La selezione è circoscritta a due gradi aggiuntivi per specie e non può rimuovere i tratti di base.
+Gli attacchi del giocatore aumentano due indicatori separati che si attenuano con il tempo. Se il giocatore usa ripetutamente scariche, i nuovi nati hanno maggiori probabilità di acquisire un carapace isolante. Ogni grado di isolamento riduce del 35% la componente elettrica del danno e riduce la velocità. Le altre aggressioni favoriscono pinne o mimetismo. Quando le pinne sono al massimo, la risposta all’inseguimento può sviluppare il mimetismo e viceversa. Se le pressioni di caccia non determinano il tratto, il discendente ha il 12% di probabilità di sviluppare l’organo locale quando c’è spazio per un altro grado di quell’organo. Se questo tentativo non si applica o fallisce, resta il 25% di probabilità di estrarre una variazione spontanea fra quattro organi, compresi quelli già al massimo. La selezione è circoscritta a due gradi aggiuntivi per specie e non può rimuovere i tratti di base.
 
 ## Riproducibilità
 
 Lo stato della fauna, la pressione di gioco, la memoria dei singoli e il generatore delle variazioni vengono salvati insieme al mondo. Le partite prive dei campi opzionali acquisiscono i temperamenti al primo aggiornamento. Il generatore delle variazioni è separato da quello che determina le posizioni. Le scelte degli organismi cambiano comunque quali risorse vengono consumate e quando.
 
 Le prove automatiche si eseguono dalla radice con `swift test --filter EcologyTests`.
+
+## Ambienti e mutazioni
+
+| Ambiente | Vantaggio locale | Conseguenza |
+|---|---|---|
+| Culla Primordiale | Nessun tratto preferito | Restano attive la competizione tra parenti e le risposte agli attacchi |
+| Foresta Sinaptica | Mimetismo | Distanza di rilevamento ridotta |
+| Fosse Cremisi | Carapace | Minore danno subito |
+| Abisso Silente | Sensori | Caccia a distanze maggiori anche con poca luce |
+| Santuario dei Titani | Pinne | Più velocità e agilità |
+
+Il cambiamento di quota mantiene la comunità in vita. La selezione usa la quota al momento della nascita. I posti disponibili restano 32 e i fondatori immigrati partono dal DNA della specie. Un carapace acquisito nelle Fosse può assorbire danni senza avere l’isolamento specifico che si sviluppa dopo le scariche.
+
+La deriva silenziosa impedisce a una preda di fuggire solo perché sei vicino e a un predatore di sceglierti come bersaglio. Entrambi possono avvertirti entro l’82% della somma delle taglie. La memoria di un’aggressione resta attiva fino alla sua scadenza. La soglia è radiale.
+
+Per ripetere i test mirati usare anche `swift test --filter SelectionTests` e `swift test --filter CensusTests`.

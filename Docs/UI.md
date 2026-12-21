@@ -42,3 +42,9 @@ Con la cronologia completa, al sedicesimo grado il laboratorio evidenzia l’org
 Scegli una famiglia nella griglia. Il modello a sinistra mostra la forma prevista. Trascina il corpo per ruotarlo. Il cursore sotto il modello percorre la crescita degli organi, con la forma attuale all’estremità sinistra e l’anteprima completa a destra. Il tasto con due frecce alterna i due estremi. Cambiando famiglia si torna all’anteprima completa. Per il secondo grado di pinne scegli Getto o Vela nel selettore a destra.
 
 L’anteprima è disponibile anche quando mancano prede o biomassa. La quantità di risorse e i gradi nella griglia si riferiscono alla partita reale. Il titolo sopra il modello anticipa la fase mostrata. Solo il pulsante Muta conferma la spesa. La posizione del cursore non modifica il costo né la durata. Ritorna abbandona lo studio. A grado massimo il cursore lascia spazio al suggerimento di rotazione.
+
+## Pausa e Atlante · 0.5
+
+Apri Pausa e scegli Atlante. Vivi esclude il giocatore, i titani di passaggio e gli organismi morti. Stirpi conta le famiglie ancora rappresentate. Generazione indica il valore massimo fra i vivi, con zero per i fondatori. Nuovi arrivi include tutte le sostituzioni di un posto libero, comprese le immigrazioni.
+
+Le barre indicano quanti organismi possiedono un organo oltre il livello di base della specie. Due gradi dello stesso organo contano una volta. La freccia indica il tratto favorito, anche se al momento ci sono pochi portatori. Per ogni specie già scoperta puoi leggere anche il numero di individui vivi e di stirpi.

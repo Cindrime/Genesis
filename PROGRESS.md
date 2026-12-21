@@ -1,24 +1,32 @@
 # Stato di ripresa · Genesis
 
-**Versione di lavoro** 0.4.0 Living Abyss, build 4. Repository pubblica Cindrime/Genesis, ramo `feature/living-abyss`. Riprendere da questo ramo senza reinizializzare il progetto. Il ramo principale resta a 15c021f. Nessuna firma o distribuzione.
+**Versione di lavoro** 0.5.0 Living Abyss, build 5. Ramo `feature/living-abyss` di Cindrime/Genesis. Il ramo principale resta a 15c021f. Nessuna firma o distribuzione.
 
-## Ultimo ciclo · Metamorfosi
+## Ultimo ciclo · Selezione
+
+1. In c0ab1c1 registrati 60 scenari della 0.4 e in 1642f20 ripetute le stesse prove con il nuovo criterio di riproduzione, l’adattamento alla quota e la deriva silenziosa. Ridotto il peso inizialmente eccessivo del mimetismo nella Foresta.
+2. In dd41bdb e 35dc5f7 aggiunto il censimento dell’Atlante e controllata la ricarica del mondo in pausa. In bee485c riequilibrata la disposizione delle barre e corretto il passaggio tra le scene della prova automatica.
+3. In 0071d24 valutati altri 60 scenari esclusi dalla taratura e archiviate 216 spedizioni. In 0aa7bff identificato il danno fatale per le 23 sconfitte delle due versioni. In 50e670d verificate 96 generazioni per ciascuna di 960 stirpi sotto pressioni alternate.
+4. In 4f1ceb9 aggiunti [filmato, immagini e dati nativi](Media/Population/README.md) e il test delle otto barre. Linux e macOS hanno superato 80 test Debug e 80 Release. Riuscite entrambe le sessioni Apple, con build senza firma e simulatore di iPhone 14 Pro Max. Nel lettore emulato controllati i quattro capitoli, i due habitat, i 400 dati delle popolazioni e le 85 posizioni dei tracciati. [Esiti dettagliati](TEST_RESULTS.md).
+
+## Prossimo intervento · 0.6
+
+Riprodurre l’affollamento attorno alla larva a 48 e 132 m al passo 1.800 del seed 2026 con il protocollo di PopulationCheck. Confrontare la visibilità del giocatore prima e dopo le modifiche, anche in modalità foto. Partire dal contatto tra appendici e bersagli, dai segnali del contrattacco e dalla leggibilità delle sorgenti. Riprodurre prima i decessi dopo il ritorno con la strategia Vela e mimetismo per i seed 2028, 2030 e 2037. I file Docs/voyages-04-05.csv e Docs/final-hit-05.csv contengono le condizioni iniziali e l’ultimo evento di danno. Conservare una prova precedente alle modifiche. Ripetere Tools/check.sh e Tools/regression.sh e confrontare gli esiti sullo stesso campione.
+
+## Problemi aperti
+
+L’aggancio usa un’ellisse per il mantello e mancano collisioni precise tra appendici. La corazza resta favorita nelle prove automatiche e le statistiche convergono al sedicesimo grado. Gli animali condividono il piano di nuoto alla quota corrente. La protezione iniziale è stata misurata lungo un solo percorso. Il calo delle sopravvivenze a dieci minuti richiede altre prove.
+
+Il computer locale è Linux. Il workflow pubblico offre Xcode e simulatore. Manca un iPhone 14 Pro Max fisico collegato. Restano da misurare fluidità effettiva, memoria, energia, temperatura, gesture simultanee, aptica, audio e continuità sul dispositivo. Nessuna versione da 1.0 a 2.0 è convalidata. I criteri sono in [ROADMAP.md](ROADMAP.md).
+
+## Archivio 0.4 · Metamorfosi
+
 
 1. In 1b93b57 isolata l’anteprima dal salvataggio e dalla spesa. Verificati 72 test per configurazione su Linux. Le sei tabelle di regressione coincidono con la 0.3.
 2. In 71d420f aggiunto il cursore per osservare la crescita nel laboratorio. Rivisti l’orientamento della creatura, il cambio di trasparenza e la ripresa della muta dal menu. Al termine viene salvata la forma adulta.
 3. In 366a60a preparati due percorsi controllati per filmare Getto e Vela nel simulatore e ripetere la chiusura del processo durante una muta finale.
 4. In 6e58120 misurate le due specializzazioni con le stesse condizioni su 24 direzioni. Getto avanza di più nello scatto in tutte le direzioni. Vela raggiunge la soglia di virata in otto passi contro dodici. [Risultati e limiti](TEST_RESULTS.md).
 5. Xcode 16.4 ha compilato la revisione 366a60a per iOS senza firma e per simulatore. Su macOS sono passati tutti i 72 test per configurazione. In 4674063 archiviati i [due filmati e le undici schermate](Media/Metamorphosis/README.md). Il riavvio ha conservato la crisalide al 25%. Il controllo automatico distingue il nuovo menu dalla forma adulta anticipata nella 0.3. Verificati anche la riproduzione nel lettore mobile emulato e gli 85 punti del confronto interattivo.
-
-## Prossimo intervento
-
-Per la 0.5 confrontare la selezione delle popolazioni in habitat differenti e misurare la diversità delle stirpi. Controllare anche la risposta dei predatori a una preda in deriva silenziosa e l’effetto dell’isolamento sulle nascite. Conservare i dati iniziali per il confronto e ripetere Tools/check.sh e Tools/regression.sh.
-
-## Problemi aperti
-
-L’aggancio usa un’ellisse per il mantello. Mancano collisioni esatte tra appendici. La corazza prevale nelle prove automatiche e le statistiche convergono al sedicesimo grado. Gli animali condividono un piano di nuoto alla quota corrente. La protezione iniziale è stata misurata su un solo percorso.
-
-Il computer locale è Linux. Il workflow pubblico offre Xcode e simulatore. Manca un iPhone 14 Pro Max fisico collegato. Restano da misurare fluidità effettiva, memoria, energia, temperatura, gesture simultanee, aptica, audio e continuità sul dispositivo. Nessuna versione da 1.0 a 2.0 è convalidata. I criteri sono in [ROADMAP.md](ROADMAP.md).
 
 ## Archivio 0.3 · Profondità
 
