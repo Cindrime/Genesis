@@ -2,12 +2,13 @@
 # Smoke test on a new disposable simulator. Never install on a user's existing device.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source Tools/record.sh
 mkdir -p DerivedData/Checks
 runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys
 allR=[r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and "iOS-" in r["identifier"] and int(r["version"].split(".")[0])>=18]
 print(max(allR,key=lambda r:tuple(map(int,r["version"].split("."))))["identifier"])')
 phone=$(xcrun simctl create GenesisQA com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max "$runtime")
-trap 'xcrun simctl shutdown "$phone" || true; xcrun simctl delete "$phone"' EXIT
+trap 'abort_recording; xcrun simctl shutdown "$phone" || true; xcrun simctl delete "$phone"' EXIT
 xcrun simctl boot "$phone"
 xcodebuild -project Genesis.xcodeproj -scheme Genesis -configuration Debug \
   COMPILER_INDEX_STORE_ENABLE=NO -destination "id=$phone" -derivedDataPath "$PWD/DerivedData" CODE_SIGNING_ALLOWED=NO build
@@ -51,12 +52,9 @@ if [[ "${1:-}" == "--presentation" || "${1:-}" == "--guide" ]]; then
       fi
       if [[ "$size" == large ]]; then
         if [[ "$stage" == compass || "$stage" == origin08 ]]; then
-          xcrun simctl io "$phone" recordVideo --codec=h264 "$out/$stage.mp4" &
-          recording=$!
-          sleep 2
+          start_recording "$out/$stage.mp4"
         elif [[ "$stage" == replenish || "$stage" == crest08 ]]; then
-          kill -INT "$recording" || true
-          wait "$recording" || true
+          stop_recording
         fi
       fi
       if [[ "$stage" == replenish ]]; then
@@ -118,58 +116,13 @@ for stage in "${stages[@]}"; do
   done
   xcrun simctl io "$phone" screenshot "DerivedData/Checks/$stage.png"
   test -s "$container/Documents/$stage.ready"
-  if [[ "$stage" == jet || "$stage" == sail ]]; then
-    xcrun simctl io "$phone" recordVideo --codec=h264 "DerivedData/Checks/$stage.mp4" &
-    take=$!
-    sleep 2
-  elif [[ "$stage" == jetSwim || "$stage" == sailSwim ]]; then
-    kill -INT "$take" || true
-    wait "$take" || true
-    test -s "DerivedData/Checks/${stage%Swim}.mp4"
-  fi
-  if [[ "$stage" == waveAim || "$stage" == waveRetry ]]; then
-    xcrun simctl io "$phone" recordVideo --codec=h264 "DerivedData/Checks/$stage.mp4" &
-    titanRecorder=$!
-    sleep 2
-  elif [[ "$stage" == waveHit || "$stage" == waveClear ]]; then
-    kill -INT "$titanRecorder" || true
-    wait "$titanRecorder" || true
-    if [[ "$stage" == waveHit ]]; then
-      test -s DerivedData/Checks/waveAim.mp4
-    else
-      test -s DerivedData/Checks/waveRetry.mp4
-    fi
-  fi
-  if [[ "$stage" == sector ]]; then
-    xcrun simctl io "$phone" recordVideo --codec=h264 DerivedData/Checks/evade.mp4 &
-    recorder=$!
-    sleep 2
-  fi
-  if [[ "$stage" == evaded ]]; then
-    kill -INT "$recorder" || true
-    wait "$recorder" || true
-    test -s DerivedData/Checks/evade.mp4
-  fi
-  if [[ "$stage" == flank ]]; then
-    xcrun simctl io "$phone" recordVideo --codec=h264 DerivedData/Checks/counter.mp4 &
-    recorder=$!
-    sleep 2
-  fi
-  if [[ "$stage" == counterLoss ]]; then
-    kill -INT "$recorder" || true
-    wait "$recorder" || true
-    test -s DerivedData/Checks/counter.mp4
-  fi
-  if [[ "$stage" == origin ]]; then
-    xcrun simctl io "$phone" recordVideo --codec=h264 DerivedData/Checks/genesis.mp4 &
-    recorder=$!
-    sleep 2
-  fi
-  if [[ "$stage" == journal ]]; then
-    kill -INT "$recorder" || true
-    wait "$recorder" || true
-    test -s DerivedData/Checks/genesis.mp4
-  fi
+  case "$stage" in
+    jet|sail|waveAim|waveRetry) start_recording "DerivedData/Checks/$stage.mp4" ;;
+    sector) start_recording DerivedData/Checks/evade.mp4 ;;
+    flank) start_recording DerivedData/Checks/counter.mp4 ;;
+    origin) start_recording DerivedData/Checks/genesis.mp4 ;;
+    jetSwim|sailSwim|waveHit|waveClear|evaded|counterLoss|journal) stop_recording ;;
+  esac
   if [[ "$stage" == deepCensus ]]; then
     cp "$container/Documents/"census-{48,132}.csv DerivedData/Checks/
   fi

@@ -9,6 +9,7 @@ on:
       - "Genesis.xcodeproj/**"
       - "Tools/check.sh"
       - "Tools/simulator.sh"
+      - "Tools/record.sh"
       - ".github/workflows/genesis-apple.yml"
 permissions:
   contents: read
