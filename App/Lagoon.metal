@@ -43,7 +43,9 @@ using namespace metal;
     if (organ==3) light += 0.47*pow(saturate(cos(6.0*3.14159265*axis+sin(t*3.4))),4.0);
     if (organ==1 || organ==5) light += 0.65;
     float3 glow = col*light+edge*rim+float3(0.34,0.52,0.53)*glint;
-    glow += max(0.,ink.w)*float3(0.38,0.72,1.);
+    float release = ink.w > 1.5 ? 1.0-smoothstep(2.9,3.0,ink.w) : 0.0;
+    float flash = ink.w > 1.5 ? 0.065*release : max(0.,ink.w);
+    glow += flash*float3(0.38,0.72,1.);
     glow = mix(glow,float3(1.,0.21,0.14),saturate(-ink.w));
     // Submerge colonies below the swimming plane in blue scattering.
     float depth = smoothstep(0.35,3.8,-g.world_position().y);
@@ -54,7 +56,7 @@ using namespace metal;
     if (organ==0) opacity = saturate(0.44+0.46*rim+0.18*vein);
     if (organ==2) opacity = saturate(0.68+0.24*rim+0.08*vein);
     if (organ==6) opacity = 0.19+0.32*rim+0.16*vein;
-    p.surface().set_opacity(half(opacity));
+    p.surface().set_opacity(half(mix(opacity,1.0,release)));
 }
 [[visible]] void trench(realitykit::surface_parameters p) {
     float2 q = p.geometry().world_position().xz;

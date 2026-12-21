@@ -52,7 +52,11 @@ struct Console: View {
           Spacer()
           Text(dna.title.uppercased()).font(.caption.bold()).tracking(4).foregroundStyle(
             Color.tissue)
-          Text(game.mutation?.name ?? "Prima pulsazione").font(.title2.weight(.light))
+          Text(
+            game.mutation == .fin && dna[.fin] == 2
+              ? "Pinne · " + (dna.finPath ?? .jet).rawValue
+              : game.mutation?.name ?? "Prima pulsazione"
+          ).font(.title2.weight(.light))
         }.shadow(radius: 6).padding(.bottom, 17)
       }
       if let error = game.error {
@@ -78,7 +82,10 @@ struct Console: View {
         Text("ARTIFICIAL EVOLUTION").font(.caption.bold()).tracking(5).foregroundStyle(Color.tissue)
         Spacer().frame(height: 11)
         if game.saved {
-          Button("Continua  ·  " + dna.title) { game.start(fresh: false) }.buttonStyle(
+          Button(
+            w.player.transforming
+              ? "Riprendi la muta · \(Int(w.player.progress * 100))%" : "Continua  ·  " + dna.title
+          ) { game.start(fresh: false) }.buttonStyle(
             Glass(active: true))
         }
         Button("Nuova vita") {

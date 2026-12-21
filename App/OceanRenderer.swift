@@ -55,13 +55,16 @@ final class Skin {
     let flash: Float
     switch a.action {
     case .hit: flash = -1
-    case .molt: flash = 0.21 * sin(a.progress * Float.pi)
+    case .molt:
+      // After the petals withdraw, fade the mantle back to its normal translucency.
+      flash = a.progress < 0.9 ? 0.21 * sin(a.progress * Float.pi) : 2 + a.progress
     case .bite, .feed: flash = sin(a.progress * Float.pi)
     default: flash = 0
     }
     // Resolve the organism before transparent petals and shock waves can occlude it.
-    if forming != (a.action == .molt) {
-      forming = a.action == .molt
+    let withinPetals = a.transforming && a.progress < 0.9
+    if forming != withinPetals {
+      forming = withinPetals
       material.blending = forming ? .opaque : .transparent(opacity: 1.0)
       last = -10
     }
@@ -191,16 +194,19 @@ final class OceanRenderer {
     if !photo { time += dt }
     frame += 1
     let hero = world.player
+    let resuming = mode == .menu && hero.transforming
+    let changing = mode == .molt || resuming
     let show = mode == .menu || mode == .genes || mode == .molt
     habitat.isEnabled = !show
     let center = V3(hero.pos.x, 0, hero.pos.y)
     let look = center + V3(hero.vel.x, 0, hero.vel.y) * 0.18
     let sea = world.ocean
     let sight = sea.sight(for: hero.dna)
-    let pulse = mode == .molt ? sin(Float.pi * hero.progress) : 0
+    let pulse = changing ? sin(Float.pi * hero.progress) : 0
     let desired: Float
     if show {
-      let clearance: Float = world.imprint == nil ? 5.28 : (mode == .genes ? 7.24 : 6.32)
+      let clearance: Float =
+        world.imprint == nil ? (mode == .genes ? 5.92 : 5.28) : (mode == .genes ? 7.58 : 6.32)
       desired = (clearance - 0.44 * pulse) * hero.size
     } else if photo {
       desired = 5.8 * hero.size / min(2, max(0.6, magnification))
@@ -216,7 +222,8 @@ final class OceanRenderer {
     focus += (target - focus) * (1 - exp(-dt * 8))
     let shake =
       hero.action == .hit && !show && !photo ? sin(time * 85) * 0.084 * (1 - hero.progress) : 0
-    let tilt: Float = photo ? 0.84 : show ? 0.46 + pulse * 0.32 : 0.6
+    let handoff = mode == .molt ? max(0, (hero.progress - 0.8) * 5) : 0
+    let tilt: Float = photo ? 0.84 : show ? 0.46 + pulse * 0.32 + handoff * 0.14 : 0.6
     precession = photo ? orbit : 0
     let origin = V3(shake + sin(precession) * zoom * tilt, zoom, cos(precession) * zoom * tilt)
     camera.look(at: focus, from: focus + origin, relativeTo: nil)
@@ -239,30 +246,35 @@ final class OceanRenderer {
         skins[i] = skin
       }
       guard let skin = skins[i] else { continue }
-      if i == 0 && mode == .molt && (lastScreen != .molt || skin.last == -10) {
+      if i == 0 && a.transforming && a.dna.total > 0
+        && (lastScreen != mode || skin.surface.budding.isEmpty)
+      {
         skin.surface.budding = world.growingParts(in: skin.surface.parts)
       }
       let node = skin.model
       node.isEnabled = true
       node.position = [a.pos.x, 0.09 * sin(time * 2 + Float(i)), a.pos.y]
-      let birth = i == 0 && mode == .molt && a.dna.total == 0
-      node.scale = V3(repeating: a.size * (birth ? 0.06 + 0.94 * sqrt(a.progress) : 1))
-      let yaw = show ? orbit + sin(time * 0.68) * 0.41 : a.yaw
+      node.scale = V3(repeating: i == 0 ? a.moltSize : a.size)
+      let drift = sin(time * 0.68) * 0.41
+      let yaw =
+        changing
+        ? a.moltAngle(start: resuming ? 0 : orbit, drift: drift)
+        : show ? orbit + drift : a.yaw
       node.orientation = simd_quatf(angle: yaw, axis: [0, 1, 0])
       let skip = detailed ? 2 : high ? 3 : 2
       if (lastScreen != mode || (!photo && (i == 0 || (frame + i) % skip == 0))) || skin.last == -10
       {
         var pose = a
-        if show && mode != .molt { pose.action = .idle }
+        if show && !a.transforming { pose.action = .idle }
         if i == 0 { skin.surface.grasp = show ? nil : world.grasp(at: time) }
         skin.update(pose, time + Float(i), imprint?.pigment ?? colors[a.kind.rawValue])
       }
     }
-    shell.isEnabled = mode == .molt
+    shell.isEnabled = changing && hero.progress < 0.9
     if shell.isEnabled {
       shell.position = center
       shell.scale = V3(repeating: hero.size * (0.88 + 0.12 * pulse))
-      shell.orientation = simd_quatf(angle: orbit + sin(time * 0.68) * 0.41, axis: [0, 1, 0])
+      shell.orientation = skins[0]?.model.orientation ?? simd_quatf(angle: 0, axis: [0, 1, 0])
       tint(shell, [0.31, 1, 0.87, hero.progress])
     }
     let electric = hero.action == .bite && hero.dna[.volt] > 0
@@ -270,7 +282,8 @@ final class OceanRenderer {
       // A hollow wave leaves a clear window onto budding organs.
       tint(wave, [0.36, 0.92, 1, mode == .molt ? -1 : 1])
     }
-    wave.isEnabled = (!show && hero.action == .bite && !electric) || mode == .molt
+    wave.isEnabled =
+      (!show && hero.action == .bite && !electric) || (mode == .molt && hero.progress < 0.9)
     shock.isEnabled = electric && !show
     wave.position = center + [0, -0.1, 0]
     wave.scale = V3(repeating: hero.progress * (hero.dna.reach + hero.dna[.volt] * 0.81))

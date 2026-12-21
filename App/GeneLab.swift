@@ -2,8 +2,7 @@ import SwiftUI
 
 struct GeneLab: View {
   @ObservedObject var game: Game
-  @State private var chosen = Gene.fin
-  @State private var fins = FinPath.jet
+  private var chosen: Gene { game.study.gene }
   @State private var lastAngle: Float = 0
   private var w: World { game.world }
   private var dna: DNA { w.player.dna }
@@ -23,16 +22,38 @@ struct GeneLab: View {
         VStack(alignment: .leading, spacing: 4) {
           HStack(spacing: 10) {
             Button("‹   Ritorna") { game.screen = .swim }
-            Text(dna.title).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+            Text((game.illustration ?? w).player.dna.title).font(.headline).lineLimit(1)
+              .minimumScaleFactor(0.7)
           }
           Color.clear.contentShape(Rectangle()).gesture(
             DragGesture().onChanged { game.orbit = lastAngle + Float($0.translation.width) * 0.018 }
               .onEnded { _ in lastAngle = game.orbit })
-          Label("Trascina per ruotare", systemImage: "rotate.3d")
-            .font(.caption).foregroundStyle(Color.tissue)
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Color.lagoonInk.opacity(0.87), in: Capsule())
-            .allowsHitTesting(false)
+          if dna[chosen] < 2 {
+            HStack(spacing: 10) {
+              Button {
+                game.study.fraction = game.study.fraction > 0 ? 0 : 1
+              } label: {
+                Image(systemName: "arrow.left.arrow.right").frame(width: 44, height: 44)
+              }.buttonStyle(.plain)
+                .accessibilityLabel(
+                  game.study.fraction > 0 ? "Mostra originale" : "Mostra anteprima")
+              Slider(value: $game.study.fraction, in: 0...1)
+                .accessibilityLabel("Crescita del nuovo organo")
+              Text(
+                game.study.fraction == 0 ? "Attuale" : "Prova · \(Int(game.study.fraction * 100))%"
+              )
+              .monospacedDigit().frame(minWidth: 84)
+            }
+            .font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.7)
+            .foregroundStyle(Color.tissue)
+            .padding(.trailing, 10).background(Color.lagoonInk.opacity(0.9), in: Capsule())
+          } else {
+            Label("Trascina per ruotare", systemImage: "rotate.3d")
+              .font(.caption).foregroundStyle(Color.tissue)
+              .padding(.horizontal, 10).padding(.vertical, 5)
+              .background(Color.lagoonInk.opacity(0.87), in: Capsule())
+              .allowsHitTesting(false)
+          }
         }.padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
         ScrollViewReader { reader in
           VStack(alignment: .leading, spacing: 8) {
@@ -45,7 +66,10 @@ struct GeneLab: View {
               LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
                 ForEach(Gene.allCases, id: \.self) { g in
                   Button {
-                    chosen = g
+                    var next = game.study
+                    next.gene = g
+                    next.fraction = 1
+                    game.study = next
                   } label: {
                     HStack(spacing: 5) {
                       Text(g.name).minimumScaleFactor(0.7).lineLimit(1)
@@ -61,12 +85,14 @@ struct GeneLab: View {
             }
             Text(chosen.effect).font(.footnote).fixedSize(horizontal: false, vertical: true)
             if let imprint = w.imprint {
-              Text("Impronta · " + imprint.crest).font(.caption.bold()).foregroundStyle(Color.tissue)
+              Text("Impronta · " + imprint.crest).font(.caption.bold()).foregroundStyle(
+                Color.tissue)
             } else if dna.total == 0 {
-              Text("Impronta finale · " + chosen.crest).font(.caption.bold()).foregroundStyle(Color.tissue)
+              Text("Impronta finale · " + chosen.crest).font(.caption.bold()).foregroundStyle(
+                Color.tissue)
             }
             if special {
-              Picker("Specializzazione", selection: $fins) {
+              Picker("Specializzazione", selection: $game.study.fins) {
                 ForEach(FinPath.allCases, id: \.self) { p in
                   Text(p == .jet ? "Getto · Scatto" : "Vela · Virata").tag(p)
                 }
@@ -75,7 +101,7 @@ struct GeneLab: View {
               Text("Sinergia · \(newPair)").font(.caption.bold()).foregroundStyle(Color.tissue)
             }
             Button {
-              game.evolve(chosen, fins: fins)
+              game.evolve(chosen, fins: game.study.fins)
             } label: {
               Text(offer.prompt).frame(maxWidth: .infinity)
             }.buttonStyle(Glass(active: offer.ready)).disabled(!offer.ready)
@@ -83,9 +109,7 @@ struct GeneLab: View {
         }
       }
     }.padding(.vertical, 10)
-      .onChange(of: w.imprint, initial: true) { _, imprint in
-        chosen = imprint ?? Gene.allCases.first(where: { dna[$0] < 2 }) ?? .fin
-      }
+
   }
 }
 

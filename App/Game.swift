@@ -11,7 +11,13 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
     private let check =
       ProcessInfo.processInfo.arguments.contains("--genesis-check") ? SimulatorCheck() : nil
   #endif
-  @Published var screen = Screen.menu
+  @Published var screen = Screen.menu {
+    didSet { if screen != .genes { illustration = nil } }
+  }
+  @Published var study = MutationStudy(DNA()) {
+    didSet { illustration = screen == .genes ? study.projection(of: world) : nil }
+  }
+  private(set) var illustration: World?
   @Published var error: String?
   @Published var saved = false
   private var profile = FrameGuide()
@@ -100,7 +106,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
     }
     orbit = 0
     accumulator = 0
-    screen = world.player.action == .molt && world.player.remaining > 0 ? .molt : .swim
+    screen = world.player.transforming ? .molt : .swim
     input = Input()
     nextSave = world.tick + 600
     lastRefresh = world.tick
@@ -123,6 +129,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
     suspendControls()
     orbit = 0
     screen = .genes
+    study = MutationStudy(world.player.dna, imprint: world.imprint)
   }
   func photo() {
     suspendControls()
@@ -156,7 +163,6 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
     guard screen == .genes, world.evolve(gene, fins: fins) else { return }
     mutation = gene
     screen = .molt
-    orbit = 0
     synth.play(.molt, audio: audio, haptic: haptics)
     save()
   }
@@ -202,10 +208,11 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
       }
     } else if screen == .molt {
       world.animals[0].remaining = max(0, world.player.remaining - dt)
-      orbit = world.player.progress * 2 * Float.pi
       if world.player.remaining == 0 {
+        world.animals[0].play(.idle, 0.1)
         screen = .swim
         input = Input()
+        save()
       }
     }
     if screen == .swim || screen == .molt {
@@ -213,7 +220,8 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
     }
     do {
       try renderer?.draw(
-        world, mode: screen, high: effectiveHigh, dt: dt, orbit: orbit, magnification: magnification
+        illustration ?? world, mode: screen, high: effectiveHigh, dt: dt, orbit: orbit,
+        magnification: magnification
       )
     } catch {
       self.error = error.localizedDescription
