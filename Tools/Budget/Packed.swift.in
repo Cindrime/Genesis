@@ -1,0 +1,19 @@
+struct Vertex {
+  var px, py, pz, nx, ny, nz: Float
+  var uv: SIMD2<Float>
+
+  init(p: V3, n: V3, uv: SIMD2<Float>) {
+    (px, py, pz) = (p.x, p.y, p.z)
+    (nx, ny, nz) = (n.x, n.y, n.z)
+    self.uv = uv
+  }
+
+  var p: V3 {
+    get { [px, py, pz] }
+    set { (px, py, pz) = (newValue.x, newValue.y, newValue.z) }
+  }
+  var n: V3 {
+    get { [nx, ny, nz] }
+    set { (nx, ny, nz) = (newValue.x, newValue.y, newValue.z) }
+  }
+}
