@@ -101,7 +101,7 @@ elif [[ "${1:-}" == "--fins" ]]; then
   stages=(compare before half jet jetSwim sail sailSwim bud restored growing lastMolt mature)
 elif [[ "${1:-}" == "--restart" ]]; then
   xcrun simctl launch "$phone" "$app" --genesis-check --before-restart
-  stages=(setup bud restored growing lastMolt mature)
+  stages=(setup bud restored recovered growing lastMolt mature)
 elif [[ "${1:-}" == "--deep" ]]; then
   xcrun simctl launch "$phone" "$app" --genesis-check --depth-fixtures
   stages=(setup mother leviathan warning devourer ancient lastMolt fin tendril thorn shell volt veil antenna repair largeText)
@@ -140,6 +140,39 @@ for stage in "${stages[@]}"; do
     xcrun simctl terminate "$phone" "$app"
     xcrun simctl launch "$phone" "$app" --genesis-check --after-restart
     continue
+  fi
+  if [[ "${1:-}" == "--restart" ]]; then
+    docs="$container/Documents"
+    case "$stage" in
+      restored)
+        xcrun simctl terminate "$phone" "$app"
+        cmp DerivedData/Checks/pre-restart.json "$docs/ocean-v1.json"
+        cmp "$docs/ocean-v1.json" "$docs/ocean-v1.backup.json"
+        # This is the disposable simulator created above. Never touch a real save.
+        printf '{"version":2,"world":' > "$docs/ocean-v1.json"
+        xcrun simctl launch "$phone" "$app" --genesis-check --after-damage
+        continue ;;
+      recovered)
+        cmp DerivedData/Checks/pre-restart.json "$docs/ocean-v1.backup.json"
+        start_recording DerivedData/Checks/Recovery.mp4 ;;
+      mature)
+        stop_recording
+        cmp "$docs/ocean-v1.json" "$docs/ocean-v1.backup.json"
+        python3 - "$docs" <<'PYTHON'
+import json, sys
+from pathlib import Path
+docs = Path(sys.argv[1])
+damaged, = docs.glob('ocean-damaged-*.json')
+assert damaged.read_bytes() == b'{"version":2,"world":'
+before = json.loads(Path('DerivedData/Checks/pre-restart.json').read_bytes())['world']
+after = json.loads((docs / 'ocean-v1.json').read_bytes())['world']
+assert before['mutations'] == after['mutations'] and len(after['mutations']) == 16
+assert before['animals'][0]['dna'] == after['animals'][0]['dna']
+assert before['animals'][0]['action'] != after['animals'][0]['action']
+print('Recovered final molt. Both copies match, all 16 mutations retained, original quarantined.')
+PYTHON
+        ;;
+    esac
   fi
   if [[ "$stage" == repair ]]; then
     xcrun simctl ui "$phone" content_size extra-extra-extra-large

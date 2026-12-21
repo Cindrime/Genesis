@@ -17,6 +17,7 @@
       if args.contains("--contact-check") { return ContactCheck.stages }
       if args.contains("--fin-check") { return FinCheck.stages + ["bud"] }
       if args.contains("--before-restart") { return ["setup", "bud"] }
+      if args.contains("--after-damage") { return ["recovered", "growing", "lastMolt", "mature"] }
       if args.contains("--after-restart") { return ["restored", "growing", "lastMolt", "mature"] }
       return deep
         ? DeepCheck.stages
@@ -59,7 +60,11 @@
         try? Data(message.utf8).write(to: folder.appending(path: "failure.txt"))
         return true
       }
-      if let error = game.error { return fail(error) }
+      if stage == "recovered" {
+        guard game.error == "Partita recuperata dalla copia di sicurezza." else {
+          return fail("Missing recovery notice")
+        }
+      } else if let error = game.error { return fail(error) }
       elapsed += dt
       let ready: Bool
       switch stage {
@@ -108,7 +113,7 @@
           game.save()
           if let error = game.error { return fail(error) }
         }
-        if stage == "restored" {
+        if stage == "restored" || stage == "recovered" {
           guard game.saved, game.screen == .menu, game.world.imprint == .fin,
             game.world.tick == 240, game.mutation == .repair,
             (0.24...0.30).contains(game.world.player.progress)
@@ -167,7 +172,9 @@
         do { try DeepCheck.prepare("lastMolt", game) } catch {
           return fail("Could not prepare the final molt")
         }
-      case "restored": game.start(fresh: false)
+      case "restored", "recovered":
+        game.error = nil
+        game.start(fresh: false)
       case "origin":
         game.world = World(seed: 2026)
         game.start(fresh: false)
