@@ -9,6 +9,7 @@ struct Input {
   var charge = false
 }
 struct World: Codable {
+  var homecoming: Homecoming?
   var storedCharge: Float?
   var seen: [Species]?
   var mutations: [Gene]?
@@ -162,6 +163,7 @@ struct World: Codable {
         }
       }
     }
+    if recordReturn() { events.append(.molt) }
     if nearby && !threats { events.append(.danger) }
     threats = nearby
     if player.hp < before.hp && (before.hp - player.hp > 1 || tick % 45 == 0) {

@@ -14,6 +14,9 @@ struct DiveHUD: View {
       if w.player.energy < w.attackCost(w.chargeLevel) { return "Energia insufficiente" }
       return w.chargeLevel >= 1 ? "Rilascia per colpire" : "Carica · \(Int(w.chargeLevel * 100))%"
     }
+    if let finish = w.homecoming, w.tick - finish.tick < 360 {
+      return "Ritorno alla Culla · Ciclo compiuto"
+    }
     if w.player.injury > 0 { return "Pinna ferita" }
     if let giant = w.ocean.giant { return giant.kind.name }
     if w.ocean.temperature < 9 { return "Freddo · Consumo elevato" }
@@ -21,6 +24,7 @@ struct DiveHUD: View {
     if dna.total == 0 {
       return w.mass < 4 ? "Prima mutazione · \(w.mass) / 4" : "Sviluppa il primo organo"
     }
+    if dna.stage == 3 && w.homecoming == nil && w.tick % 900 < 210 { return w.objective }
     return nil
   }
   private var available: Bool {

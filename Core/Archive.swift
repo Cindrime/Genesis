@@ -29,6 +29,12 @@ extension World {
       discoveries.count == Set(discoveries).count, !discoveries.contains(.genesis),
       ecology?.valid ?? true, abyss?.valid ?? true, animals.allSatisfy({ $0.isPlausible })
     else { return false }
+    if let done = homecoming {
+      guard (0...tick).contains(done.tick), (0...kills).contains(done.kills),
+        done.depth >= 156, done.depth <= ocean.deepest, done.dna.ranks.count == Gene.allCases.count,
+        done.dna.ranks.allSatisfy({ (0...2).contains($0) }), done.dna.stage == 3
+      else { return false }
+    }
     return Gene.allCases.allSatisfy { gene in
       history.filter { $0 == gene }.count <= player.dna.ranks[gene.rawValue]
     }
@@ -42,7 +48,8 @@ extension Animal {
       duration > 0, duration <= 60, (0...duration).contains(remaining),
       pos.length <= 22.01, vel.length < 500, intent.length < 10, home.length < 50,
       (0...1).contains(injury), (-1.01...1.01).contains(bend),
-      temperament?.valid ?? true, (0...1).contains(shockFactor), (0...100_000_000).contains(temperament?.generation ?? 0)
+      temperament?.valid ?? true, (0...1).contains(shockFactor),
+      (0...100_000_000).contains(temperament?.generation ?? 0)
     else { return false }
     return true
   }

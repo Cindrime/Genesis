@@ -98,7 +98,8 @@ struct Console: View {
   }
   var ending: some View {
     VStack(spacing: 15) {
-      Text("FINE DEL CICLO").font(.caption.bold()).tracking(4).foregroundStyle(Color.tissue)
+      Text(w.homecoming == nil ? "FINE DEL CICLO" : "CICLO COMPIUTO").font(.caption.bold())
+        .tracking(4).foregroundStyle(Color.tissue)
       Text(dna.title).font(.title)
       Text("\(w.kills) prede · \(dna.total) mutazioni · \(Int(w.clock)) s").monospacedDigit()
       Text("\(w.discoveries.count) specie osservate · \(w.ocean.encounters.count) titani").font(

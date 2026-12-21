@@ -46,7 +46,7 @@ final class CombatTests: XCTestCase {
     let hp = w.animals[1].hp
     XCTAssertGreaterThan(w.animals[1].wounds?.stun ?? 0, 0)
     let afterSpines = w.player.hp
-    XCTAssertEqual(afterSpines,82.6,accuracy:0.01)
+    XCTAssertEqual(afterSpines, 82.6, accuracy: 0.01)
     w.attack(1)
     XCTAssertEqual(w.player.hp, afterSpines)
     for _ in 0..<120 { w.recover(1, 1 / 60) }

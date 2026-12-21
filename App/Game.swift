@@ -8,7 +8,8 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
 @MainActor final class Game: NSObject, ObservableObject {
   var world = World(seed: 2026)
   #if DEBUG && targetEnvironment(simulator)
-  private let check = ProcessInfo.processInfo.arguments.contains("--genesis-check") ? SimulatorCheck() : nil
+    private let check =
+      ProcessInfo.processInfo.arguments.contains("--genesis-check") ? SimulatorCheck() : nil
   #endif
   @Published var screen = Screen.menu
   @Published var error: String?
@@ -163,7 +164,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
     let dt = previous == 0 ? Float(1.0 / 60) : min(0.066, Float(display.timestamp - previous))
     previous = display.timestamp
     #if DEBUG && targetEnvironment(simulator)
-    check?.advance(self, dt: dt)
+      check?.advance(self, dt: dt)
     #endif
     if display.timestamp >= nextPowerCheck {
       nextPowerCheck = display.timestamp + 2
@@ -176,12 +177,15 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
         display.preferredFramesPerSecond = effectiveHigh ? 60 : 30
       }
     }
-    cadence.sample(display.timestamp, high: effectiveHigh, active: screen == .swim || screen == .molt)
+    cadence.sample(
+      display.timestamp, high: effectiveHigh, active: screen == .swim || screen == .molt)
     guard screen != .pause && screen != .lost else { return }
     if screen == .swim {
       accumulator += dt
       while accumulator >= 1 / 60 {
+        let previousFinish = world.homecoming
         for event in world.step(input) { synth.play(event, audio: audio, haptic: haptics) }
+        if previousFinish == nil, world.homecoming != nil { save() }
         input.dash = false
         accumulator -= 1 / 60
       }

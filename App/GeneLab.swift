@@ -138,6 +138,11 @@ struct DiveJournal: View {
   private var lineage: some View {
     VStack(alignment: .leading, spacing: 10) {
       heading("Il tuo ciclo")
+      row("Rotta · Ritorno alla Culla", w.objective)
+      if let finish = w.homecoming {
+        Text("Ritorno in \(finish.tick / 60) s · \(finish.kills) prede · \(Int(finish.depth)) m")
+          .font(.caption.monospacedDigit()).foregroundStyle(Color.tissue)
+      }
       Text("\(Int(w.clock)) s   ·   \(w.kills) prede   ·   \(Int(w.ocean.deepest)) m di profondità")
         .font(.subheadline.monospacedDigit())
       Text("Profondità sicura fino a \(Int(w.safeDepth)) m").font(.footnote)
@@ -229,7 +234,9 @@ struct DiveJournal: View {
       heading("Cadenza dei controlli")
       Text(game.cadence.fast.line(60)).font(.caption.monospacedDigit())
       Text(game.cadence.eco.line(30)).font(.caption.monospacedDigit())
-      Text("Intervalli fra aggiornamenti durante nuoto e muta. I ritardi superano 1,5 volte il periodo richiesto. Non misura i fotogrammi mostrati dalla GPU.").font(.caption2)
+      Text(
+        "Intervalli fra aggiornamenti durante nuoto e muta. I ritardi superano 1,5 volte il periodo richiesto. Non misura i fotogrammi mostrati dalla GPU."
+      ).font(.caption2)
     }
   }
 }
