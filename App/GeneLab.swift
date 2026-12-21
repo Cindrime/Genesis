@@ -249,6 +249,14 @@ struct DiveJournal: View {
         "Tieni premuto ↗ per caricare, mira con il disco e rilascia ↗. Lo scatto » aiuta a schivare."
       )
       row(
+        "Spine",
+        "Le frecce ambra indicano i fianchi che possono contrattaccare. Mira alla testa o usa una scarica a distanza."
+      )
+      row(
+        "Sorgenti",
+        "L’anello rosso indica il limite del calore. La corrente può trascinarti dentro anche se resti fermo."
+      )
+      row(
         "Nutrimento",
         "Assimila i semi verdi. Evita le sorgenti rosse e risali quando la pressione diventa critica."
       )

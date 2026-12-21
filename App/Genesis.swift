@@ -111,6 +111,12 @@ struct Console: View {
       Text("\(w.kills) prede · \(dna.total) mutazioni · \(Int(w.clock)) s").monospacedDigit()
       Text("\(w.discoveries.count) specie osservate · \(w.ocean.encounters.count) titani").font(
         .footnote)
+      if let defeat = w.defeat {
+        VStack(spacing: 4) {
+          Text(defeat.label).font(.headline).foregroundStyle(.orange)
+          Text(defeat.advice).font(.footnote).multilineTextAlignment(.center)
+        }.frame(maxWidth: 340)
+      }
       Button("Rinasci") { game.start(fresh: true) }.buttonStyle(Glass(active: true))
     }.padding(24).lagoonPanel()
   }

@@ -23,7 +23,9 @@ struct Sonar: View {
           with: .color(.mint.opacity(0.36)))
       }
       for p in world.food { mark(p, .green, 1.3) }
-      for p in World.vents { mark(p, .red.opacity(0.46), radius * 1.48 / CGFloat(reach)) }
+      for p in World.vents {
+        mark(p, .red.opacity(0.46), radius * CGFloat(World.ventRadius) / CGFloat(reach))
+      }
       for a in world.animals.dropFirst() where a.hp > 0 {
         mark(a.pos, a.rank >= 2 ? .orange : .cyan, 2.4)
       }

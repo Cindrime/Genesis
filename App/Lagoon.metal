@@ -90,3 +90,33 @@ using namespace metal;
     float intensity = ink.w < 0.0 ? 0.58*ring : a*a*1.3+ring*ink.w;
     p.surface().set_opacity(half(saturate(intensity)));
 }
+
+// The fixed outer ridge, at UV radius .4, is the actual damage boundary.
+// Only the inner rings travel. Their speed does not affect the safe radius.
+[[visible]] void thermalSpring(realitykit::surface_parameters p) {
+    float2 q = (p.geometry().uv0() - 0.5) * 2.5;
+    float d = length(q);
+    float t = p.uniforms().time();
+    float angle = atan2(q.y, q.x);
+    float ripple = sin(21.0*d - 4.0*t + 0.65*sin(6.0*angle + t));
+    float inner = 1.0 - smoothstep(0.06, 0.98, d);
+    float rim = exp(-66.0 * abs(d - 1.0));
+    float ember = smoothstep(0.74, 1.0, sin(12.0*angle - 0.8*t)) * exp(-20.0*abs(d-0.91));
+    float3 color = mix(float3(0.93,0.015,0.095), float3(1.0,0.46,0.07),
+                       saturate(rim*0.52 + ember + inner*inner));
+    p.surface().set_emissive_color(half3(color));
+    p.surface().set_opacity(half(saturate(0.94*rim + ember*0.65 + inner*(0.62+0.22*ripple))));
+}
+
+// Twin rows of amber chevrons follow the local flanks of the selected swimmer.
+[[visible]] void spineSignal(realitykit::surface_parameters p) {
+    float2 q = abs(p.geometry().uv0() - 0.5) * 3.2;
+    float pulse = 0.5 + 0.5*sin(6.0*p.uniforms().time());
+    float lane = abs(fract(q.y / 0.37 + 0.5) - 0.5);
+    float edge = abs(q.x + 0.34*lane - 1.23 - 0.07*pulse);
+    float shape = (1.0-smoothstep(0.023,0.062,edge)) * (1.0-smoothstep(0.36,0.5,lane));
+    float glow = 0.4*exp(-10.0*edge);
+    float a = saturate(shape + glow) * (1.0-smoothstep(0.50,0.57,q.y));
+    p.surface().set_emissive_color(half3(1.0,0.53+0.23*pulse,0.09));
+    p.surface().set_opacity(half(a));
+}

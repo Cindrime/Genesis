@@ -89,6 +89,7 @@ final class OceanRenderer {
   var oceanFloor = ModelEntity()
   var shell = ModelEntity()
   var threat = ModelEntity()
+  var barbs = ModelEntity()
   var titans = [Titan: ModelEntity]()
   var gardens = [Biome: Entity]()
   var activeZone: Biome?
@@ -126,11 +127,19 @@ final class OceanRenderer {
       mesh: .generatePlane(width: 120, depth: 120), materials: [try paint("benthos", .zero)])
     oceanFloor.position.y = -4
     root.addChild(oceanFloor)
+    let rim = World.ventRadius * 2.5
+    let spring = MeshResource.generatePlane(width: rim, depth: rim)
+    let thermal = try paint("thermalSpring", .zero)
     for vent in World.vents {
-      let hazard = try halo(3.55, [1, 0.08, 0.16, 1])
-      hazard.position = [vent.x, -0.43, vent.y]
+      let hazard = ModelEntity(mesh: spring, materials: [thermal])
+      hazard.position = [vent.x, -0.035, vent.y]
       habitat.addChild(hazard)
     }
+    barbs = ModelEntity(
+      mesh: .generatePlane(width: 3.2, depth: 3.2),
+      materials: [try paint("spineSignal", .zero)])
+    barbs.isEnabled = false
+    habitat.addChild(barbs)
     let pulse = try halo(2, [0.36, 0.92, 1, 1])
     wave.model = pulse.model
     root.addChild(wave)
@@ -209,7 +218,11 @@ final class OceanRenderer {
         world.imprint == nil ? (mode == .genes ? 5.92 : 5.28) : (mode == .genes ? 7.58 : 6.32)
       desired = (clearance - 0.44 * pulse) * hero.size
     } else if photo {
-      desired = 5.8 * hero.size / min(2, max(0.6, magnification))
+      let crowd = world.animals.dropFirst().filter {
+        $0.hp > 0 && ($0.pos - hero.pos).length < 1.45 * (hero.size + $0.size)
+      }.count
+      let extra = 0.44 * Float(min(4, crowd))
+      desired = (5.8 * hero.size + extra) / min(2, max(0.6, magnification))
     } else {
       let speedPull = min(1.05, hero.vel.length * 0.09)
       let danger: Float = sea.giant.map { 1.1 + 0.38 * $0.radius } ?? 0
@@ -228,6 +241,15 @@ final class OceanRenderer {
     let origin = V3(shake + sin(precession) * zoom * tilt, zoom, cos(precession) * zoom * tilt)
     camera.look(at: focus, from: focus + origin, relativeTo: nil)
     try scenery(sea, high: high)
+    if mode == .swim, let id = world.counterTarget {
+      let target = world.animals[id]
+      barbs.position = [target.pos.x, 0.025, target.pos.y]
+      barbs.orientation = simd_quatf(angle: target.yaw, axis: [0, 1, 0])
+      barbs.scale = V3(repeating: target.size)
+      barbs.isEnabled = true
+    } else {
+      barbs.isEnabled = false
+    }
     for index in skins.keys.filter({ $0 >= world.animals.count }) {
       skins.removeValue(forKey: index)?.model.removeFromParent()
     }

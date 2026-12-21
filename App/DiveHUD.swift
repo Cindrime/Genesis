@@ -6,6 +6,7 @@ struct DiveHUD: View {
   private var w: World { game.world }
   private var dna: DNA { w.player.dna }
   private var warning: String? {
+    if let alert = w.ventAlert { return alert.message }
     if w.ocean.depth > w.safeDepth { return "Pressione critica · Risali" }
     if w.ocean.temperature > 39 { return "Calore estremo" }
     if w.player.energy < 15 { return "Energia critica · Cerca i semi" }
@@ -14,6 +15,7 @@ struct DiveHUD: View {
       if w.player.energy < w.attackCost(w.chargeLevel) { return "Energia insufficiente" }
       return w.chargeLevel >= 1 ? "Rilascia per colpire" : "Carica · \(Int(w.chargeLevel * 100))%"
     }
+    if w.counterTarget != nil { return "Spine · Evita i fianchi" }
     if let finish = w.homecoming, w.tick - finish.tick < 360 {
       return "Ritorno alla Culla · Ciclo compiuto"
     }
@@ -40,7 +42,8 @@ struct DiveHUD: View {
       ZStack(alignment: .top) {
         if let message = warning {
           Text(message).font(.caption.bold()).foregroundStyle(
-            w.ocean.depth > w.safeDepth ? .orange : .white
+            w.ocean.depth > w.safeDepth || w.ventAlert != nil || w.counterTarget != nil
+              ? .orange : .white
           )
           .padding(.horizontal, 12).padding(.vertical, 6).background(
             Color.lagoonInk.opacity(0.84), in: Capsule())
@@ -146,10 +149,16 @@ struct DiveHUD: View {
         ).accessibilityLabel("Scatto")
       }
       HoldControl(
-        icon: dna[.volt] > 0 ? "bolt.fill" : "scope", name: dna[.volt] > 0 ? "Scarica" : "Morso",
+        icon: dna[.volt] > 0 ? "bolt.fill" : "scope",
+        name: (dna[.volt] > 0 ? "Scarica" : "Morso")
+          + (w.counterTarget == nil ? "" : ", rischio di spine"),
         size: 86
       ) {
         game.input.attack = $0
+      }.overlay {
+        if w.counterTarget != nil {
+          Circle().stroke(Color.orange, lineWidth: 3).allowsHitTesting(false)
+        }
       }.opacity(w.player.cooldown > 0 || w.player.energy < w.attackCost(0) ? 0.58 : 1)
     }
   }
