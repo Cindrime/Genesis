@@ -4,9 +4,11 @@
   /// Tool-only control script. Hold each pose until simctl acknowledges the capture.
   @MainActor final class SimulatorCheck {
     private let deep = ProcessInfo.processInfo.arguments.contains("--depth-fixtures")
+    private let guideOnly = ProcessInfo.processInfo.arguments.contains("--guide-only")
     private let presentation = ProcessInfo.processInfo.arguments.contains("--presentation-check")
     private lazy var stages: [String] = {
       let args = ProcessInfo.processInfo.arguments
+      if guideOnly { return ["guideSetup", "compass", "replenish"] }
       if presentation {
         return args.contains("--after-restart") ? PresentationCheck.revisit : PresentationCheck.open
       }
@@ -78,7 +80,7 @@
       }
       guard ready else { return false }
       if !announced {
-        if presentation {
+        if presentation || guideOnly {
           do { try PresentationCheck.verify(stage, game) }
           catch { return fail("Presentation verification failed at \(stage): \(error)") }
         }
@@ -132,7 +134,7 @@
       }
       guard FileManager.default.fileExists(atPath: folder.appending(path: stage + ".continue").path)
       else { return true }
-      if presentation {
+      if presentation || guideOnly {
         do { try PresentationCheck.advance(stage, game) }
         catch { return fail("Presentation transition failed at \(stage): \(error)") }
       }

@@ -15,7 +15,7 @@ xcrun simctl bootstatus "$phone" -b
 app=it.cindrime.genesis
 xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/Genesis.app
 container=$(xcrun simctl get_app_container "$phone" "$app" data)
-if [[ "${1:-}" == "--presentation" ]]; then
+if [[ "${1:-}" == "--presentation" || "${1:-}" == "--guide" ]]; then
   docs="$container/Documents"
   mkdir -p "$docs"
   cp Tools/Ascent/ascent-2033.json "$docs/"
@@ -23,8 +23,14 @@ if [[ "${1:-}" == "--presentation" ]]; then
     out="DerivedData/Checks/$size"
     mkdir -p "$out"
     xcrun simctl ui "$phone" content_size "$size"
-    xcrun simctl launch "$phone" "$app" --genesis-check --presentation-check
-    for stage in setup bud restored growing mature journal08 origin08 first08 middle08 apex08 crest08 viewfinder exported lab08 compass replenish; do
+    if [[ "$1" == "--guide" ]]; then
+      xcrun simctl launch "$phone" "$app" --genesis-check --guide-only
+      stages=(guideSetup compass replenish)
+    else
+      xcrun simctl launch "$phone" "$app" --genesis-check --presentation-check
+      stages=(setup bud restored growing mature journal08 origin08 first08 middle08 apex08 crest08 viewfinder exported lab08 compass replenish)
+    fi
+    for stage in "${stages[@]}"; do
       for ((n=0;n<65;n++)); do
         if [[ -s "$docs/failure.txt" ]]; then
           cat "$docs/failure.txt"
@@ -60,11 +66,14 @@ if [[ "${1:-}" == "--presentation" ]]; then
     done
     mkdir -p "$out/markers"
     mv "$docs/"*.ready "$docs/"*.continue "$out/markers/"
-    cp "$docs/"{photograph.jpg,adult.json,harvest.json,category.txt} "$out/"
+    if [[ "$1" == "--presentation" ]]; then
+      cp "$docs/"{photograph.jpg,adult.json} "$out/"
+    fi
+    cp "$docs/"{harvest.json,category.txt} "$out/"
     cat "$out/category.txt"
   done
   test -s DerivedData/Checks/large/compass.mp4
-  test -s DerivedData/Checks/large/origin08.mp4
+  if [[ "$1" == "--presentation" ]]; then test -s DerivedData/Checks/large/origin08.mp4; fi
   python3 - <<'PY'
 from pathlib import Path
 texts = set()

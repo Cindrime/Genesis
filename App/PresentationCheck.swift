@@ -44,6 +44,8 @@
         else { throw Failure.frozen }
       }
       if stage == "compass" {
+        try Data(UIApplication.shared.preferredContentSizeCategory.rawValue.utf8)
+          .write(to: folder.appending(path: "category.txt"))
         guard game.screen == .swim, w.tick == 6574, w.player.energy == 0,
           game.guidance, w.seedGuide != nil
         else { throw Failure.guide }
@@ -79,7 +81,7 @@
       case "exported":
         game.screen = .pause
         game.lab()
-      case "lab08":
+      case "lab08", "guideSetup":
         game.world = try fixture()
         game.start(fresh: false)
       default: break

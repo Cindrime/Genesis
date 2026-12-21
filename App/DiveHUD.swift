@@ -62,7 +62,7 @@ struct DiveHUD: View {
               .background(Color.lagoonInk.opacity(0.90), in: Capsule())
           }
         }
-        .frame(maxWidth: 268)
+        .frame(maxWidth: 334)
         if dna[.antenna] > 0 {
           HStack {
             Spacer()
@@ -97,11 +97,13 @@ struct DiveHUD: View {
         bar(w.player.hp, .pink, "heart.fill", "Salute")
         bar(w.player.energy, w.player.energy < 15 ? .orange : .tissue, "bolt.fill", "Energia")
       }.padding(9).background(Color.lagoonInk.opacity(0.65), in: RoundedRectangle(cornerRadius: 14))
-      .overlay(alignment: .bottomLeading) {
+      .overlay {
         if game.guidance, let seed = w.seedGuide {
-          SeedBearing(guide: seed, energy: w.player.energy)
-            .alignmentGuide(.bottom) { _ in -6 }
-            .allowsHitTesting(false)
+          // The badge must always begin below the actual scaled bar stack.
+          GeometryReader { bars in
+            SeedBearing(guide: seed, energy: w.player.energy)
+              .offset(y: bars.size.height + 6)
+          }.allowsHitTesting(false)
         }
       }
       Spacer(minLength: 0)
@@ -248,12 +250,13 @@ private struct TitanReadout: View {
     HStack(spacing: 6) {
       Image(systemName: icon)
       Text(giant.instruction(for: player))
+        .lineLimit(1).minimumScaleFactor(0.65)
       if let time = giant.warningTime {
         let tenths = max(1, Int((time * 10).rounded(.up)))
-        Text("\(tenths / 10),\(tenths % 10) s").monospacedDigit()
+        Text("\(tenths / 10),\(tenths % 10) s").monospacedDigit().fixedSize()
       }
     }
-    .font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.74)
+    .font(.caption.bold()).lineLimit(1)
     .foregroundStyle(giant.signal.tint)
     .padding(.horizontal, 12).padding(.vertical, 6)
     .background(Color.lagoonInk.opacity(0.90), in: Capsule())
