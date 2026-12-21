@@ -85,5 +85,6 @@ using namespace metal;
         ring = max(ring,exp(-72.*abs(d-arc)));
     }
     p.surface().set_emissive_color(half3(ink.xyz));
-    p.surface().set_opacity(half(saturate(a*a*1.3+ring*ink.w)));
+    float intensity = ink.w < 0.0 ? 0.58*ring : a*a*1.3+ring*ink.w;
+    p.surface().set_opacity(half(saturate(intensity)));
 }

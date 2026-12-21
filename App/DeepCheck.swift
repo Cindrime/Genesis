@@ -5,13 +5,13 @@
   @MainActor enum DeepCheck {
     static let stages = [
       "setup", "mother", "leviathan", "warning", "devourer", "ancient",
-      "lastMolt", "fin", "tendril", "thorn", "shell", "volt", "veil", "antenna", "repair",
+      "lastMolt", "fin", "tendril", "thorn", "shell", "volt", "veil", "antenna", "repair", "largeText",
     ]
     private static let names = [
       "fin", "tendril", "thorn", "shell", "volt", "veil", "antenna", "repair",
     ]
     static func prepare(_ stage: String, _ game: Game) throws {
-      let crown = names.firstIndex(of: stage).flatMap { Gene(rawValue: $0) }
+      let crown = names.firstIndex(of: stage == "largeText" ? "tendril" : stage).flatMap { Gene(rawValue: $0) }
       let first = crown ?? .fin
       var w = World(seed: 2026)
       w.mass = 2000

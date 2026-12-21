@@ -21,12 +21,18 @@ struct GeneLab: View {
     GeometryReader { geo in
       HStack(spacing: 4) {
         VStack(alignment: .leading, spacing: 4) {
-          Button("‹   Ritorna") { game.screen = .swim }
+          HStack(spacing: 10) {
+            Button("‹   Ritorna") { game.screen = .swim }
+            Text(dna.title).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+          }
           Color.clear.contentShape(Rectangle()).gesture(
             DragGesture().onChanged { game.orbit = lastAngle + Float($0.translation.width) * 0.018 }
               .onEnded { _ in lastAngle = game.orbit })
-          Text(dna.title).font(.title2)
-          Text("Trascina per ruotare").font(.caption).foregroundStyle(Color.tissue)
+          Label("Trascina per ruotare", systemImage: "rotate.3d")
+            .font(.caption).foregroundStyle(Color.tissue)
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .background(Color.lagoonInk.opacity(0.87), in: Capsule())
+            .allowsHitTesting(false)
         }.padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
         ScrollViewReader { reader in
           VStack(alignment: .leading, spacing: 8) {
@@ -54,7 +60,9 @@ struct GeneLab: View {
               withAnimation(.easeOut(duration: 0.2)) { reader.scrollTo(g, anchor: .center) }
             }
             Text(chosen.effect).font(.footnote).fixedSize(horizontal: false, vertical: true)
-            if dna.total == 0 {
+            if let imprint = w.imprint {
+              Text("Impronta · " + imprint.crest).font(.caption.bold()).foregroundStyle(Color.tissue)
+            } else if dna.total == 0 {
               Text("Impronta finale · " + chosen.crest).font(.caption.bold()).foregroundStyle(Color.tissue)
             }
             if special {
@@ -75,7 +83,9 @@ struct GeneLab: View {
         }
       }
     }.padding(.vertical, 10)
-      .onAppear { chosen = Gene.allCases.first(where: { dna[$0] < 2 }) ?? .fin }
+      .onChange(of: w.imprint, initial: true) { _, imprint in
+        chosen = imprint ?? Gene.allCases.first(where: { dna[$0] < 2 }) ?? .fin
+      }
   }
 }
 

@@ -17,7 +17,7 @@ xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/G
 container=$(xcrun simctl get_app_container "$phone" "$app" data)
 if [[ "${1:-}" == "--deep" ]]; then
   xcrun simctl launch "$phone" "$app" --genesis-check --depth-fixtures
-  stages=(setup mother leviathan warning devourer ancient lastMolt fin tendril thorn shell volt veil antenna repair)
+  stages=(setup mother leviathan warning devourer ancient lastMolt fin tendril thorn shell volt veil antenna repair largeText)
 else
   xcrun simctl launch "$phone" "$app" --genesis-check
   stages=(origin swim lab molt fins journal)
@@ -38,6 +38,10 @@ for stage in "${stages[@]}"; do
     xcrun simctl io "$phone" recordVideo --codec=h264 DerivedData/Checks/genesis.mp4 &
     recorder=$!
     sleep 2
+  fi
+  if [[ "$stage" == repair ]]; then
+    xcrun simctl ui "$phone" content_size extra-extra-extra-large
+    sleep 1
   fi
   touch "$container/Documents/$stage.continue"
 done

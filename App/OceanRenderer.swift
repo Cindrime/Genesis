@@ -192,7 +192,7 @@ final class OceanRenderer {
     let pulse = mode == .molt ? sin(Float.pi * hero.progress) : 0
     let desired: Float
     if show {
-      let clearance: Float = world.imprint == nil ? 5.28 : 6.32
+      let clearance: Float = world.imprint == nil ? 5.28 : (mode == .genes ? 7.24 : 6.32)
       desired = (clearance - 0.44 * pulse) * hero.size
     } else if photo {
       desired = 5.8 * hero.size / min(2, max(0.6, magnification))
@@ -261,6 +261,10 @@ final class OceanRenderer {
       tint(shell, [0.31, 1, 0.87, hero.progress])
     }
     let electric = hero.action == .bite && hero.dna[.volt] > 0
+    if mode != lastScreen {
+      // A hollow wave leaves a clear window onto budding organs.
+      tint(wave, [0.36, 0.92, 1, mode == .molt ? -1 : 1])
+    }
     wave.isEnabled = (!show && hero.action == .bite && !electric) || mode == .molt
     shock.isEnabled = electric && !show
     wave.position = center + [0, -0.1, 0]

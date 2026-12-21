@@ -111,7 +111,7 @@ extension OceanRenderer {
         let points = high ? 36 : 20
         let span = g.trailDuration
         for i in 1...points {
-          let u = (Float(i) - (time * 4).truncatingRemainder(dividingBy: 1)) / Float(points)
+          let u = (Float(i - 1) + (time * 4).truncatingRemainder(dividingBy: 1)) / Float(points)
           let q = g.forecast(span * u)
           surf?.add([q.x, 0.04, q.y], 0.12 + 0.09 * (1 - u))
         }
