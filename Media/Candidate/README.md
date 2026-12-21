@@ -2,7 +2,11 @@
 
 ## La sedicesima muta
 
-[![Il primo nuoto dopo il recupero](mature10.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Candidate/Recovery.mp4)
+[![La muta e il ritorno al nuoto](Muta.gif)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Candidate/Genesis-iPhone.mp4)
+
+[Apri l’MP4 per iPhone](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Candidate/Genesis-iPhone.mp4) · [Guarda la GIF](Muta.gif)
+
+La copia per iPhone conserva i 288 fotogrammi della registrazione ridotta, con H.264 livello 4.0 a 30 fotogrammi al secondo costanti. L’anteprima GIF riproduce gli stessi 9,6 secondi a 10 fotogrammi al secondo. Entrambe derivano dal simulatore, senza audio.
 
 [Guarda il filmato di 9,6 s](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Candidate/Recovery.mp4) · [Sessione Apple](https://github.com/Cindrime/Genesis/actions/runs/50759912545) · [Come proteggiamo le partite](../../Docs/RECOVERY.md)
 
