@@ -11,6 +11,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
     private let check =
       ProcessInfo.processInfo.arguments.contains("--genesis-check") ? SimulatorCheck() : nil
   #endif
+  @Published var journalPage = JournalPage.life
   @Published var screen = Screen.menu {
     didSet { if screen != .genes { illustration = nil } }
   }
@@ -119,6 +120,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
   func pause() {
     if screen == .swim || screen == .genes || screen == .molt {
       suspendControls()
+      journalPage = .life
       screen = world.dead ? .lost : .pause
       save()
     }

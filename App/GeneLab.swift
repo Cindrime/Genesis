@@ -113,7 +113,7 @@ struct GeneLab: View {
   }
 }
 
-private enum JournalPage: String, CaseIterable {
+enum JournalPage: String, CaseIterable {
   case life = "Stirpe"
   case atlas = "Atlante"
   case controls = "Comandi"
@@ -122,7 +122,6 @@ private enum JournalPage: String, CaseIterable {
 
 struct DiveJournal: View {
   @ObservedObject var game: Game
-  @State private var page = JournalPage.life
   private var w: World { game.world }
   private var dna: DNA { w.player.dna }
   var body: some View {
@@ -137,20 +136,20 @@ struct DiveJournal: View {
         action("Menu", "house") { game.screen = .menu }
       }.padding(16).frame(width: 198).lagoonPanel()
       VStack(spacing: 8) {
-        Picker("Diario", selection: $page) {
+        Picker("Diario", selection: $game.journalPage) {
           ForEach(JournalPage.allCases, id: \.self) { section in Text(section.rawValue).tag(section)
           }
         }.pickerStyle(.segmented)
         ScrollView {
           VStack(alignment: .leading, spacing: 13) {
-            switch page {
+            switch game.journalPage {
             case .life: lineage
             case .atlas: atlas
             case .controls: manual
             case .settings: preferences
             }
           }.padding(4).frame(maxWidth: .infinity, alignment: .leading)
-        }.id(page)
+        }.id(game.journalPage)
       }.padding(13).frame(maxWidth: 580).lagoonPanel()
     }.padding(12)
   }
@@ -217,10 +216,15 @@ struct DiveJournal: View {
   }
   private var atlas: some View {
     VStack(alignment: .leading, spacing: 12) {
+      PopulationPanel(snapshot: Census(w))
+      Divider()
       heading("Fauna osservata · \(w.discoveries.count) / \(Species.allCases.count-1)")
       if w.discoveries.isEmpty { Text("Avvicinati ad altre forme di vita.").font(.footnote) }
       ForEach(w.discoveries, id: \.self) { species in
-        row(species.displayName, species.fieldNote)
+        let local = Census(w, only: species)
+        row(
+          species.displayName + " · " + String(local.living) + " vivi · " + String(local.families)
+            + " stirpi", species.fieldNote)
       }
       Divider()
       heading("Titani · \(w.ocean.encounters.count) / \(Titan.allCases.count)")
@@ -229,9 +233,6 @@ struct DiveJournal: View {
           row(biome.name, w.ocean.encounters.contains(titan) ? titan.name : "Presenza sconosciuta")
         }
       }
-      Divider()
-      heading("Ecosistema")
-      Text("Nuovi nati · \(w.ecology?.births ?? 0)").font(.footnote)
     }
   }
   private var manual: some View {
