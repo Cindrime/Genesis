@@ -8,13 +8,17 @@ import sys
 depths = [0, 48, 90, 132, 174]
 traits = ['fin', 'veil', 'antenna', 'shell']
 fields = ['alive', 'lines', 'effective', 'births', 'immigrants', 'generation'] + traits
-expected = set(product(depths, range(2026, 2038), range(0, 121, 30)))
+
 for path in sys.argv[1:] or sorted(Path('Docs').glob('population-*.csv')):
+    expected = None
     rows = {}
     with open(path) as source:
         for record in csv.DictReader(source):
             r = {k: int(v) for k, v in record.items()}
             key = d, seed, t = r['depth'], r['seed'], r['seconds']
+            if expected is None:
+                assert seed in (2026, 4026)
+                expected = set(product(depths, range(seed, seed+12), range(0, 121, 30)))
             assert key not in rows and key in expected, key
             assert 0 < r['lines'] <= r['alive'] <= 32
             assert 0 <= r['immigrants'] <= r['births']

@@ -45,6 +45,7 @@ func run(_ depth: Float, _ seed: UInt64) throws {
 
 print(
   "depth,seed,seconds,alive,lines,sumSquares,generation,births,immigrants,fin,veil,antenna,shell")
+let firstSeed = CommandLine.arguments.contains("--holdout") ? 4026 : 2026
 for depth in depths {
-  for seed in 2026...2037 { try run(depth, UInt64(seed)) }
+  for seed in firstSeed..<(firstSeed + 12) { try run(depth, UInt64(seed)) }
 }
