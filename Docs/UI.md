@@ -36,3 +36,9 @@ Le prove Swift di InterfaceModelTests coprono joystick, acquisti dei sedici grad
 ## Impronta finale
 
 Con la cronologia completa, al sedicesimo grado il laboratorio evidenzia l’organo fondatore e mostra il nome della corona. Gli altri pulsanti restano consultabili. La scelta evidenziata può cambiare senza alterare la stirpe. Il titolo della fase affianca il ritorno, così il suggerimento di rotazione lascia più spazio alle appendici. La prova in simulatore include il testo di sistema Extra Extra Extra Large.
+
+## Anteprima nel laboratorio · 0.4
+
+Scegli una famiglia nella griglia. Il modello a sinistra mostra la forma prevista. Trascina il corpo per ruotarlo. Il cursore sotto il modello percorre la crescita degli organi, con la forma attuale all’estremità sinistra e l’anteprima completa a destra. Il tasto con due frecce alterna i due estremi. Cambiando famiglia si torna all’anteprima completa. Per il secondo grado di pinne scegli Getto o Vela nel selettore a destra.
+
+L’anteprima è disponibile anche quando mancano prede o biomassa. La quantità di risorse e i gradi nella griglia si riferiscono alla partita reale. Il titolo sopra il modello anticipa la fase mostrata. Solo il pulsante Muta conferma la spesa. La posizione del cursore non modifica il costo né la durata. Ritorna abbandona lo studio. A grado massimo il cursore lascia spazio al suggerimento di rotazione.

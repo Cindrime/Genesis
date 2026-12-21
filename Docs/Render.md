@@ -23,3 +23,7 @@ Il piano del bordo d’attacco è largo 2,5 unità prima della scala e lo shader
 Durante la muta il materiale halo riceve un valore negativo per lasciare il centro dell’onda trasparente. Il laboratorio allontana la camera quando la corona è completa. Il controllo finale comprende una ripresa con testo ingrandito.
 
 Nelle prime due acquisizioni della sedicesima muta il corpo risultava invisibile. In ef4d129 la pelle durante la muta usa il passaggio opaco prima delle foglie trasparenti. Il bagliore è ridotto per conservare i colori locali. La trasparenza della pelle torna appena si esce dalla muta. Confrontare in particolare i passaggi tra nuoto e muta, dove il cambio di materiale può essere visibile.
+
+## Ritorno al nuoto · 0.4
+
+Nella coda della muta la fotocamera riporta l’inclinazione verso la visuale di nuoto. Al 90% della trasformazione vengono disabilitati i petali e l’onda. Il materiale torna al passaggio trasparente mantenendo inizialmente opacità piena. Negli ultimi 160 ms la trasparenza torna gradualmente ai valori di ogni tessuto. Il quarto parametro di chromatophore riserva i valori da 2,9 a 3 a questo tratto. L’anteprima parziale nel laboratorio mostra i nuovi tessuti senza petali. Il menu con una muta in sospeso usa la progressione registrata e mantiene la crisalide per la parte della crescita in cui è ancora presente.

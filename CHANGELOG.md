@@ -1,5 +1,13 @@
 # Registro delle modifiche
 
+## 0.4.0 in sviluppo · Metamorfosi
+
+- Il laboratorio mostra la forma prevista per ciascun organo. Il cursore percorre la crescita e le due frecce alternano originale e risultato.
+- La selezione delle pinne modifica il modello prima della spesa. La forma al sedicesimo grado include la corona quando la cronologia è completa.
+- La taglia cambia progressivamente ai passaggi di fase. La rotazione parte dall’angolo del laboratorio e si raccorda alla direzione di nuoto. Il mantello recupera gradualmente la trasparenza alla fine della muta.
+- Il menu ricostruisce la crescita interrotta. Il salvataggio al termine della muta evita di ripetere una trasformazione già conclusa.
+- Aggiunti test sulle proiezioni, prove di scatto e virata e una sequenza dedicata nel simulatore.
+
 ## 0.3.0 in sviluppo · Profondità
 
 - Ricostruzione delle parti in crescita dalla cronologia dopo il riavvio. Il corpo viene disegnato prima delle superfici trasparenti della muta.

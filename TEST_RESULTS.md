@@ -1,4 +1,45 @@
-# Verifiche di Living Abyss · 0.3.0 in sviluppo
+# Verifiche di Living Abyss · 0.4.0 in sviluppo
+
+## Anteprime e movimento
+
+Swift 6.1.2 su Linux x86_64 ha eseguito 72 XCTest in Debug e gli stessi 72 in Release, senza fallimenti. L’ultima esecuzione include il controllo della rotazione a 96 intervalli per 15 coppie di orientamenti iniziali e finali. Le prove del laboratorio coprono prezzi, fondi insufficienti, salvataggio invariato, scorrimento in entrambe le direzioni, selezione massima, identità fra anatomia prevista e acquisto, corone e taglia iniziale per entrambe le specializzazioni.
+
+La regressione estesa ha restituito sei tabelle identiche byte per byte alla 0.3. Comprende le aperture, gli arrivi ad Apice, i ritorni, le sessioni estese, la matrice anatomica e le transizioni. La modifica successiva all’interpolazione dell’angolo è coperta da XCTest. La regressione numerica non usa la camera né l’angolo della muta.
+
+### Prova delle due specializzazioni
+
+[96 righe di confronto](Docs/fin-trials.csv) · [Due tracciati da 85 campioni ciascuno](Docs/fin-paths.csv)
+
+Pinne di secondo grado, seed 2026, partenza al centro, correnti attive e assenza di altri animali e di cibo. Ciascuna prova usa due copie distinte della partita. La prima scatta al primo passo. La seconda nuota per 36 passi e vira di 90° senza scatto. Si ripete su 24 direzioni a intervalli di 15°, in senso orario e antiorario. Le due varianti di virata condividono la prova di scatto nella medesima direzione.
+
+| Misura mediana | Getto | Vela |
+|---|---:|---:|
+| Avanzamento nella direzione dello scatto dopo 20 passi | 4,290 | 2,878 |
+| Energia consumata nei 20 passi | 21,49 | 21,07 |
+| Passi per entrare entro 10° dal nuovo comando | 12 | 8 |
+| Avanzamento residuo lungo la direzione precedente | 0,418 | 0,246 |
+
+Getto ha superato Vela nello scatto in tutte le direzioni. Vela ha raggiunto prima la soglia nella virata in tutte le 48 coppie. La soglia usa la velocità controllata dell’animale. Lo spostamento comprende anche le correnti. Il tempo è quello simulato a passi fissi di 1/60 s. Il protocollo esclude il tempo di risposta del touch e il disegno su schermo.
+
+### Laboratorio e ripresa nel simulatore
+
+[Workflow Apple 50729238988](https://github.com/Cindrime/Genesis/actions/runs/50729238988) · [Immagini e metodo](Media/Metamorphosis/README.md) · [Getto](Media/Metamorphosis/Jet.mp4) · [Vela](Media/Metamorphosis/Sail.mp4)
+
+Alla revisione 366a60a, Xcode 16.4 ha completato la compilazione Release per iOS generico senza firma e quella Debug per il simulatore di iPhone 14 Pro Max. Il pacchetto Swift su macOS ha superato 72 test in Debug e 72 in Release. Il simulatore ha poi eseguito il percorso `Tools/simulator.sh --fins`.
+
+- In laboratorio il tempo resta fermo al passo zero con 32 unità e un grado di pinne. Le immagini mostrano la forma iniziale, la crescita al 50% e le due forme finali. Le etichette sono leggibili nel formato osservato.
+- Dopo la conferma il gioco torna al nuoto in entrambi i casi. Una nuova istanza rilegge dal disco il ramo scelto, la forma adulta e 21 unità. Nelle immagini successive in acqua il contatore mostra 22.
+- In una sessione separata la sedicesima mutazione viene salvata al passo 240, con 1,1954063 secondi residui su 1,6. Dopo la chiusura del processo il menu indica il 25% e mostra ancora la crisalide. Alla ripresa sono visibili il corpo in crescita e infine la forma di Apice con l’impronta delle pinne.
+
+Entrambi i file H.264 si decodificano interamente. Il controllo `python3 -B Tools/checkFins.py` esamina le immagini e ricampiona i filmati a 20 Hz. Nei 114 campioni di Getto e nei 289 di Vela rileva in ordine il pulsante del laboratorio, la trasformazione e il ritorno della barra salute. L’area ciano in acqua è di 1.401 pixel per Getto e 2.344 per Vela nel ritaglio normalizzato. Le pose e le impostazioni grafiche sono differenti. Il colore è un indicatore di regressione per queste immagini specifiche, non una misura anatomica.
+
+**Errore corretto nel test.** Il controllo dei riflessi usato in acqua ha segnalato un falso negativo sul menu scuro. Il controllo dedicato osserva i bordi superiore e sinistro dell’involucro e la zona centrale. Riconosce il nuovo menu e rifiuta il riferimento della 0.3 che anticipava la forma adulta. Superata anche la serie precedente con `python3 Tools/checkImages.py`.
+
+**Lettore personale.** In Chromium emulato sono passati il cambio fra i filmati, la riproduzione, la navigazione fra capitoli e la verifica delle larghezze a 390 × 844, 430 × 932 e 932 × 430. Controllati anche 85 punti del grafico con i due tracciati. Resta da provare Safari su iPhone.
+
+**Limiti.** Il simulatore mostra attese, specialmente nel video Vela. Le riprese documentano aspetto e sequenza. Non misurano il frame rate né il ritardo dei comandi. Mancano ancora prove su iPhone fisico per trasparenza, reattività del cursore, multi-touch, audio, aptica, prestazioni e consumi.
+
+# Archivio · 0.3.0
 
 ## Nucleo e app iOS
 

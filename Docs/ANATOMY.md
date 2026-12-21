@@ -34,3 +34,9 @@ La tensione aumenta in 85 ms, resta massima per 120 ms e si riduce nei 75 ms fin
 Il secondo controllo include anche le corone. Per ciascuno dei 111 innesti distinti, a due livelli di dettaglio, confronta 97 istanti della muta da 0 a 1,6 secondi con lo stesso tessuto adulto animato nella stessa posa. Verifica coincidenza della radice, dimensione del germoglio, posizioni finite, normali unitarie e completamento della crescita dall’80% del tempo. Le 21.534 pose isolate sono separate dalla matrice degli organismi interi.
 
 Il comando `Tools/Inspect/record.sh` riproduce sia la presa sia la germinazione delle corone. In quest’ultima prova tutte le stirpi partono da quindici gradi e completano la rigenerazione. Le ali, le placche e le altre strutture crescono secondo l’ordine delle scelte.
+
+## Muta e orientamento · 0.4
+
+Il volume globale cresce gradualmente nei passaggi di fase ai gradi 1, 5 e 9. L’interpolazione usa la taglia associata al grado precedente e quella corrente. Ogni innesto conserva la propria crescita a partire dalla radice. Il cursore del laboratorio copre il tratto da zero all’80% del tempo della muta, dove termina lo sviluppo geometrico. Alle estremità mostra l’anatomia originale o quella finale a riposo.
+
+La rotazione parte dall’angolo scelto nel laboratorio. Una curva cubica porta il corpo verso la direzione di nuoto includendo una rivoluzione e la correzione angolare più corta. L’oscillazione naturale si attenua durante la rotazione. Il calcolo dell’angolo dipende dall’avanzamento della muta, senza accumulare errori a ogni fotogramma.

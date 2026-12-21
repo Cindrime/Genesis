@@ -1,8 +1,16 @@
 # Genesis — Living Abyss
 
-**0.3.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
+**0.4.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
 
-## Profondità e impronte
+## La seconda coppia di pinne · 0.4
+
+[![Anteprima di Vela nel laboratorio](Media/Metamorphosis/sail.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Metamorphosis/Sail.mp4)
+
+[Guarda Getto](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Metamorphosis/Jet.mp4) · [Guarda Vela](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Metamorphosis/Sail.mp4) · [Crescita e riavvio](Media/Metamorphosis/README.md) · [Confronto numerico](TEST_RESULTS.md)
+
+Nel laboratorio puoi osservare la crescita prima di spendere biomassa. Getto favorisce lo scatto e Vela stringe la curva. Le due registrazioni mostrano l’app iOS guidata da comandi automatici nel simulatore di iPhone 14 Pro Max. La prova di virata è separata dai video.
+
+## Profondità e impronte · 0.3
 
 [![Il Leviatano nelle Fosse Cremisi](Media/Depth/leviathan.jpg)](Media/Depth/README.md)
 
@@ -96,3 +104,19 @@ Il workflow nel ramo di sviluppo compila per iOS generico senza firmare e senza 
 Per replicare le immagini delle profondità, usare `Tools/simulator.sh --deep` su macOS con Xcode. Nel workflow abbinare `[deep]` a `[simulator]`.
 
 Con `Tools/simulator.sh --restart` si controlla una muta interrotta da una chiusura del processo. Nel workflow usare `[restart]` e `[simulator]`. Per i confronti locali eseguire `python3 Tools/checkImages.py`. I video diagnostici della muta e della presa si rigenerano con `Tools/Inspect/record.sh`.
+
+## Confrontare Getto e Vela
+
+Con `Tools/simulator.sh --fins` il simulatore prepara due organismi identici al primo grado di pinne. L’operazione registra l’acquisto, la trasformazione e il ritorno al nuoto per i due rami. Il test esegue anche la chiusura del processo durante una muta finale. Nel workflow abbinare `[fins]` a `[simulator]`.
+
+Per rivedere i controlli sulle immagini e sui video archiviati usare `python3 -B Tools/checkFins.py` con FFmpeg.
+
+Per ripetere il confronto numerico senza Xcode, eseguire dalla radice con Bash, Swift e Python 3.
+
+```sh
+work=$(mktemp -d)
+swiftc -O -whole-module-optimization Core/*.swift Tools/FinTrials/main.swift -o "$work/trials"
+"$work/trials" > "$work/fin-trials.csv"
+"$work/trials" --trace > "$work/fin-paths.csv"
+python3 Tools/FinTrials/verify.py "$work"
+```

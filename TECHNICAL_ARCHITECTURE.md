@@ -43,3 +43,9 @@ Tools/simulator.sh --restart isola una partita predisposta al sedicesimo innesto
 Eseguire `Tools/Cost/run.sh > /tmp/genesis-cost.csv` e poi `python3 Tools/Cost/compare.py /tmp/genesis-cost.csv`. Il programma esegue tre processi consecutivi con Swift ottimizzato. Per ogni operazione scarta i primi 30 campioni, poi calcola mediana e p95 con l’orologio monotono. La colonna vertices riporta il numero di vertici solo per le pose. Il programma di confronto verifica gli stessi conteggi e le somme di controllo per evitare di confrontare operazioni diverse.
 
 La prova comprende la serializzazione in memoria di un mondo al sedicesimo grado, il caricamento, i passi della simulazione e la generazione della mesh completa. I quattro gruppi di posa misurano il nuovo nato, un predatore a due livelli di dettaglio e la forma finale con Ali di marea. Restano esclusi accesso al disco, trasferimento dei vertici, materiali, SwiftUI, audio, presentazione GPU e allocazioni RealityKit.
+
+## Laboratorio reversibile · 0.4
+
+MutationStudy rappresenta la selezione del giocatore. La proprietà illustration di Game è una copia del mondo creata solo al cambio della selezione, del cursore o del ramo delle pinne. Alla frazione zero viene usato il mondo originale. Una copia può rappresentare anche un acquisto ancora bloccato. La copia non viene passata al salvataggio, al motore audio o alla simulazione. Tutte le uscite dal laboratorio la scartano.
+
+MutationStudy.projection e World.evolve condividono la stessa funzione interna per l’innesto. Soltanto evolve controlla e consuma il prezzo, dopo la verifica di salute, disponibilità e soglia di caccia. Game salva l’inizio della trasformazione, l’eventuale pausa e ora anche il termine prima di riprendere la simulazione. All’apertura del menu dopo un’interruzione il renderer ricostruisce i germogli usando la cronologia della partita.
