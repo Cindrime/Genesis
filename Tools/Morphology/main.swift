@@ -2,7 +2,7 @@ import Foundation
 
 // Exhaust the two fin paths and every allocation of the 16 mutation ranks.
 // Exercise the same +/-4 local bounds used for RealityKit LowLevelMesh culling.
-struct Census {
+struct MorphologyCount {
   var forms = 0, poses = 0, maxVertices = 0, maxTriangles = 0
   var maximum: Float = 0
 
@@ -35,7 +35,7 @@ struct Census {
 
 print("detail,genomes,poses,maxVertices,maxTriangles,maxAbsoluteCoordinate")
 for detailed in [false, true] {
-  var census = Census()
+  var census = MorphologyCount()
   let count = Gene.allCases.reduce(1) { n, _ in n * 3 }
   for code in 0..<count {
     var dna = DNA()
