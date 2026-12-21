@@ -14,18 +14,18 @@ extension Animal {
 extension World {
   /// One sweep through the school followed by a second, cheaper pass around the player.
   /// Visit pairs in a defined order so archived games resume identically.
-  mutating func separateMantles() {
+  mutating func separateMantles(protectingLarva: Bool = false) {
     for i in animals.indices.dropFirst() where animals[i].hp > 0 {
       for j in 0..<i where animals[j].hp > 0 {
-        separate(i, j)
+        separate(i, j, yielding: protectingLarva && j == 0)
       }
     }
     for i in animals.indices.dropFirst().reversed() where animals[i].hp > 0 {
-      separate(i, 0)
+      separate(i, 0, yielding: protectingLarva)
     }
   }
 
-  private mutating func separate(_ i: Int, _ j: Int) {
+  private mutating func separate(_ i: Int, _ j: Int, yielding: Bool) {
     let offset = animals[i].pos - animals[j].pos
     let square = (offset * offset).sum()
     // No two bodies can touch outside this radius, even at Apice.
@@ -45,7 +45,8 @@ extension World {
     let overlap = a.mantleSupport(axis) + b.mantleSupport(axis) - distance
     guard overlap > 0 else { return }
     // Smaller swimmers yield further. A pinned body transfers the remainder to its partner.
-    let share = b.size * b.size / (a.size * a.size + b.size * b.size)
+    // In the protected nursery even grazers yield to the chemical trail.
+    let share: Float = yielding ? 1 : b.size * b.size / (a.size * a.size + b.size * b.size)
     var pa = (a.pos + axis * overlap * share).limited(22)
     let taken = ((pa - a.pos) * axis).sum()
     let pb = (b.pos - axis * (overlap - taken)).limited(22)
@@ -63,7 +64,7 @@ extension World {
         let sideA = (V(cos(a.yaw), -sin(a.yaw)) * axis).sum()
         let sideB = (V(cos(b.yaw), -sin(b.yaw)) * axis).sum()
         animals[i].bend = min(1, max(-1, a.bend + sideA * flex))
-        animals[j].bend = min(1, max(-1, b.bend - sideB * flex))
+        if !yielding { animals[j].bend = min(1, max(-1, b.bend - sideB * flex)) }
       }
     }
   }

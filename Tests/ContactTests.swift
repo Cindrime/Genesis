@@ -55,4 +55,18 @@ final class ContactTests: XCTestCase {
     w.separateMantles()
     XCTAssertEqual(w.player.pos, p)
   }
+
+  func testNurseryTrailGivesTheLarvaPriority() {
+    var w = arena([0.38, 0])
+    w.animals[1].vel = [-1, 0]
+    w.separateMantles(protectingLarva: true)
+    XCTAssertEqual(w.player.pos, .zero)
+    XCTAssertEqual(w.player.vel, .zero)
+    XCTAssertEqual(w.player.bend, 0)
+    XCTAssertGreaterThan(w.animals[1].pos.x, 0.7)
+    w = World(seed: 2149)
+    for i in 0..<360 { _ = w.step(Input(move: i < 120 ? [0, -1] : .zero)) }
+    XCTAssertGreaterThanOrEqual(w.mass, 4)
+    XCTAssertEqual(w.player.hp, 100)
+  }
 }

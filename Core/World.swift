@@ -172,7 +172,7 @@ struct World: Codable {
         }
       }
     }
-    if !dead { separateMantles() }
+    if !dead { separateMantles(protectingLarva: shelter) }
     if recordReturn() { events.append(.molt) }
     if nearby && !threats { events.append(.danger) }
     threats = nearby
