@@ -75,7 +75,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
   private var accumulator: Float = 0
   private var lastRefresh = 0
   private var nextSave = 600
-  private let slot = SaveSlot(directory: .documentsDirectory)
+  private let slot = SaveWriter(SaveSlot(directory: .documentsDirectory))
   @Published private(set) var loadFailure: SaveSlot.Failure?
   override init() {
     super.init()
@@ -122,12 +122,28 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
     renderer = nil
     synth.stop()
   }
+  private func acknowledge(_ mirrored: Bool) {
+    if !mirrored { error = "Partita salvata senza copia di sicurezza. Verifica lo spazio libero." }
+  }
+  private func autosave() {
+    guard loadFailure == nil, !world.dead else { return }
+    let accepted = slot.schedule(world) { [weak self] result in
+      guard let self else { return }
+      switch result {
+      case .success(let mirrored): self.acknowledge(mirrored)
+      case .failure(let failure):
+        self.error = failure.localizedDescription
+        self.nextSave = self.world.tick + 120
+      }
+    }
+    nextSave = world.tick + (accepted ? 600 : 120)
+  }
   private func write(_ run: World, fresh: Bool) -> Bool {
     do {
       let mirrored = try slot.save(run, fresh: fresh)
       saved = !run.dead
       loadFailure = nil
-      if !mirrored { error = "Partita salvata senza copia di sicurezza. Verifica lo spazio libero." }
+      acknowledge(mirrored)
       return true
     } catch {
       self.error = error.localizedDescription
@@ -279,7 +295,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
         screen = .lost
         if saved { save() }
       } else if world.tick >= nextSave {
-        save()
+        autosave()
       }
       if world.tick - lastRefresh >= 3 {
         lastRefresh = world.tick

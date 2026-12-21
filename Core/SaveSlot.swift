@@ -1,6 +1,6 @@
 import Foundation
 
-/// A single writer (Game, on MainActor). Both copies contain plain Archive JSON.
+/// A single writer (SaveWriter, serial disk queue). Both copies contain plain Archive JSON.
 /// Loading is read-only, even when the user has to recover from the mirror.
 struct SaveSlot {
   enum Load {
