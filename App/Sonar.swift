@@ -30,9 +30,19 @@ struct Sonar: View {
         mark(a.pos, a.rank >= 2 ? .orange : .cyan, 2.4)
       }
       if let titan = world.ocean.giant {
-        mark(
-          titan.pos, titan.kind.hostile ? .pink.opacity(0.55) : .mint.opacity(0.55),
-          radius * CGFloat((titan.kind.hostile ? titan.strikeRadius : titan.radius) / reach))
+        // Clip the projected field to the sonar even if the titan itself
+        // is outside its range. Use the same radius and phase as the water.
+        let delta = titan.pos - world.player.pos
+        let r = radius * CGFloat(titan.fieldRadius / reach)
+        let x = origin.x + radius * CGFloat(delta.x / reach)
+        let y = origin.y + radius * CGFloat(delta.y / reach)
+        let disc = Path(ellipseIn: CGRect(x: x-r, y: y-r, width: 2*r, height: 2*r))
+        let ink = titan.signal.tint
+        let broken = titan.signal == .warning || titan.signal == .rest
+        context.fill(disc, with: .color(ink.opacity(titan.signal == .strike ? 0.27 : 0.09)))
+        context.stroke(disc, with: .color(ink),
+                       style: StrokeStyle(lineWidth: 1.15, dash: broken ? [3, 2] : []))
+        mark(titan.pos, ink, 2)
         if titan.trailDuration > 0 {
           for i in 1...12 {
             mark(titan.forecast(titan.trailDuration * Float(i) / 12), .white, 0.85)

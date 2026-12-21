@@ -41,7 +41,9 @@ using namespace metal;
 
 [[visible]] void titanMotion(realitykit::geometry_parameters p) {
     float3 q = p.geometry().model_position();
-    float code = p.uniforms().custom_parameter().w;
+    float encoded = p.uniforms().custom_parameter().w;
+    float code = abs(encoded);
+    bool gathering = encoded < 0.0;
     int species = int(code * 0.5);
     float beat = code - float(species * 2);
     float t = p.uniforms().time();
@@ -67,16 +69,25 @@ using namespace metal;
         float twist = flex * sin(3.0*t+length(q.xz)*3.0);
         delta.xz = float2(-q.z,q.x)*twist*1.7 - q.xz*(flex*beat);
         delta.y = 0.69*twist;
+        if (gathering) delta.z -= 1.65*q.z*beat;
     } else {
         float wave = cos(1.7*t-4.1*length(q.xz));
         delta.y = wave*(1.0+q.y);
         delta.xz = q.xz*(0.62*wave+beat*0.38);
+        // Mantle folds inward in sequence. The outer lobes open on release.
+        float lag = smoothstep(0.1, 1.45, length(q.xz));
+        if (gathering) {
+            float fold = smoothstep(0.0, 0.76, beat - lag*0.20);
+            delta.xz -= q.xz*(1.9*fold);
+            delta.y += lag*fold*1.35;
+        }
     }
     p.geometry().set_model_position_offset(delta*amp);
 }
 [[visible]] void titanSkin(realitykit::surface_parameters p) {
     float4 ink = p.uniforms().custom_parameter();
-    ink.w = fmod(ink.w,2.0);
+    bool preparing = ink.w < 0.0;
+    ink.w = fmod(abs(ink.w),2.0);
     float2 uv = p.geometry().uv0();
     float3 n = normalize(p.geometry().normal());
     float rim = 1.0-saturate(abs(dot(n,normalize(p.geometry().view_direction()))));
@@ -85,6 +96,12 @@ using namespace metal;
     float sparks = pow(saturate(cos(uv.y*25.13-t*2.0)),14.0);
     float relief = saturate(dot(n,normalize(float3(-0.4,0.8,0.25))));
     float light = 0.055+0.18*relief+0.28*rim*rim+0.14*ribs+sparks*ribs*(0.48+ink.w);
+    if (preparing) {
+        float charge = smoothstep(0.0,1.0,ink.w);
+        float vein = pow(saturate(cos(uv.y*34.0 - ink.w*22.0)), 6.0);
+        ink.xyz = mix(ink.xyz, float3(1.,0.46,0.06), 0.60*charge);
+        light += (0.03+0.40*charge)*vein*(0.33+rim);
+    }
     p.surface().set_emissive_color(half3(ink.xyz*light+float3(0.006,0.021,0.039)));
 }
 [[visible]] void openCyst(realitykit::geometry_parameters p) {
@@ -114,10 +131,29 @@ using namespace metal;
     float2 pos = p.geometry().uv0() - 0.5;
     float d = length(pos) * 2.5;
     float a = atan2(pos.y, pos.x);
-    float lit = ink.w < 0.0 ? smoothstep(-0.2, 0.2, sin(a * 24.0)) : 1.0;
     float edge = exp(-72.0 * abs(d-1.0));
     float glow = exp(-10.0 * abs(d-1.0));
-    float fill = (1.0-smoothstep(0.7,1.0,d)) * saturate(ink.w);
+    float alpha;
+    if (ink.w < -2.5) {
+        // Only a faint dotted rim during the quiet interval.
+        alpha = (edge*0.55 + glow*0.11) * smoothstep(0.6,0.9,cos(32.0*a));
+    } else if (ink.w < 0.0) {
+        // A broken amber circumference stays fixed. A second front fills
+        // towards the edge using *simulated* time, including after reload.
+        float progress = saturate(-1.0-ink.w);
+        float dash = smoothstep(-0.15,0.15,cos(24.0*a));
+        float front = 0.12 + 0.88*progress;
+        float hit = exp(-55.0*abs(d-front));
+        float spoke = pow(saturate(cos(a*12.0)), 12.0);
+        float trace = smoothstep(0.0,0.12,d)*(1.0-smoothstep(front,front+0.03,d));
+        alpha = (0.75*edge+0.23*glow)*dash + 0.73*hit + 0.09*trace*spoke;
+    } else if (ink.w > 1.5) {
+        float petals = pow(saturate(cos(a*9.0+1.6*d)), 5.0);
+        alpha = (0.22+0.57*petals)*(edge*0.76+glow*0.2);
+    } else {
+        float fill = (1.0-smoothstep(0.7,1.0,d))*saturate(ink.w);
+        alpha = 0.75*edge + 0.25*glow + 0.13*fill;
+    }
     p.surface().set_emissive_color(half3(ink.xyz * (0.78 + 0.6 * edge)));
-    p.surface().set_opacity(half((0.54*edge + 0.24*glow)*lit + 0.09*fill));
+    p.surface().set_opacity(half(saturate(alpha)));
 }

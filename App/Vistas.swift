@@ -43,7 +43,10 @@ extension OceanRenderer {
     }
     guard let g = sea.giant else { return }
     let palette: [V3] = [[1, 0.36, 0.11], [0.52, 0.38, 1], [0.21, 0.48, 1], [0.97, 0.68, 0.20]]
-    let ink = SIMD4(palette[g.kind.rawValue], Float(g.kind.rawValue * 2) + g.pulse)
+    let preparation = g.warningProgress
+    let radiance = preparation ?? g.pulse
+    let polarity: Float = preparation == nil ? 1 : -1
+    let ink = SIMD4(palette[g.kind.rawValue], polarity * (Float(g.kind.rawValue * 2) + radiance))
     if titans[g.kind] == nil {
       let titan = try sculpture(Seascape.giant(g.kind), "titanSkin", "titanMotion", ink)
       titans[g.kind] = titan
@@ -58,12 +61,10 @@ extension OceanRenderer {
     titan.orientation = simd_quatf(angle: g.yaw, axis: [0, 1, 0])
     titan.scale = [g.radius, g.radius * 0.36, g.radius]
     tint(titan, ink)
-    threat.isEnabled = g.kind.hostile
-    if threat.isEnabled {
-      tint(threat, g.windingUp ? [1, 0.61, 0.10, -1] : [1, 0.13, 0.04, g.pulse])
-    }
+    threat.isEnabled = true
+    tint(threat, g.fieldColor)
     threat.position = [g.pos.x, 0, g.pos.y]
-    threat.scale = V3(repeating: g.strikeRadius)
+    threat.scale = V3(repeating: g.fieldRadius)
   }
 
   func particles(_ world: World, dt: Float, mode: Screen, high: Bool, center: V3) {

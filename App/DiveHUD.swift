@@ -21,7 +21,7 @@ struct DiveHUD: View {
     if let finish = w.homecoming, w.tick - finish.tick < 360 {
       return "Ritorno alla Culla · Ciclo compiuto"
     }
-    if let giant = w.ocean.giant { return giant.instruction(for: w.player.pos) }
+    if w.ocean.giant != nil { return nil }
     if w.player.silentDrift { return "Deriva silenziosa" }
     if w.player.injury > 0 { return "Pinna ferita" }
     if w.ocean.temperature < 9 { return "Freddo · Consumo elevato" }
@@ -31,6 +31,13 @@ struct DiveHUD: View {
     }
     if dna.stage == 3 && w.homecoming == nil && w.tick % 900 < 210 { return w.objective }
     return nil
+  }
+  private var warningTint: Color {
+    if w.ventAlert?.inside == true { return .orange }
+    if w.incoming != nil { return Color(red: 1, green: 0.67, blue: 1) }
+    if w.ocean.depth > w.safeDepth || w.ventAlert != nil || w.counterTarget != nil
+      || w.ocean.temperature > 39 || w.player.energy < 15 { return .orange }
+    return .white
   }
   private var available: Bool {
     !w.dead
@@ -42,15 +49,18 @@ struct DiveHUD: View {
     VStack(spacing: 4) {
       toolbar
       ZStack(alignment: .top) {
-        if let message = warning {
-          Text(message).font(.caption.bold()).foregroundStyle(
-            w.ocean.depth > w.safeDepth || w.ventAlert != nil || w.counterTarget != nil
-              || w.incoming != nil
-              ? .orange : .white
-          )
-          .padding(.horizontal, 12).padding(.vertical, 6).background(
-            Color.lagoonInk.opacity(0.84), in: Capsule())
+        VStack(spacing: 4) {
+          if let giant = w.ocean.giant {
+            TitanReadout(giant: giant, player: w.player.pos)
+          }
+          if let message = warning {
+            Text(message).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.75)
+              .foregroundStyle(warningTint)
+              .padding(.horizontal, 12).padding(.vertical, 6)
+              .background(Color.lagoonInk.opacity(0.90), in: Capsule())
+          }
         }
+        .frame(maxWidth: 268)
         if dna[.antenna] > 0 {
           HStack {
             Spacer()
@@ -187,5 +197,45 @@ private struct HoldControl: View {
       .gesture(DragGesture(minimumDistance: 0).updating($down) { _, state, _ in state = true })
       .onChange(of: down) { _, new in changed(new) }
       .accessibilityLabel(name).accessibilityHint("Tieni premuto")
+  }
+}
+
+private struct TitanReadout: View {
+  let giant: Colossus
+  let player: V
+  private var icon: String {
+    switch giant.signal {
+    case .rest: return "moon"
+    case .nurture: return "leaf.fill"
+    case .strike: return "exclamationmark.triangle.fill"
+    case .warning: return "timer"
+    }
+  }
+
+  var body: some View {
+    HStack(spacing: 6) {
+      Image(systemName: icon)
+      Text(giant.instruction(for: player))
+      if let time = giant.warningTime {
+        let tenths = max(1, Int((time * 10).rounded(.up)))
+        Text("\(tenths / 10),\(tenths % 10) s").monospacedDigit()
+      }
+    }
+    .font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.74)
+    .foregroundStyle(giant.signal.tint)
+    .padding(.horizontal, 12).padding(.vertical, 6)
+    .background(Color.lagoonInk.opacity(0.90), in: Capsule())
+    .accessibilityElement(children: .combine)
+  }
+}
+
+extension TitanSignal {
+  var tint: Color {
+    switch self {
+    case .rest: return .cyan
+    case .nurture: return .tissue
+    case .strike: return Color(red: 1, green: 0.46, blue: 0.39)
+    case .warning: return .yellow
+    }
   }
 }
