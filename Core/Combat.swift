@@ -21,6 +21,10 @@ extension Animal {
   func concealed(from observer: Animal) -> Bool {
     silentDrift && (pos - observer.pos).length > (size + observer.size) * 0.82
   }
+  var attackAxis: V { intent.length > 0.1 ? intent.unit : V(-sin(yaw), -cos(yaw)) }
+  func physicalRange(_ charge: Float) -> Float {
+    size + 0.45 + dna[.tendril] * 0.68 + charge * 0.94
+  }
   var injury: Float { wounds?.fin ?? 0 }
 }
 
@@ -70,7 +74,7 @@ extension World {
   mutating func recover(_ i: Int, _ dt: Float) {
     guard var state = animals[i].wounds, animals[i].hp > 0 else { return }
     let a = animals[i]
-    if state.poison > 0 { hurt(i, 3 * min(dt, state.poison), .zero) }
+    if state.poison > 0 { hurt(i, 3 * min(dt, state.poison), .zero, cause: .poison) }
     state.poison = max(0, state.poison - dt)
     state.tether = max(0, state.tether - dt)
     state.stun = max(0, state.stun - dt)
@@ -103,17 +107,10 @@ extension World {
     animals[i].intent = a.intent
   }
 
-  mutating func attack(_ i: Int, charge: Float = 0) {
+  func attackTargets(_ i: Int, charge: Float) -> [(id: Int, distance: Float)] {
     let a = animals[i]
-    guard a.hp > 0, a.cooldown <= 0, (a.wounds?.stun ?? 0) == 0 else { return }
-    let volt = a.dna[.volt]
-    if i == 0 {
-      let cost = attackCost(charge)
-      guard a.energy >= cost else { return }
-      animals[0].energy -= cost
-    }
-    let aim = a.intent.length > 0.1 ? a.intent.unit : V(-sin(a.yaw), -cos(a.yaw))
-    let reach = a.size + 0.45 + a.dna[.tendril] * 0.68 + volt * 0.81 + charge * 0.94
+    let aim = a.attackAxis
+    let reach = a.physicalRange(charge) + a.dna[.volt] * 0.81
     var candidates = [(id: Int, distance: Float)]()
     for j in animals.indices where j != i && animals[j].hp > 0 {
       let b = animals[j]
@@ -124,8 +121,22 @@ extension World {
       if i != 0 && (a.rank < 2 || a.rank < b.rank || (j != 0 && a.rank == b.rank)) { continue }
       candidates.append((j, d.length))
     }
-    if candidates.isEmpty && i != 0 { return }
     candidates.sort { $0.distance < $1.distance }
+    return candidates
+  }
+
+  mutating func attack(_ i: Int, charge: Float = 0) {
+    let a = animals[i]
+    guard a.hp > 0, a.cooldown <= 0, (a.wounds?.stun ?? 0) == 0 else { return }
+    let volt = a.dna[.volt]
+    if i == 0 {
+      let cost = attackCost(charge)
+      guard a.energy >= cost else { return }
+      animals[0].energy -= cost
+    }
+    let aim = a.attackAxis
+    let candidates = attackTargets(i, charge: charge)
+    if candidates.isEmpty && i != 0 { return }
     animals[i].cooldown = i == 0 ? 0.47 + charge * 0.36 : 1.4
     animals[i].play(.bite, 0.34)
     if charge > 0 { animals[i].vel += aim * (charge * 5) }
@@ -139,7 +150,9 @@ extension World {
       if i == 0 && a.dna.pair(.veil, .antenna) && !threats { power *= 1.35 }
       witnessAttack(j, by: i)
       let impulse: Float = a.dna[.tendril] > 0 ? -3 : 3
-      hurt(j, power * (1 + charge * 1.1) + volt * 5 * b.shockFactor, d.unit * impulse)
+      hurt(
+        j, power * (1 + charge * 1.1) + volt * 5 * b.shockFactor, d.unit * impulse,
+        cause: .attack(a.kind))
       struck.insert(j)
       if animals[j].hp <= 0 {
         if i == 0 {
@@ -147,7 +160,8 @@ extension World {
           kills += 1
         }
         animals[i].energy = min(100, animals[i].energy + 9)
-      } else if i == 0 && a.dna[.tendril] > 0 {
+      } else if i == 0 && a.dna[.tendril] > 0 && d.length < a.physicalRange(charge) + b.size * 0.65
+      {
         var wounds = animals[j].wounds ?? Wounds()
         if heldPrey == nil && d.length <= a.size * 3 {
           heldPrey = GripLock(index: j, behind: sin(a.yaw) * d.x + cos(a.yaw) * d.y > 0)
@@ -157,9 +171,9 @@ extension World {
         if a.dna[.thorn] > 0 { wounds.poison = 1.8 }
         animals[j].wounds = wounds
       }
-      if b.dna[.thorn] > 0 && d.length < a.size + b.size + 0.5 {
+      if b.counters(a, charge: charge) {
         let multiplier: Float = b.dna[.shell] > 0 && b.hp < 50 ? 1.45 : 1
-        hurt(i, 6 * b.dna[.thorn] * multiplier, -d.unit * 2)
+        hurt(i, 6 * b.dna[.thorn] * multiplier, -d.unit * 2, cause: .counter(b.kind))
         if animals[i].hp <= 0 { return }
       }
       if volt == 0 { break }

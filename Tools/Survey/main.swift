@@ -12,7 +12,7 @@ let endless = CommandLine.arguments.contains("--endless")
 let full = endless || CommandLine.arguments.contains("--return")
 print(
   "build,seed,ticks,upgrades,kills,births,health,status"
-    + (endless ? ",finish,restores,maxBytes" : ""))
+    + (endless ? ",finish,restores,maxBytes,lastHit" : ""))
 for (index, build) in builds.enumerated() {
   for seed in 0..<runs {
     var w = World(seed: UInt64(2026 + seed))
@@ -44,9 +44,10 @@ for (index, build) in builds.enumerated() {
     if full && !w.dead && w.player.dna.stage == 3 { try voyage(&w) }
     if endless {
       let results = try freeSwim(&w)
+      precondition((w.defeat != nil) == w.dead, "Missing or premature death report")
       let status = w.dead ? "lost" : w.homecoming == nil ? "timeout" : "survived"
       print(
-        "\(index),\(2026+seed),\(w.tick),\(w.player.dna.total),\(w.kills),\(w.ecology?.births ?? 0),\(Int(w.player.hp)),\(status),\(w.homecoming?.tick ?? 0),\(results.checks),\(results.bytes)"
+        "\(index),\(2026+seed),\(w.tick),\(w.player.dna.total),\(w.kills),\(w.ecology?.births ?? 0),\(Int(w.player.hp)),\(status),\(w.homecoming?.tick ?? 0),\(results.checks),\(results.bytes),\(w.defeat?.label ?? "")"
       )
       continue
     }

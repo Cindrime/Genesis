@@ -83,9 +83,8 @@ struct DNA: Codable, Equatable, Hashable {
               2, .tendril)
           case .thorn:
             for j in 0..<3 {
-              add(
-                [x * 0.27, 0, Float(j) * 0.27 - 0.31], [x * (0.48 + f * 0.21), 0.18 * f, 0.22],
-                0.095, 0.081, 4, .spine)
+              let spine = Spine(side: x, row: j, grade: i + 1)
+              add(spine.origin, spine.extent, Spine.width, 0.081, 4, .spine)
             }
           case .shell:
             add([x * 0.22, 0.21, -0.51 + 0.43 * f], [x * 0.04, 0, 0.85], 0.26, 0.17, 3, .shell)

@@ -9,6 +9,7 @@ struct Input {
   var charge = false
 }
 struct World: Codable {
+  var defeat: Defeat?
   var homecoming: Homecoming?
   var storedCharge: Float?
   var heldPrey: GripLock?
@@ -49,7 +50,7 @@ struct World: Codable {
     return V(cos(t), sin(t)) * sqrt(minimum * minimum + random() * (441 - minimum * minimum))
   }
   func current(_ p: V) -> V { V(sin(0.32 * p.y + clock * 0.23), cos(p.x * 0.27)) * 0.43 }
-  mutating func hurt(_ i: Int, _ amount: Float, _ impulse: V) {
+  mutating func hurt(_ i: Int, _ amount: Float, _ impulse: V, cause: Defeat? = nil) {
     guard animals[i].hp > 0 else { return }
     if i == 0 && impulse.length > 0 {
       guard player.immunity <= 0 else { return }
@@ -64,6 +65,7 @@ struct World: Codable {
     animals[i].hp = max(0, animals[i].hp - damage)
     animals[i].vel += impulse
     if animals[i].hp <= 0 {
+      if i == 0 { defeat = cause }
       animals[i].play(.death, 1)
     } else if impulse.length > 0 {
       animals[i].play(.hit, 0.29)
@@ -113,7 +115,7 @@ struct World: Codable {
     let drain = 0.62 + before.vel.length * 0.32 + before.dna[.antenna] * 0.27
     animals[0].energy = max(0, player.energy - dt * (drain + (healing ? regen : 0)))
     if healing { animals[0].hp = min(100, player.hp + dt * regen) }
-    if player.energy == 0 { hurt(0, dt * 3, .zero) }
+    if player.energy == 0 { hurt(0, dt * 3, .zero, cause: .exhaustion) }
     if !dead { prepareCombat(input, dt, &events) }
     let shelter = sheltered
     var nearby = oceanHazard
@@ -146,8 +148,8 @@ struct World: Codable {
       }
       if i > 0 && a.rank >= 2 && (a.pos - player.pos).length < 5 { nearby = true }
       if i > 0 && a.rank >= 2 && a.action != .escape && (tick + i) % 6 == 0 { attack(i) }
-      if Self.vents.contains(where: { ($0 - a.pos).length < 1.48 }) {
-        hurt(i, dt * 12, .zero)
+      if Self.vents.contains(where: { ($0 - a.pos).length < Self.ventRadius }) {
+        hurt(i, dt * 12, .zero, cause: .vent)
         if i == 0 { nearby = true }
       }
       guard animals[i].hp > 0 else { continue }

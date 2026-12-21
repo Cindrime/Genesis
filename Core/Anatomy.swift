@@ -204,7 +204,7 @@ struct Anatomy {
           c.x += side * q * 0.035 * sin(4 * time - 4 * z)
           c.y += q * 0.028 * cos(4 * time - 4 * z)
         case .spine:
-          c.z += q * q * 0.13
+          c.z += q * q * Spine.sweep
           c.y += q * (0.09 * shock - 0.12 * decay)
         case .tissue:
           if !o.axial {

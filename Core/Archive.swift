@@ -20,7 +20,7 @@ struct Archive: Codable {
 
 extension World {
   fileprivate var isPlausible: Bool {
-    guard animals.first?.kind == .genesis, animals.count <= 128,
+    guard animals.first?.kind == .genesis, animals.count <= 128, defeat == nil || dead,
       animals.dropFirst().allSatisfy({ $0.kind != .genesis }),
       food.count <= 500, food.allSatisfy({ $0.length <= 22.01 }),
       (0...1_000_000_000).contains(tick), (0...20_000_000).contains(clock),

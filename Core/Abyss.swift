@@ -150,7 +150,9 @@ extension World {
     let heat = max(0, layer.temperature - 39)
     let frost = max(0, 9 - layer.temperature)
     if compression + heat > 0 {
-      hurt(0, (compression * 0.047 + heat * 0.55) * dt, .zero)
+      hurt(
+        0, (compression * 0.047 + heat * 0.55) * dt, .zero,
+        cause: heat * 0.55 > compression * 0.047 ? .heat : .pressure)
     }
     if frost > 0 {
       animals[0].energy = max(0, player.energy - frost * 0.31 * dt)
@@ -225,16 +227,16 @@ extension World {
         animals[i].energy = min(100, animals[i].energy + gain * 8 * dt)
       case .leviathan:
         animals[i].vel += delta.unit * (gain * 35 * dt)
-        if delta.length < strike { hurt(i, 22 * pulse * dt, .zero) }
+        if delta.length < strike { hurt(i, 22 * pulse * dt, .zero, cause: .titan(giant.kind)) }
       case .devourer:
         if delta.length < strike && !giant.windingUp {
-          hurt(i, 52 * pulse * dt, .zero)
+          hurt(i, 52 * pulse * dt, .zero, cause: .titan(giant.kind))
           animals[i].vel += direction * (gain * 20 * dt)
         }
       case .ancient:
         let outward = r < 0.001 ? direction : -delta.unit
         animals[i].vel += outward * (gain * 56 * dt)
-        if delta.length < strike { hurt(i, 32 * pulse * dt, .zero) }
+        if delta.length < strike { hurt(i, 32 * pulse * dt, .zero, cause: .titan(giant.kind)) }
       }
     }
   }
