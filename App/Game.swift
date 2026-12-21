@@ -67,6 +67,14 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
   @Published private(set) var mutation: Gene?
   var input = Input()
   var orbit: Float = 0
+  enum Launch { case warming, ready, delayed }
+  @Published private(set) var launch = Launch.warming
+  private let light = FirstLightProbe()
+  func retryLight() {
+    light.reset()
+    launch = .warming
+  }
+  func proceed() { launch = .ready }
   private let synth = Synth()
   private weak var view: ARView?
   private var renderer: OceanRenderer?
@@ -103,6 +111,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
     previous = 0
     cadence.interrupt()
     self.view = view
+    light.reset()
     do { renderer = try OceanRenderer(view) } catch {
       DispatchQueue.main.async { self.error = error.localizedDescription }
       return
@@ -119,6 +128,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
     cancelCapture()
     link?.invalidate()
     link = nil
+    light.reset()
     renderer = nil
     synth.stop()
   }
@@ -318,6 +328,12 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
         illustration ?? world, mode: screen == .lineage ? .genes : screen, high: effectiveHigh, dt: dt, orbit: orbit,
         magnification: magnification, guidance: guidance
       )
+      if screen == .menu, launch == .warming, let view {
+        light.check(view, now: display.timestamp) { [weak self] lit in
+          guard let self, self.screen == .menu, self.launch == .warming else { return }
+          self.launch = lit ? .ready : .delayed
+        }
+      }
     } catch {
       self.error = error.localizedDescription
       suspendControls()

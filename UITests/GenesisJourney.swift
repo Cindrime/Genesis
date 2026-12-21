@@ -22,6 +22,7 @@ final class GenesisJourney: XCTestCase {
       let newLife = button("menu-new")
       XCTAssertFalse(app.buttons["menu-continue"].exists)
       XCUIDevice.shared.orientation = .landscapeLeft
+      Thread.sleep(forTimeInterval: 1)
       capture("01-Menu")
       newLife.tap()
       let pause = button("swim-pause")
@@ -34,6 +35,7 @@ final class GenesisJourney: XCTestCase {
       pause.tap()
       _ = button("Riprendi")
       XCUIDevice.shared.orientation = .landscapeRight
+      Thread.sleep(forTimeInterval: 1.5)
       capture("03-Journal")
       button("Fotocamera").tap()
       button("Griglia dei terzi").tap()

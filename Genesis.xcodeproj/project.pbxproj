@@ -24,6 +24,7 @@
  B00000000000000000000008 = {isa = PBXTargetDependency; target = A00000000000000000000007; targetProxy = B00000000000000000000009; };
  B00000000000000000000009 = {isa = PBXContainerItemProxy; containerPortal = A00000000000000000000001; proxyType = 1; remoteGlobalIDString = A00000000000000000000007; remoteInfo = Genesis; };
  B00000000000000000000010 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+ ALWAYS_SEARCH_USER_PATHS = NO;
  CODE_SIGN_STYLE = Automatic;
  GENERATE_INFOPLIST_FILE = YES;
  PRODUCT_NAME = "$(TARGET_NAME)";
@@ -33,6 +34,7 @@
  SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
  }; };
  B00000000000000000000011 = {isa = XCBuildConfiguration; name = Release; buildSettings = {
+ ALWAYS_SEARCH_USER_PATHS = NO;
  CODE_SIGN_STYLE = Automatic;
  GENERATE_INFOPLIST_FILE = YES;
  PRODUCT_NAME = "$(TARGET_NAME)";
