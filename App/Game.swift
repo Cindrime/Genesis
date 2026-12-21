@@ -75,16 +75,29 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
   private var accumulator: Float = 0
   private var lastRefresh = 0
   private var nextSave = 600
-  private let file = URL.documentsDirectory.appending(path: "ocean-v1.json")
+  private let slot = SaveSlot(directory: .documentsDirectory)
+  @Published private(set) var loadFailure: SaveSlot.Failure?
   override init() {
     super.init()
-    photoVault.prune()
-    if let data = try? Data(contentsOf: file), let run = Archive.restore(data), !run.dead {
-      saved = true
-      world = run
-      mutation = run.history.last
-      world.cancelCharge()
+    synth.onOutputSuspended = { [weak self] in
+      guard let self, self.audio, [.swim, .molt, .genes].contains(self.screen) else { return }
+      self.pause()
     }
+    photoVault.prune()
+    switch slot.load() {
+    case .missing, .ended: return
+    case .blocked(let failure):
+      error = failure.localizedDescription
+      loadFailure = failure
+      return
+    case .ready(let run): world = run
+    case .recovered(let run):
+      world = run
+      error = "Partita recuperata dalla copia di sicurezza."
+    }
+    saved = true
+    mutation = world.history.last
+    world.cancelCharge()
   }
   func attach(_ view: ARView) {
     previous = 0
@@ -109,21 +122,32 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
     renderer = nil
     synth.stop()
   }
-  func save() {
-    nextSave = world.tick + 600
+  private func write(_ run: World, fresh: Bool) -> Bool {
     do {
-      try Archive.pack(world).write(to: file, options: .atomic)
-      saved = !world.dead
-    } catch { self.error = error.localizedDescription }
+      let mirrored = try slot.save(run, fresh: fresh)
+      saved = !run.dead
+      loadFailure = nil
+      if !mirrored { error = "Partita salvata senza copia di sicurezza. Verifica lo spazio libero." }
+      return true
+    } catch {
+      self.error = error.localizedDescription
+      return false
+    }
+  }
+  func save() {
+    guard loadFailure == nil else { return }
+    nextSave = world.tick + (write(world, fresh: false) ? 600 : 120)
   }
   func start(fresh: Bool) {
+    synth.resumeByUser()
     if fresh {
+      var candidate = World(seed: UInt64.random(in: 1...UInt64.max))
+      candidate.animals[0].play(.molt, 1.6)
+      guard write(candidate, fresh: true) else { return }
       cadence = Cadence()
-      world = World(seed: UInt64.random(in: 1...UInt64.max))
-      world.animals[0].play(.molt, 1.6)
+      world = candidate
       mutation = nil
       synth.play(.molt, audio: audio, haptic: haptics)
-      save()
     }
     orbit = 0
     accumulator = 0
@@ -243,16 +267,17 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
         #if DEBUG && targetEnvironment(simulator)
           check?.steer(self)
         #endif
+        let wasAlive = !world.dead
         let previousFinish = world.homecoming
         for event in world.step(input) { synth.play(event, audio: audio, haptic: haptics) }
-        if previousFinish == nil, world.homecoming != nil { save() }
+        if (wasAlive && world.dead) || (previousFinish == nil && world.homecoming != nil) { save() }
         input.dash = false
         accumulator -= 1 / 60
       }
       if world.dead && world.player.remaining == 0 {
         suspendControls()
         screen = .lost
-        save()
+        if saved { save() }
       } else if world.tick >= nextSave {
         save()
       }

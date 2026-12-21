@@ -23,7 +23,7 @@ struct GeneLab: View {
       HStack(spacing: 4) {
         VStack(alignment: .leading, spacing: 4) {
           HStack(spacing: 10) {
-            Button("‹   Ritorna") { game.screen = .swim }
+            Button("‹   Ritorna") { game.screen = .swim }.accessibilityIdentifier("lab-return")
             Text((game.illustration ?? w).player.dna.title).font(.headline).lineLimit(1)
               .minimumScaleFactor(0.7)
           }
@@ -78,7 +78,7 @@ struct GeneLab: View {
                       Spacer(minLength: 0)
                       Text("\(dna.ranks[g.rawValue])/2").font(.caption2.monospacedDigit())
                     }
-                  }.buttonStyle(Glass(active: chosen == g)).id(g)
+                  }.buttonStyle(Glass(active: chosen == g)).accessibilityIdentifier("gene-\(g.rawValue)").id(g)
                 }
               }.padding(1)
             }

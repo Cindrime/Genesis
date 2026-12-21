@@ -90,11 +90,17 @@ struct Console: View {
             w.player.transforming
               ? "Riprendi la muta · \(Int(w.player.progress * 100))%" : "Continua  ·  " + dna.title
           ) { game.start(fresh: false) }.buttonStyle(
-            Glass(active: true))
+            Glass(active: true)).accessibilityIdentifier("menu-continue")
         }
         Button("Nuova vita") {
-          if game.saved { replace = true } else { game.start(fresh: true) }
-        }.buttonStyle(Glass(active: !game.saved))
+          if let failure = game.loadFailure, !failure.canStartNewLife {
+            game.error = failure.localizedDescription
+          } else if game.saved || game.loadFailure != nil {
+            replace = true
+          } else {
+            game.start(fresh: true)
+          }
+        }.buttonStyle(Glass(active: !game.saved)).accessibilityIdentifier("menu-new")
         Text(
           "Assimila i semi verdi. Evita le sorgenti rosse.\nConsulta i comandi dal menu di pausa."
         )
