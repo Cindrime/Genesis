@@ -1,4 +1,6 @@
+import CoreTransferable
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct GeneLab: View {
   @ObservedObject var game: Game
@@ -300,12 +302,61 @@ struct DiveJournal: View {
       }.disabled(!game.audio)
       Toggle("Feedback aptico", isOn: $game.haptics)
       Divider()
-      heading("Cadenza dei controlli")
-      Text(game.cadence.fast.line(60)).font(.caption.monospacedDigit())
-      Text(game.cadence.eco.line(30)).font(.caption.monospacedDigit())
-      Text(
-        "Intervalli fra aggiornamenti durante nuoto e muta. I ritardi superano 1,5 volte il periodo richiesto. Non misura i fotogrammi mostrati dalla GPU."
-      ).font(.caption2)
+      heading("Cadenza della sessione")
+      CadencePanel(snapshot: game.cadence)
     }
+  }
+}
+
+/// Explicit, user-initiated export. Construct UTF-8 data only when the system requests it.
+private struct CadenceText: Transferable {
+  let text: String
+  static var transferRepresentation: some TransferRepresentation {
+    DataRepresentation(exportedContentType: .plainText) { (report: CadenceText) in
+      Data(report.text.utf8)
+    }
+    .suggestedFileName("Genesis-cadenza.txt")
+  }
+}
+
+private struct CadencePanel: View {
+  let snapshot: Cadence
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Text(Cadence.scope).font(.caption).foregroundStyle(.white.opacity(0.85))
+      reading(snapshot.fast, rate: 60)
+      reading(snapshot.eco, rate: 30)
+      Text(Cadence.guide).font(.caption)
+      ShareLink(
+        item: CadenceText(text: snapshot.report),
+        preview: SharePreview("Genesis · Cadenza della sessione")
+      ) {
+        Label("Esporta rapporto", systemImage: "square.and.arrow.up")
+      }
+      .buttonStyle(Glass(active: snapshot.hasSamples))
+      .disabled(!snapshot.hasSamples)
+      .accessibilityIdentifier("cadence-export")
+      .accessibilityHint("Scegli dove salvare o condividere il testo con le sole misure aggregate.")
+      Text(snapshot.hasSamples
+        ? "Solo misure aggregate. Scegli tu se salvare o condividere il testo."
+        : "Nuota per raccogliere i primi intervalli.")
+        .font(.caption2).foregroundStyle(.white.opacity(0.78))
+    }
+    .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private func reading(_ values: Cadence.Distribution, rate: Int) -> some View {
+    Text(values.line(rate))
+      .font(.caption.monospacedDigit())
+      .lineSpacing(3)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(10)
+      .background(Color.lagoonInk.opacity(0.74), in: RoundedRectangle(cornerRadius: 12))
+      .overlay(alignment: .leading) {
+        Capsule()
+          .fill(values.count == 0 ? Color.gray : values.shortSession ? Color.orange : Color.tissue)
+          .frame(width: 3).padding(.vertical, 9)
+      }
   }
 }
