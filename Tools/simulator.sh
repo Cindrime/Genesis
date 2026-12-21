@@ -15,7 +15,10 @@ xcrun simctl bootstatus "$phone" -b
 app=it.cindrime.genesis
 xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/Genesis.app
 container=$(xcrun simctl get_app_container "$phone" "$app" data)
-if [[ "${1:-}" == "--contact" ]]; then
+if [[ "${1:-}" == "--titans" ]]; then
+  xcrun simctl launch "$phone" "$app" --genesis-check --titan-check
+  stages=(titanSetup spores vortex lungeAim lungeHit twinWarnings stillWater waveAim waveHit waveRetry waveClear)
+elif [[ "${1:-}" == "--contact" ]]; then
   xcrun simctl launch "$phone" "$app" --genesis-check --contact-check
   stages=(contactSetup forestContact deepContact struck sector evaded approach burn headOn flank counterLoss)
 elif [[ "${1:-}" == "--fins" ]]; then
@@ -51,6 +54,19 @@ for stage in "${stages[@]}"; do
     kill -INT "$take" || true
     wait "$take" || true
     test -s "DerivedData/Checks/${stage%Swim}.mp4"
+  fi
+  if [[ "$stage" == waveAim || "$stage" == waveRetry ]]; then
+    xcrun simctl io "$phone" recordVideo --codec=h264 "DerivedData/Checks/$stage.mp4" &
+    titanRecorder=$!
+    sleep 2
+  elif [[ "$stage" == waveHit || "$stage" == waveClear ]]; then
+    kill -INT "$titanRecorder" || true
+    wait "$titanRecorder" || true
+    if [[ "$stage" == waveHit ]]; then
+      test -s DerivedData/Checks/waveAim.mp4
+    else
+      test -s DerivedData/Checks/waveRetry.mp4
+    fi
   fi
   if [[ "$stage" == sector ]]; then
     xcrun simctl io "$phone" recordVideo --codec=h264 DerivedData/Checks/evade.mp4 &

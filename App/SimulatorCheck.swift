@@ -6,6 +6,7 @@
     private let deep = ProcessInfo.processInfo.arguments.contains("--depth-fixtures")
     private lazy var stages: [String] = {
       let args = ProcessInfo.processInfo.arguments
+      if args.contains("--titan-check") { return TitanCheck.stages }
       if args.contains("--contact-check") { return ContactCheck.stages }
       if args.contains("--fin-check") { return FinCheck.stages + ["bud"] }
       if args.contains("--before-restart") { return ["setup", "bud"] }
@@ -20,10 +21,15 @@
     private var phase = 0
     var staticSwim: Bool {
       phase < stages.count
-        && ["sector", "approach", "burn", "headOn", "flank"].contains(stages[phase])
+        && ["sector", "approach", "burn", "headOn", "flank",
+            "spores", "vortex", "lungeAim", "lungeHit", "twinWarnings",
+            "stillWater", "waveAim", "waveRetry"].contains(stages[phase])
     }
     // Press dash 300 ms into the 550 ms warning, independent of display refresh.
     func steer(_ game: Game) {
+      if phase < stages.count, stages[phase] == "waveClear" {
+        game.input.move = (623..<699).contains(game.world.tick) ? [1, 0] : .zero
+      }
       if phase < stages.count, stages[phase] == "evaded", game.world.tick == 623 {
         game.input.move = [1, 0]
         game.input.dash = true
@@ -49,6 +55,7 @@
         ready = game.screen == .swim && game.world.tick >= 60
       case "bud": ready = game.world.player.progress >= 0.24
       case "growing": ready = game.world.player.progress >= 0.48
+      case "waveHit", "waveClear": ready = game.world.tick >= 771
       case "struck", "evaded": ready = game.world.tick >= 650
       case "counterLoss": ready = game.screen == .lost && elapsed > 1.6
       case "mature": ready = game.screen == .swim && elapsed >= 0.75
@@ -61,6 +68,9 @@
       }
       guard ready else { return false }
       if !announced {
+        if TitanCheck.stages.contains(stage) && !TitanCheck.valid(stage, game) {
+          return fail("Titan check failed in " + stage + " at tick " + String(game.world.tick))
+        }
         if ContactCheck.stages.contains(stage) && !ContactCheck.valid(stage, game) {
           return fail("Contact check failed in " + stage)
         }
@@ -108,6 +118,10 @@
       }
       guard FileManager.default.fileExists(atPath: folder.appending(path: stage + ".continue").path)
       else { return true }
+      if TitanCheck.stages.contains(stage) {
+        do { try TitanCheck.prepare(stage, game) }
+        catch { return fail("Titan pose failed after " + stage + " " + String(describing: error)) }
+      }
       if ContactCheck.stages.contains(stage) { ContactCheck.prepare(stage, game) }
       switch stage {
       case "compare", "jetSwim":
