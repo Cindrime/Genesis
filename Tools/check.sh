@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+python3 Tools/Release/project.py
 swift test
 swift test -c release
 swiftc -frontend -parse App/*.swift UITests/*.swift
