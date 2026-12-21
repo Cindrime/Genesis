@@ -3,6 +3,24 @@ import SwiftUI
 struct DiveHUD: View {
   @ObservedObject var game: Game
   @GestureState private var stick = V.zero
+  @State private var held = HeldControls()
+  private var acceptingGestures: Bool { held.active && game.screen == .swim && !game.world.dead }
+
+  private func change(_ key: HeldControls.Key, _ event: HeldControls.Change) {
+    guard acceptingGestures else { return }
+    if held.update(key, event) { game.world.cancelCharge() }
+    // Preserve the analog stick and the one-shot dash, which have separate lifetimes.
+    game.input.dive = held.dive
+    game.input.charge = held.charge
+    game.input.attack = held.attack
+  }
+
+  private func retireControls() {
+    held.retire()
+    game.input = Input()
+    game.world.cancelCharge()
+  }
+
   private var w: World { game.world }
   private var dna: DNA { w.player.dna }
   private var warning: String? {
@@ -79,7 +97,11 @@ struct DiveHUD: View {
             .blur(radius: 17).ignoresSafeArea().allowsHitTesting(false)
         }
       }
-      .onDisappear { game.input = Input() }
+      .onAppear { if !held.active { held = HeldControls() } }
+      .onDisappear {
+        if game.screen == .swim { retireControls() }
+        else { held.retire() }
+      }
   }
   private func bar(_ value: Float, _ color: Color, _ icon: String, _ label: String) -> some View {
     HStack(spacing: 6) {
@@ -123,15 +145,20 @@ struct DiveHUD: View {
           .accessibilityLabel("Pericolo")
       }
       Button {
+        guard acceptingGestures else { return }
+        retireControls()
         game.lab()
       } label: {
         Label("Evolvi · \(w.mass)", systemImage: "sparkles")
       }.buttonStyle(Glass(active: available)).disabled(w.dead)
+        .accessibilityIdentifier("swim-lab")
       Button {
+        guard held.active && game.screen == .swim else { return }
+        retireControls()
         game.pause()
       } label: {
         Image(systemName: "pause.fill")
-      }.accessibilityLabel("Pausa")
+      }.accessibilityLabel("Pausa").accessibilityIdentifier("swim-pause")
     }
   }
   private var controls: some View {
@@ -147,30 +174,31 @@ struct DiveHUD: View {
           DragGesture(minimumDistance: 0, coordinateSpace: .local).updating($stick) { d, state, _ in
             state = SwimStick.movement(V(Float(d.location.x - 62), Float(d.location.y - 62)))
           }
-        ).onChange(of: stick) { _, dir in game.input.move = dir }
-        .accessibilityLabel("Direzione di nuoto")
+        ).onChange(of: stick) { _, dir in
+          if acceptingGestures { game.input.move = dir }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Direzione di nuoto").accessibilityIdentifier("swim-stick")
       VStack(spacing: 8) {
-        HoldControl(icon: "chevron.up", name: "Risali", size: 46) { down in
-          if down || game.input.dive < 0 { game.input.dive = down ? -1 : 0 }
-        }
-        HoldControl(icon: "chevron.down", name: "Immergiti", size: 46) { down in
-          if down || game.input.dive > 0 { game.input.dive = down ? 1 : 0 }
-        }
+        HoldControl(icon: "chevron.up", name: "Risali", size: 46) { change(.rise, $0) }
+          .accessibilityIdentifier("swim-rise")
+        HoldControl(icon: "chevron.down", name: "Immergiti", size: 46) { change(.dive, $0) }
+          .accessibilityIdentifier("swim-dive")
       }
       Spacer(minLength: 0)
       VStack(spacing: 0) {
         HoldControl(icon: "arrow.up.right", name: "Carica", size: 56, level: w.chargeLevel) {
-          game.input.charge = $0
-        }
+          change(.charge, $0)
+        }.accessibilityIdentifier("swim-charge")
         Button {
-          game.input.dash = true
+          if acceptingGestures { game.input.dash = true }
         } label: {
           Image(systemName: "forward.fill").font(.title3).frame(width: 56, height: 56).background(
             Color.lagoonInk.opacity(0.65), in: Circle()
           ).overlay(Circle().stroke(.white.opacity(0.3)))
         }.buttonStyle(.plain).padding(.top, 9).opacity(
           w.player.rest > 0 || w.player.energy < 14 + 3 * dna[.fin] ? 0.42 : 1
-        ).accessibilityLabel("Scatto")
+        ).accessibilityLabel("Scatto").accessibilityIdentifier("swim-dash")
       }
       HoldControl(
         icon: dna[.volt] > 0 ? "bolt.fill" : "scope",
@@ -178,8 +206,8 @@ struct DiveHUD: View {
           + (w.counterTarget == nil ? "" : ", rischio di spine"),
         size: 86
       ) {
-        game.input.attack = $0
-      }.overlay {
+        change(.attack, $0)
+      }.accessibilityIdentifier("swim-attack").overlay {
         if w.counterTarget != nil {
           Circle().stroke(Color.orange, lineWidth: 3).allowsHitTesting(false)
         }
@@ -217,8 +245,9 @@ private struct HoldControl: View {
   let name: String
   let size: CGFloat
   var level: Float = 0
-  let changed: (Bool) -> Void
-  @GestureState private var down = false
+  let changed: (HeldControls.Change) -> Void
+  @GestureState private var pressedAt: Double? = nil
+  private var down: Bool { pressedAt != nil }
   var body: some View {
     Image(systemName: icon).font(.system(size: size * 0.39)).frame(width: size, height: size)
       .background(down ? Color.tissue.opacity(0.6) : Color.lagoonInk.opacity(0.6), in: Circle())
@@ -228,8 +257,19 @@ private struct HoldControl: View {
           .rotationEffect(.degrees(-90))
       )
       .contentShape(Circle())
-      .gesture(DragGesture(minimumDistance: 0).updating($down) { _, state, _ in state = true })
-      .onChange(of: down) { _, new in changed(new) }
+      .gesture(
+        DragGesture(minimumDistance: 0)
+          .updating($pressedAt) { value, state, _ in
+            if state == nil { state = value.time.timeIntervalSinceReferenceDate }
+          }
+          .onEnded { _ in changed(.released) }
+      )
+      .onChange(of: pressedAt) { previous, time in
+        // A normal onEnded already consumed the release. A cancelled gesture still
+        // needs cleanup even if a new touch started within the same render pass.
+        if previous != nil { changed(.cancelled) }
+        if let time { changed(.pressed(at: time)) }
+      }
       .accessibilityLabel(name).accessibilityHint("Tieni premuto")
   }
 }
