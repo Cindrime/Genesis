@@ -168,16 +168,8 @@ struct World: Codable {
           animals[i].hp = min(Float(10 + a.kind.strength * 11), animals[i].hp + 3)
         }
       }
-      for j in 0..<i where animals[j].hp > 0 {
-        let delta = a.pos - animals[j].pos
-        let overlap = (a.size + animals[j].size) * 0.69 - delta.length
-        if overlap > 0 {
-          let force = delta.unit * overlap * dt * 28
-          animals[j].vel -= force
-          animals[i].vel += force
-        }
-      }
     }
+    if !dead { separateMantles() }
     if recordReturn() { events.append(.molt) }
     if nearby && !threats { events.append(.danger) }
     threats = nearby
