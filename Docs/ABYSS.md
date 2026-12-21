@@ -1,0 +1,23 @@
+# Immersioni e incontri
+
+La colonia insegue il giocatore lungo una colonna d’acqua profonda 200 m. Il piano di nuoto orizzontale è comune agli animali e al cibo. La quota rappresenta la profondità di questo strato. Le distanze per morsi e collisioni restano sul piano. I colossi attraversano la scena come eventi ambientali, senza barra della salute o ricompensa per l’abbattimento.
+
+Tenere premuto il controllo di immersione o risalita per cambiare quota a 12 m/s. Rilasciare per restare alla profondità raggiunta. Il limite sicuro parte da 42 m. Ogni nuova fase aggiunge 33 m e ogni grado di carapace altri 31 m. Per esplorare il fondale a 200 m in sicurezza servono Apice e due gradi di carapace.
+
+| Profondità | Habitat | Biomassa per seme | Effetto |
+| --- | --- | ---: | --- |
+| 0–32 m | Culla Primordiale | 1 | Acqua limpida. Nessun colosso. |
+| 32–72 m | Foresta Sinaptica | 1 | I semi ruotano intorno alle sorgenti. La Madre delle Spore concentra cibo e restituisce energia. |
+| 72–108 m | Fosse Cremisi | 2 | Onde termiche fino a 46 °C. Il Leviatano aspira gli animali nel proprio raggio. |
+| 108–156 m | Abisso Silente | 2 | Il campo visivo di base scende al 53%. Il Divoratore Abissale aspetta, poi scatta attraverso il punto previsto. |
+| 156–200 m | Santuario dei Titani | 3 | Il freddo consuma energia. L’Antico genera impulsi che respingono e feriscono gli animali vicini. |
+
+Alla profondità di confine si entra nell’habitat inferiore. La pressione segue la regola di gioco di 1 atm ogni 10 m, più l’atmosfera in superficie. Ogni metro oltre il limite sicuro costa 0,047 salute al secondo. Sopra 39 °C ogni grado in eccesso costa altri 0,55 punti al secondo. Il carapace attenua questi danni. Sotto 9 °C ogni grado mancante aumenta invece il metabolismo di 0,31 energia al secondo. I sensori recuperano 18 punti percentuali di visibilità per grado fino alla piena chiarezza.
+
+## Tattica
+
+Fermarsi alla quota scelta per quattro secondi richiama il primo passaggio del colosso locale. Dopo la sua uscita il prossimo passaggio richiede altri 34 secondi. Cambiare fascia interrompe l’incontro. Fermarsi in Foresta prima di una lunga immersione permette di recuperare energia. Nelle Fosse conviene nuotare lateralmente e scattare quando si intensifica l’aspirazione. Nell’Abisso il Divoratore sceglie la traiettoria all’inizio della fase di attesa. Cambiare rotta evita il suo affondo.
+
+## Diagnostica
+
+`swift test --filter AbyssTests` esercita le soglie, la risalita con i comandi del gioco, la pressione, il caldo, il freddo, la raccolta in profondità, i quattro colossi e la ripresa da salvataggio. Il registro degli incontri segue l’ordine della scoperta per la riproducibilità JSON. L’orientamento di ogni gigante usa il seed corrente senza avanzarlo. Restano da verificare su iPhone la leggibilità dei segnali prima dell’affondo, la disposizione dei comandi e il costo delle geometrie giganti.
