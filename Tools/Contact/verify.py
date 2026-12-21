@@ -49,7 +49,7 @@ for name in ["dodge-wide", "dodge-06"]:
             check(saved == 48, name)
     print(name, sum(int(r["unhurt"]) for r in rows), "unhurt of", len(rows) * 48)
 
-for name in ["voyages-04-05", "contact-first-voyages", "voyages-wide", "voyages-06"]:
+for name in ["voyages-04-05", "contact-first-voyages", "voyages-first", "voyages-wide", "voyages-06"]:
     rows = [r for r in read(name) if r.get("version", "0.5") == "0.5"]
     for mode in (["endless"] if name.startswith("contact") else ["apex", "return", "endless"]):
         group = [r for r in rows if r.get("mode", "endless") == mode]
@@ -77,3 +77,17 @@ for rev in ["95cadd3", "2e2f7fd", "37f7859"]:
             check(bool(r["lastHit"]) == (r["status"] == "lost"), rev)
     print(rev, "survivors by strategy",
           [sum(r["status"] == "survived" and int(r["build"]) == b for r in group) for b in range(3)])
+
+inertia = read("inertia-06")
+cases = {(float(r["distance"]), float(r["initialSpeed"]), r["mode"]) for r in inertia}
+check(len(inertia) == 45 and cases == {
+    (d, v, m) for d in [1.6, 2.6, 3.4] for v in [-3, -1.5, 0, 1.5, 3]
+    for m in ["drift", "swim", "dash"]}, "inertia")
+for r in inertia:
+    check(int(r["trials"]) == 48 and 0 <= int(r["unhurt"]) <= 48, "inertia")
+    if float(r["distance"]) == 2.6 and float(r["initialSpeed"]) == 0:
+        ref = next(x for x in read("dodge-06") if x["delayTicks"] ==
+                   ("33" if r["mode"] == "drift" else "18") and
+                   x["mode"] == ("dash" if r["mode"] == "dash" else "swim"))
+        check(ref["unhurt"] == r["unhurt"], "baseline response")
+print("Checked 2160 additional inertia trials")
