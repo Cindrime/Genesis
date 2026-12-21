@@ -43,7 +43,7 @@ struct DiveHUD: View {
             w.ocean.depth > w.safeDepth ? .orange : .white
           )
           .padding(.horizontal, 12).padding(.vertical, 6).background(
-            .black.opacity(0.4), in: Capsule())
+            Color.lagoonInk.opacity(0.84), in: Capsule())
         }
         if dna[.antenna] > 0 {
           HStack {
@@ -86,7 +86,10 @@ struct DiveHUD: View {
           "\(Int(w.ocean.depth)) m   ·   \(Int(w.ocean.temperature)) °C   ·   \(Int(w.ocean.pressure)) atm"
         )
         .font(.caption.monospacedDigit()).foregroundStyle(Color.tissue)
-      }.shadow(radius: 3).minimumScaleFactor(0.7)
+      }.minimumScaleFactor(0.7)
+        .padding(.horizontal, 12).padding(.vertical, 5)
+        .background(Color.lagoonInk.opacity(0.84), in: RoundedRectangle(cornerRadius: 14))
+        .accessibilityElement(children: .combine)
       Spacer(minLength: 0)
       if w.threats {
         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
