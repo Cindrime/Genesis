@@ -10,7 +10,7 @@ phone=$(xcrun simctl create GenesisQA com.apple.CoreSimulator.SimDeviceType.iPho
 trap 'xcrun simctl shutdown "$phone" || true; xcrun simctl delete "$phone"' EXIT
 xcrun simctl boot "$phone"
 xcodebuild -project Genesis.xcodeproj -scheme Genesis -configuration Debug \
-  -destination "id=$phone" -derivedDataPath "$PWD/DerivedData" CODE_SIGNING_ALLOWED=NO build
+  COMPILER_INDEX_STORE_ENABLE=NO -destination "id=$phone" -derivedDataPath "$PWD/DerivedData" CODE_SIGNING_ALLOWED=NO build
 xcrun simctl bootstatus "$phone" -b
 app=it.cindrime.genesis
 xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/Genesis.app
@@ -31,6 +31,7 @@ if [[ "${1:-}" == "--presentation" || "${1:-}" == "--guide" ]]; then
       stages=(setup bud restored growing mature journal08 origin08 first08 middle08 apex08 crest08 viewfinder exported lab08 compass replenish)
     fi
     for stage in "${stages[@]}"; do
+      echo "Waiting for $size / $stage"
       for ((n=0;n<65;n++)); do
         if [[ -s "$docs/failure.txt" ]]; then
           cat "$docs/failure.txt"

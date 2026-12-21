@@ -28,14 +28,17 @@ jobs:
   simulator:
     if: contains(github.event.head_commit.message, '[simulator]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
     runs-on: macos-15
-    timeout-minutes: 14
+    # Leave room to collect intermediate screens when CoreSimulator stalls.
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: ./Tools/simulator.sh ${{ contains(github.event.head_commit.message, '[guide]') && '--guide' || contains(github.event.head_commit.message, '[presentation]') && '--presentation' || contains(github.event.head_commit.message, '[titans]') && '--titans' || contains(github.event.head_commit.message, '[contact]') && '--contact' || contains(github.event.head_commit.message, '[fins]') && '--fins' || contains(github.event.head_commit.message, '[restart]') && '--restart' || contains(github.event.head_commit.message, '[deep]') && '--deep' || '' }}
+      - timeout-minutes: 20
+        run: ./Tools/simulator.sh ${{ contains(github.event.head_commit.message, '[guide]') && '--guide' || contains(github.event.head_commit.message, '[presentation]') && '--presentation' || contains(github.event.head_commit.message, '[titans]') && '--titans' || contains(github.event.head_commit.message, '[contact]') && '--contact' || contains(github.event.head_commit.message, '[fins]') && '--fins' || contains(github.event.head_commit.message, '[restart]') && '--restart' || contains(github.event.head_commit.message, '[deep]') && '--deep' || '' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
+        timeout-minutes: 3
         with:
           name: Genesis-Simulator
           path: DerivedData/Checks/*
