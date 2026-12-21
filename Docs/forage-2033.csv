@@ -1,0 +1,7 @@
+forageTicks,returnTick,healthAtReturn,energyAtReturn,survivedTwoSeconds
+0,7345,1.5626652,0.0,false
+60,7345,40.15917,0.0,true
+120,7345,80.265205,20.369991,true
+240,7345,79.35302,67.06358,true
+480,7345,62.79158,81.140175,true
+900,7345,55.631416,98.828766,true
