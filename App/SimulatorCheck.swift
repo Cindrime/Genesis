@@ -6,6 +6,7 @@
     private let deep = ProcessInfo.processInfo.arguments.contains("--depth-fixtures")
     private lazy var stages: [String] = {
       let args = ProcessInfo.processInfo.arguments
+      if args.contains("--contact-check") { return ContactCheck.stages }
       if args.contains("--fin-check") { return FinCheck.stages + ["bud"] }
       if args.contains("--before-restart") { return ["setup", "bud"] }
       if args.contains("--after-restart") { return ["restored", "growing", "lastMolt", "mature"] }
@@ -17,6 +18,9 @@
         ]
     }()
     private var phase = 0
+    var staticSwim: Bool {
+      phase < stages.count && ["approach", "burn", "headOn", "flank"].contains(stages[phase])
+    }
     private var elapsed: Float = 0
     private var announced = false
 
@@ -36,6 +40,7 @@
         ready = game.screen == .swim && game.world.tick >= 60
       case "bud": ready = game.world.player.progress >= 0.24
       case "growing": ready = game.world.player.progress >= 0.48
+      case "counterLoss": ready = game.screen == .lost && elapsed > 1.6
       case "mature": ready = game.screen == .swim && elapsed >= 0.75
       case "lastMolt": ready = game.world.player.progress >= 0.72
       case "swim": ready = game.world.tick >= 120
@@ -46,6 +51,9 @@
       }
       guard ready else { return false }
       if !announced {
+        if ContactCheck.stages.contains(stage) && !ContactCheck.valid(stage, game) {
+          return fail("Contact check failed in " + stage)
+        }
         if FinCheck.stages.contains(stage), let message = FinCheck.issue(stage, game) {
           return fail(message)
         }
@@ -90,6 +98,7 @@
       }
       guard FileManager.default.fileExists(atPath: folder.appending(path: stage + ".continue").path)
       else { return true }
+      if ContactCheck.stages.contains(stage) { ContactCheck.prepare(stage, game) }
       switch stage {
       case "compare", "jetSwim":
         do {

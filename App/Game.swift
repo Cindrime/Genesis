@@ -189,7 +189,11 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
       display.timestamp, high: effectiveHigh, active: screen == .swim || screen == .molt)
     guard screen != .pause && screen != .lost else { return }
     if screen == .swim {
-      accumulator += dt
+      #if DEBUG && targetEnvironment(simulator)
+        if check?.staticSwim != true { accumulator += dt }
+      #else
+        accumulator += dt
+      #endif
       while accumulator >= 1 / 60 {
         let previousFinish = world.homecoming
         for event in world.step(input) { synth.play(event, audio: audio, haptic: haptics) }
