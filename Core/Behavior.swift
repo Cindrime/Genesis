@@ -21,6 +21,8 @@ enum Species: Int, Codable, CaseIterable {
   }
 }
 struct Animal: Codable {
+  var temperament: Temperament?
+  var wounds: Wounds?
   let kind: Species
   var dna: DNA
   var pos, home: V
@@ -53,8 +55,7 @@ struct Animal: Codable {
     boost -= dt
     remaining = max(0, remaining - dt)
     if remaining == 0 { action = intent.length > 0.12 ? .swim : .idle }
-    let speed =
-      kind == .genesis ? dna.speed : [0, 0.8, 2.4, 2.6, 2.1, 3.8, 1.8][kind.rawValue] as Float
+    let speed = swimSpeed
     let target = intent * speed * (boost > 0 ? 2.45 : 1)
     vel += (target - vel) * min(1, dt * dna.agility)
     pos = (pos + (vel + flow) * dt).limited(22)
@@ -72,8 +73,11 @@ extension World {
     let a = animals[i]
     var fear: V?
     var hunt: V?
-    var danger: Float = 4
-    var reach = a.dna.sight
+    let nerve = a.temperament?.boldness ?? 0.5
+    let curiosity = a.temperament?.curiosity ?? 0.5
+    let hungry = a.energy < 38
+    var danger = 4 + (0.5 - nerve) * 1.5
+    var reach = ocean.sight(for: a.dna) * (0.9 + nerve * 0.2)
     for j in animals.indices where j != i && animals[j].hp > 0 {
       let b = animals[j]
       let d = b.pos - a.pos
@@ -82,7 +86,7 @@ extension World {
         fear = -d
         danger = dist
       }
-      if a.rank >= 2 && (b.rank < a.rank || j == 0) && dist < reach {
+      if a.rank >= 2 && (b.rank < a.rank || (j == 0 && b.rank == a.rank)) && dist < reach {
         hunt = d
         reach = dist
       }
@@ -92,15 +96,34 @@ extension World {
     } else if let fear {
       animals[i].intent = fear.unit
       animals[i].play(.escape, 0.25)
-    } else if let hunt {
-      animals[i].intent = hunt.unit
-    } else if let nearest = food.min(by: { ($0 - a.pos).length < ($1 - a.pos).length }),
-      (nearest - a.pos).length < 5
+    } else if let memory = a.temperament, memory.fearRemaining > 0,
+      (a.pos - memory.dangerSite).length < 5, a.kind != .frenzy,
+      a.rank < 2 || a.hp < Float(10 + a.rank * 11) * 0.6 || nerve < 0.4
     {
-      animals[i].intent = (nearest - a.pos).unit * 0.66
+      animals[i].intent = (a.pos - memory.dangerSite).unit
+      animals[i].play(.escape, 0.25)
+    } else if let hunt, !hungry || hunt.length < 2 || a.kind == .frenzy {
+      animals[i].intent = hunt.unit
     } else {
-      let t = clock * 0.7 + Float(i) * 2.1
-      animals[i].intent = V(cos(t), sin(t)) * 0.55 - a.pos * 0.02
+      // Siphons and very hungry hunters scan farther for food and break pursuit.
+      var foodDistance = (hungry ? 8 : 5) + a.dna[.antenna]
+      var target: V?
+      for p in food {
+        let d = p - a.pos
+        let distance = d.length
+        if distance < foodDistance {
+          foodDistance = distance
+          target = d
+        }
+      }
+      if let target {
+        animals[i].intent = target.unit * (hungry ? 1 : 0.66)
+      } else if let hunt {
+        animals[i].intent = hunt.unit
+      } else {
+        let t = clock * (0.52 + curiosity * 0.36) + Float(i) * 2.1
+        animals[i].intent = V(cos(t), sin(t)) * (0.45 + curiosity * 0.2) - a.pos * 0.02
+      }
     }
   }
 }
