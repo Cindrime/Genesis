@@ -1,4 +1,55 @@
-# Verifiche di Living Abyss · 0.6.0 in sviluppo
+# Verifiche di Living Abyss · 0.7.0 in sviluppo
+
+## Che cosa anticipa il colore
+
+Il [riferimento 0.6](Docs/titan-signals-06.csv) mostrava l’Antico con il bordo rosso per 1.320 passi, di cui 666 senza impulso attivo. Nella [0.7](Docs/titan-signals-07.csv) il rosso copre 360 passi, tutti attivi. Il primo contatto possibile al centro fisso passa dal passo 1 al passo 186. I cinque impulsi hanno ciascuno 132 passi di preavviso e 72 di attività. La misura controlla il canale di intensità inviato allo shader. La capacità di riconoscere il segnale con le dita sullo schermo richiede il telefono.
+
+## Prove di reazione
+
+Tools/Titans/Response usa il comando di nuoto del gioco. Un organismo ad Apice ha doppio carapace, velocità iniziale laterale di 0,6 e 90 punti energia. Si variano otto orientamenti, due fasi di corrente e due versi di fuga. I ritardi dalla comparsa vanno da 0 a 6 s ogni 250 ms. La virata si arresta a sette unità di spostamento e la corrente continua ad agire. Sono attivi inerzia, metabolismo, sorgenti e temperatura. Cibo e fauna sono rimossi. Si conta l’ingresso del centro nel campo attivo prima del passo di nuoto, anche se la rigenerazione nasconde un danno minimo.
+
+| Incontri interamente fuori dal campo offensivo, su 800 | [0.6](Docs/titan-response-06.csv) | [Prima prova](Docs/titan-response-15.csv) | [0.7](Docs/titan-response-22.csv) |
+|---|---:|---:|---:|
+| Antico | 0 | 244 | 287 |
+| Divoratore | 626 | 626 | 626 |
+| Leviatano | 470 | 470 | 470 |
+| Madre delle Spore | 800 | 800 | 800 |
+
+In ciascuna serie si aggiungono 16 casi passivi per specie. La Madre rimane inoffensiva e nelle prove senza comandi produce in media 16,26 punti energia in più rispetto allo stesso ambiente privo di titano. Il Leviatano intercetta tutte le 16 creature passive, il Divoratore 13. L’Antico intercetta tutte le 16, inizialmente al passo zero della prova, poi al 166 e infine al 185. L’indice zero è il primo passo con il titano in scena.
+
+Le due serie nuove aggiungono nove ritardi dopo il primo richiamo per l’Antico e il Divoratore. Il comando è applicato al passo successivo ai passi neutri prescritti. A 300 ms il giocatore evita il primo Antico in 24 prove su 32, la taratura finale in 32. A 600 ms si passa da 14 a 30. Sono cambiati sia il preavviso, da 1,5 a 2,2 s, sia la durata attiva, da circa 1,85 a 1,2 s. Nel caso finale rimangono due contatti di uno e quattro passi a 600 ms. Per il Divoratore si evitano tutti i 32 contatti a entrambi i ritardi.
+
+In totale 3.264 + 3.840 + 3.840 = 10.944 prove. Per 1.088 di esse è stata eseguita una seconda partita con cinque passaggi attraverso l’archivio. Le verifiche non hanno trovato differenze nello stato finale, nel conteggio delle esposizioni o nella sequenza degli eventi sonori. Una nuova esecuzione di Tools/Titans/compare.sh su Linux ha prodotto cinque CSV identici byte per byte a quelli archiviati.
+
+## Regressioni e un decesso aggiuntivo
+
+Swift 6.1.2 su Linux ha superato 105 XCTest in Debug e 105 in Release. Il test iniziale degli avvisi aveva un’etichetta di parametro errata. Dopo il cambio dei tempi anche la previsione di quiete a 4,65 s era errata. Ora il test distingue 4,45 s in quiete da 4,65 s in preparazione. Verificati anche 128 percorsi iniziali, 157.464 pose anatomiche, 47.385 transizioni evolutive e la continuità con ricariche.
+
+Nelle [108 spedizioni](Docs/voyages-07.csv), 35 su 36 raggiungono Apice, 34 ritornano e 33 sopravvivono per dieci minuti. Nella [0.6](Docs/voyages-06.csv) le sopravvivenze erano 34. La strategia Vela e mimetismo nel seed 2033 ritorna al passo 7.345 con 1,56 salute e zero energia. Un Assalitore dà il colpo fatale al passo 7.354. Il [tracciato](Docs/return-2033.csv) mostra che la posizione entra nella mira solo due passi prima del colpo. Richiedere uno scatto al ritorno non ha effetto a energia zero. Su 24 direzioni e una prova a riposo, 17 superano il passo 7.354 e nessuna resiste altri due secondi con comando fisso.
+
+Sei [varianti di risalita](Docs/forage-2033.csv) partono dal medesimo stato nel Santuario e seguono il cibo più vicino per tempi diversi, poi cercano di ritornare verso il punto di partenza. Con raccolta per due secondi, l’organismo raggiunge la Culla allo stesso passo con 80,27 salute e 20,37 energia. Tutte le cinque varianti con raccolta superano i primi due secondi dopo il ritorno. Il campione riguarda un solo seed e l’automatismo conosce l’intera mappa.
+
+### Energia durante la risalita
+
+Per [34 risalite](Docs/ascents-07.csv) su 36 spedizioni, il controllo aggiunto a Tools/Survey osserva i passi prima del comando senza modificare la rotta. Due spedizioni non raggiungono il tratto di risalita. La ripetizione del nucleo 648c947 conferma i 36 esiti originali e riproduce il CSV delle risalite byte per byte.
+
+In 20 risalite l’energia scende sotto 15, in 9 tocca zero e in 5 è ancora a zero al ritorno. In 10 delle 20 non viene raccolto cibo durante la risalita. Nei 10.222 passi sotto soglia, almeno un seme è entro il raggio sensoriale e raggiungibile in linea retta lasciando un margine di 0,25 unità oltre il raggio delle sorgenti. Il segnale misura solo la geometria all’istante del passo. Il seme può trovarsi fuori dall’inquadratura, muoversi o essere conteso. Il calcolo non considera né la corrente né i nemici sulla rotta.
+
+Per Vela e mimetismo nel seed 2033 il giocatore affronta tutti i 771 passi con riserve esaurite. A ogni passo esiste almeno un seme che soddisfa il criterio. Le colonne firstLow e firstEmpty usano indici da zero e −1 se la soglia non è stata osservata.
+
+## Simulatore e immagini
+
+La [sessione Apple su 648c947](https://github.com/Cindrime/Genesis/actions/runs/50738593985) ha superato 105 test in Debug e 105 in Release su macOS. Xcode 16.4 ha compilato la configurazione Release iOS senza firma e quella Debug per il simulatore di iPhone 14 Pro Max. Tutti gli 11 controlli dei Titani sono passati, compresi gli avvisi simultanei, il ripristino degli stati di partenza e le due risposte all’onda.
+
+[Restando al centro](Media/Titans/Stay.mp4) la salute scende sotto 99. [Nuotando a destra](Media/Titans/Escape.mp4) dopo 300 ms dalla ripresa la salute rimane a 100 mentre l’onda è ancora attiva. In entrambe le catture iniziali l’avviso mostra 2,1 s. La verifica automatica inizia al passo 771. La ripresa parte dal passo 605.
+
+Ho controllato le [dieci schermate e le due sequenze](Media/Titans/README.md). Al centro l’animale turchese copre una parte dell’Antico. Restano leggibili il bordo e il timer. La coppia di avvisi lascia visibili sia il conto alla rovescia sia l’invito alla schivata laterale. Il controllo a 920 × 424 in Tools/Titans/frames.py conta 349 pixel rosa nel secondo avviso e zero nello stesso riquadro di controllo. A sinistra si contano 1.126 pixel rossi nel campo dopo la schivata e zero nella prova passiva. I conteggi dipendono dalla codifica e dalla riduzione FFmpeg. Il controllo non misura la percezione del giocatore.
+
+FFmpeg ha decodificato per intero le due clip. Il fermo per la cattura è visibile soprattutto alla fine. I 30 fotogrammi al secondo sono il formato di consegna. I richiami [dell’Antico](Media/Titans/Ancient.wav) e [del Divoratore](Media/Titans/Lunge.wav) contengono rispettivamente 49.392 e 30.429 campioni PCM mono a 44,1 kHz. Servono ancora prove sul telefono per volume, sincronizzazione aptica, precisione dei comandi e prestazioni.
+
+Nel lettore personale, Chromium ha riprodotto i due filmati e i due richiami. Verificate cinque coppie di immagini, 27 valori dei tempi di risposta, le sezioni precedenti e gli ingombri a 390 × 844, 430 × 932 e 932 × 430. Il test usa formati mobili emulati. Safari su iPhone resta da verificare.
+
+# Archivio · 0.6.0
 
 ## Effetto degli urti
 

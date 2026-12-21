@@ -1,6 +1,6 @@
 # Roadmap persistente
 
-La versione di lavoro corrente è 0.6.0. Il ramo feature/living-abyss integra anche parti delle fasi successive per poter testare il ciclo completo. I numeri indicano obiettivi di verifica. Nessun tag 1.x o 2.0 è stato assegnato.
+La versione di lavoro corrente è 0.7.0. Il ramo feature/living-abyss integra anche parti delle fasi successive per poter testare il ciclo completo. I numeri indicano obiettivi di verifica. Nessun tag 1.x o 2.0 è stato assegnato.
 
 | Fase | Evidenza | Controllo ancora aperto |
 |---|---|---|
@@ -10,7 +10,7 @@ La versione di lavoro corrente è 0.6.0. Il ramo feature/living-abyss integra an
 | 0.4 · Metamorfosi | Anteprima reversibile, otto corone, 47.385 transizioni, 24 direzioni e [filmati di Getto e Vela](Media/Metamorphosis/README.md) | Verificare il cursore touch e la trasparenza delle corone su GPU del telefono |
 | 0.5 · Selezione | Selezione locale, censimento, deriva e 60 prove comparabili a cinque quote | Monitorare la convergenza nel lungo periodo e la sopravvivenza dopo Apice |
 | 0.6 · Predazione | [Schivata e contrattacco](Media/Predation/README.md), contatti a cinque quote e 108 spedizioni indipendenti | Altre appendici, equilibrio di Vela e tempi di risposta umani |
-| 0.7 · Titani | Quattro incontri, soglie di danno e previsioni verificate in Swift | Leggibilità dei segnali prima dell'attacco |
+| 0.7 · Titani | [Cinque onde dell’Antico](Media/Titans/README.md), avvisi simultanei e 10.944 prove controllate | Distinguibilità dei segnali su telefono, tempi di reazione e aptica |
 | 0.8 · Presentazione | Atlante, foto, stirpe, musica, HUD e ritorno alla Culla | Controllo multi-touch, foto, aptica, interruzioni audio |
 | 0.9 · Prestazioni | LOD, particelle raggruppate, profilo termico e costi Swift su Linux | Instruments, consumo e stabilità sui due profili |
 | 1.0 · Convalida | Build senza firma, riavvio del processo nel simulatore durante la muta | Build finale, prove su iPhone 14 Pro Max e regressione completa |

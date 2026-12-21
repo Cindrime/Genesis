@@ -1,6 +1,14 @@
 # Genesis — Living Abyss
 
-**0.6.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
+**0.7.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
+
+## Titani · 0.7
+
+[![Il primo avviso dell’Antico a 164 m](Media/Titans/waveAim.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Titans/Escape.mp4)
+
+[Schiva l’onda](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Titans/Escape.mp4) · [Rimani al centro](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Titans/Stay.mp4) · [Le dieci schermate](Media/Titans/README.md) · [Richiamo dell’Antico](Media/Titans/Ancient.wav) · [Richiamo del Divoratore](Media/Titans/Lunge.wav)
+
+Nel Santuario il mantello si contrae e il bordo si illumina di ambra. Hai 2,2 secondi per uscire prima dell’impulso. Le due registrazioni mute partono dallo stesso stato dell’app nel simulatore di iPhone 14 Pro Max. I comandi sono automatici. I richiami sono estratti separatamente dal sintetizzatore del gioco.
 
 ## Predazione · 0.6
 
@@ -198,3 +206,22 @@ swiftc -O -whole-module-optimization Core/*.swift Tools/Contact/Inertia/main.swi
 ```
 
 Per ottenere la tabella delle spedizioni ordinarie esegui `./Tools/regression.sh`, quindi passa a `python3 Tools/Contact/export.py` la cartella stampata dalla procedura. La tabella viene scritta sull’uscita standard. Per ripetere il controllo degli urti della 0.5, compila Tools/Contact/main.swift insieme ai sorgenti Core estratti dal commit 95cadd3. Per il fascio iniziale usa 2e2f7fd con Tools/Contact/Dodge/main.swift. La prova indipendente in compare.sh richiede una copia Git con la cronologia dei tre commit confrontati. Le simulazioni lunghe possono divergere cambiando piattaforma e compilatore.
+
+## Ripetere gli incontri con i Titani
+
+Da una copia Git con i commit 6e29c17 e 648c947, usa Bash, Python 3 e Swift per controllare i dati e riprodurre le tre tarature. La verifica del caso 2033 usa il nucleo 0.7 di questa revisione. Cambiando compilatore o architettura possono cambiare le traiettorie successive.
+
+```sh
+python3 Tools/Titans/verify.py
+python3 Tools/Titans/frames.py  # richiede FFmpeg
+./Tools/Titans/compare.sh
+work=$(mktemp -d)
+python3 Tools/Titans/retrace.py > "$work/trace.csv"
+python3 Tools/Titans/retrace.py --routes > "$work/routes.csv"
+python3 Tools/Ascent/measure.py > "$work/ascents.csv"
+cmp Docs/ascents-07.csv "$work/ascents.csv"
+swiftc -O -whole-module-optimization Core/*.swift Tools/Titans/Listen/main.swift -o "$work/listen"
+"$work/listen" "$work"
+```
+
+Per ripetere la verifica sul simulatore di iPhone 14 Pro Max usa `Tools/simulator.sh --titans` su macOS con Xcode. Nel workflow GitHub si usano `[titans]` e `[simulator]` nello stesso commit. Il programma registra due esecuzioni dalla stessa situazione nel Santuario e cattura anche gli altri tre incontri. Gli estratti sonori sono esportati dal generatore Swift, separatamente dalla registrazione dello schermo.

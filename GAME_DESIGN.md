@@ -85,3 +85,11 @@ I quattro habitat profondi favoriscono tratti diversi nelle nuove generazioni. S
 L’Assalitore rallenta quando punta una preda. Il fascio parte dalla sua posizione e conserva la direzione scelta all’inizio della carica, anche se il banco cambia rotta. Si può uscire di lato nuotando, spendere energia per scattare o stordire il predatore. Dopo il rilascio, anche a vuoto, resta una finestra di 1,4 secondi per attaccare o allontanarsi. Le altre prede lungo il fascio sono esposte.
 
 Le spine proteggono soprattutto i fianchi. Il Guardiano offre una scelta tra avvicinarsi alla testa, aspettare che si giri o colpire dalla distanza con organi elettrici. Avvicinandosi a una sorgente si può sfruttare il contatto fra corpi per spostare un rivale. Lo scatto protegge dagli impulsi per un breve intervallo, mentre il calore attraversa la protezione.
+
+## Il ritmo dei Titani · 0.7
+
+L’Antico rimane nel Santuario per 22 secondi. Ha cinque impulsi completi. Nella quiete puoi attraversare l’area o cercare un seme. Quando compare l’ambra scegli una via d’uscita. Il campo segue il colosso mentre si sposta, quindi controlla la corrente e la direzione del nucleo. Ogni preparazione dura 2,2 secondi, l’onda successiva 1,2. Il centro della creatura deve essere fuori dall’anello durante il rosso.
+
+Il Divoratore esegue un unico affondo dopo 3,52 secondi. La scia mostra la traiettoria già decisa. Il richiamo a tre note comincia 1,2 secondi prima dell’affondo. Il Leviatano aspira anche fuori dal bordo del danno. La Madre delle Spore è un rifugio energetico. Il campo verde ne mostra la portata.
+
+Durante il ritorno puoi ancora nutrirti. In una partita a Vela, risalire senza seguire il cibo ha lasciato l’organismo senza energia all’ingresso della Culla. In quella partita sono bastati due secondi di raccolta mentre iniziava la risalita per arrivare con energia sufficiente a uno scatto.

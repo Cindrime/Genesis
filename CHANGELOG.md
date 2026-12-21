@@ -1,5 +1,12 @@
 # Registro delle modifiche
 
+## 0.7.0 in sviluppo · Titani
+
+- L’Antico prepara cinque onde complete e contrae il mantello prima di ogni impulso. L’intervallo rosso coincide con la possibilità di subire danni.
+- Il sonar mostra anche i bordi dei campi che entrano nel suo raggio. Il conto alla rovescia resta visibile durante gli avvisi di predazione.
+- Due segnali sintetizzati accompagnano l’onda e l’affondo. Le sequenze aptiche sono distinte e interrompibili.
+- Aggiunte prove di reazione, ripresa durante l’avviso e analisi della risalita dal Santuario.
+
 ## 0.6.0 in sviluppo · Predazione
 
 - I mantelli si separano e flettono negli urti. La larva protetta conserva la rotta verso il nutrimento.

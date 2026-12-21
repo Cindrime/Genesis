@@ -41,4 +41,10 @@ Con il codice 37f7859, [il campionamento dei segnali](titan-signals-06.csv) cont
 
 Il Leviatano può colpire al centro per 900 passi su 900. Il Divoratore per 448 su 659, corrispondenti al tratto dopo la preparazione. La Madre rimane inoffensiva. L’Antico ha sette intervalli attivi per 654 passi su 1.320. Durante gli altri 666 passi il bordo resta rosso anche se l’impulso è inattivo, per un massimo di 111 passi consecutivi. Al primo passo il bersaglio fermo nel centro dell’incontro è già esposto a un impulso debole. Questo rende difficile capire quando entrare e quando uscire.
 
-Per ripetere la misura sulla revisione di riferimento usa `swiftc -O -whole-module-optimization Core/*.swift Tools/Titans/main.swift -o /tmp/genesis-signals` ed esegui il programma. La misura del punto fisso usa l’origine della traiettoria, con orientamento zero e nessuna corrente. Il calcolo del tempo procede per incrementi di 1/60 s in Float come nella simulazione.
+Per ripetere la misura usa `Tools/Titans/compare.sh` dalla radice del progetto. La procedura compila il rilevatore con `-D LEGACY_RING` e il nucleo 0.6 archiviato in 6e29c17, poi confronta i risultati con la 0.7. La misura del punto fisso usa l’origine della traiettoria, con orientamento zero e nessuna corrente. Il calcolo del tempo procede per incrementi di 1/60 s in Float come nella simulazione.
+
+## Cinque onde complete · 0.7
+
+Il nuovo segnale dell’Antico distingue quiete, preparazione e campo attivo. Il primo impulso si apre circa 3,10 secondi dopo la comparsa. Per ogni onda i 132 passi di avviso precedono 72 passi di campo attivo. La spinta e il danno diminuiscono prima di entrare nella pausa. Il campo verde della Madre delle Spore raggiunge 6,37 unità. Offre energia in funzione della distanza e dell’intensità. Il raggio di danno del Leviatano rimane di 2,205 unità anche quando la corrente si estende oltre.
+
+Il [confronto dei segnali](titan-signals-07.csv) conta gli intervalli del parametro passato a Metal. Il programma parte dal passo uno. Le prove con comandi usano invece lo zero per il primo fotogramma osservato. Per questo il primo impulso è registrato al passo 186 in un file e all’indice 185 nell’altro.

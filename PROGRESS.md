@@ -1,23 +1,30 @@
 # Stato di ripresa · Genesis
 
-**Versione di lavoro** 0.6.0 Living Abyss, build 6. Ramo `feature/living-abyss` di Cindrime/Genesis. Il ramo principale resta a 15c021f. Nessuna firma o distribuzione.
+**Versione di lavoro** 0.7.0 Living Abyss, build 7. Ramo `feature/living-abyss` di Cindrime/Genesis. Il ramo principale resta a 15c021f. Nessuna firma o distribuzione.
 
-## Ultimo ciclo · Predazione
+## Ultimo ciclo · Titani
+
+1. Il confronto di 1a13892 ha individuato 666 passi in rosso senza campo attivo per l’Antico. La prima taratura anticipava l’onda di 1,5 s. In 60a8ad6 il preavviso passa a 2,2 s e l’onda a 1,2 s. Aggiunti i richiami sintetici e le sequenze aptiche.
+2. In bc85939 allineati shader, deformazione, sonar e avvisi simultanei. In 648c947 predisposti due tentativi dalla stessa posizione. In e49cf04 riprodotte tre serie per 10.944 prove con 1.088 ripetizioni attraverso salvataggi.
+3. In 9ae0b82 riprodotta la sconfitta aggiuntiva del seed 2033. Una prova con raccolta nei primi due secondi di risalita evita la sconfitta immediata. Superati 105 test Swift in Debug e in Release su Linux e la regressione completa. [Misure e limiti](TEST_RESULTS.md).
+
+4. Il commit 00d001b misura 34 risalite. In 20 l’energia passa sotto 15, in 9 raggiunge zero. Nei 10.222 passi sotto soglia c’è sempre cibo nel raggio sensoriale, con una linea libera dalle sorgenti. [Dati di riferimento](Docs/ascents-07.csv).
+5. La sessione Apple 50738593985 ha superato le due compilazioni, 105 test per configurazione e gli 11 controlli del simulatore. In 53ca294 archiviati i [due filmati e dieci schermate](Media/Titans/README.md). Verificati i colori nelle immagini, la lettura dei due WAV e il confronto tra le due prove nel lettore mobile emulato.
+
+## Prossimo intervento · 0.8 · Presentazione
+
+Verificare la leggibilità dei comandi e degli avvisi durante la risalita. Usare [il ritorno del seed 2033](Docs/return-2033.csv) e [le sei rotte](Docs/forage-2033.csv) come riferimento. Verificare quali semi ricadono nell’inquadratura e il tempo di avviso sui 34 percorsi, senza assegnare energia gratuita. Ripetere il ciclo di salvataggio, pausa, muta e riapertura con le tre configurazioni di testo e controllare la galleria della stirpe, la modalità foto e gli avvisi concorrenti.
+
+## Problemi aperti
+
+L’Antico continua a colpire due traiettorie su 32 con una reazione a 600 ms. Il percorso Vela e mimetismo resta il più esposto nei test automatici. Le appendici flessibili possono incrociarsi. Il movimento condivide un piano per quota. Non sono stati verificati su un iPhone 14 Pro Max fisico la leggibilità, la memoria, gli FPS, il consumo, la temperatura, il multitocco, l’audio e l’aptica. Nessuna versione da 1.0 a 2.0 è convalidata. I criteri sono in [ROADMAP.md](ROADMAP.md).
+
+## Archivio 0.6 · Predazione
 
 1. Riprodotti i tre decessi dopo il ritorno della 0.5. In b4b5f6a misurato l’affollamento. In 5103d14 ed e35355c introdotti separazione dei mantelli, contrattacco geometrico, previsione delle sorgenti e causa della morte. Prima acquisizione in 52eda13.
 2. Dopo 11 sconfitte per attacco dell’Assalitore, in 54a3bd7 introdotta la mira bloccata. Corretto il seme mancante nella Culla per il seed 2149 in 7d87065. La registrazione in 2e2f7fd mostra il primo fascio.
 3. In 06e230f misurata una finestra di scatto inefficace. In 37f7859 corretti il fascio e la corrispondente indicazione Metal. Eseguiti 98 test in entrambe le configurazioni su Linux. In 9fa6650 e 3df1f21 controllati il campione indipendente di 108 spedizioni e 2.160 casi con inerzia. La regressione completa ha superato i controlli sui percorsi e sulle geometrie.
 4. Tre prove Apple riuscite. L’ultima ha completato 98 test per configurazione su macOS e due compilazioni con Xcode 16.4. Controllati i [filmati e i confronti](Media/Predation/README.md) e le regioni di colore nelle schermate. Il commit 1a13892 fissa il confronto per i Titani. In e68493f conservati due filmati del simulatore, un montaggio a metà velocità e 11 schermate. Nel lettore mobile emulato verificati tre video di predazione, sei coppie di immagini e 102 dati sui tempi di risposta.
-
-## Prossimo intervento · 0.7 · Titani
-
-Partire dal difetto dell’Antico misurato in [titan-signals-06.csv](Docs/titan-signals-06.csv). Il bordo rimane rosso durante 666 passi senza impulso e il primo contatto è già attivo al primo passo. Introdurre una preparazione distinguibile e verificare le pause fra impulsi. Ripartire da Core/TitanSignals.swift, Core/Abyss.swift e dalle [immagini delle profondità](Media/Depth/README.md). Misurare il tempo disponibile per reagire ai quattro incontri. Confrontare la posizione della previsione con quella del primo danno, includere corrente e inerzia e ripetere la prova a cavallo di un salvataggio. Verificare che gli avvisi del titano e dell’Assalitore rimangano distinguibili quando coincidono. Conservare una prova precedente alle modifiche e ripetere le regressioni.
-
-## Problemi aperti
-
-Le appendici flessibili si possono ancora incrociare. Le cinque sconfitte sul campione indipendente riguardano Vela e mimetismo. Le statistiche convergono al sedicesimo grado. Il movimento degli animali condivide un piano per quota. I 128 percorsi protetti della Culla usano la stessa direzione.
-
-Il computer locale è Linux. Il workflow pubblico offre Xcode e simulatore. Manca un iPhone 14 Pro Max fisico collegato. Restano da misurare fluidità effettiva, memoria, energia, temperatura, gesture simultanee, aptica, audio e continuità sul dispositivo. Nessuna versione da 1.0 a 2.0 è convalidata. I criteri sono in [ROADMAP.md](ROADMAP.md).
 
 ## Archivio 0.5 · Selezione
 

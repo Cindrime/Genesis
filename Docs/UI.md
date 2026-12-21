@@ -55,3 +55,16 @@ Le barre indicano quanti organismi possiedono un organo oltre il livello di base
 - **Spine**. Le frecce ambra sul Guardiano e il bordo del comando di attacco segnalano un possibile contrattacco. Se più avvisi competono per lo spazio, una sorgente già attraversata e una scarica imminente precedono la previsione termica.
 - **Sorgente**. Il primo avviso anticipa l’incrocio fra la rotta prevista e il bordo. Dentro l’anello appare l’invito a uscire. Inverti la direzione o aggira la zona.
 - **Fine del ciclo**. Leggi la causa del danno fatale e il consiglio prima di scegliere Rinasci. La causa può mancare nei vecchi salvataggi.
+
+## Due segnali contemporanei · 0.7
+
+Sotto la profondità appare la riga del titano. Un secondo avviso rimane disponibile per un nemico, una sorgente o le riserve critiche. Il timer in decimi di secondo indica l’inizio della fase attiva. Il fronte luminoso avanza dall’interno verso il bordo. La distanza di sicurezza si misura rispetto al bordo esterno.
+
+| Indicatore | Significato |
+|---|---|
+| Luna e punti azzurri | Quiete dell’Antico |
+| Timer e bordo tratteggiato ambra | Preparazione dell’onda o dell’affondo |
+| Triangolo e linea continua rossa | Danno possibile all’interno |
+| Foglia e bordo verde | Campo di nutrimento della Madre |
+
+Con un grado di sensori il sonar ripete il campo in scala. Quando il centro del titano è fuori portata può essere visibile solo una parte del cerchio. La scia indica il percorso del titano. La zona d’aspirazione del Leviatano supera il cerchio rosso.
