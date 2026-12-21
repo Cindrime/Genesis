@@ -4,8 +4,12 @@
   /// Tool-only control script. Hold each pose until simctl acknowledges the capture.
   @MainActor final class SimulatorCheck {
     private let deep = ProcessInfo.processInfo.arguments.contains("--depth-fixtures")
+    private let presentation = ProcessInfo.processInfo.arguments.contains("--presentation-check")
     private lazy var stages: [String] = {
       let args = ProcessInfo.processInfo.arguments
+      if presentation {
+        return args.contains("--after-restart") ? PresentationCheck.revisit : PresentationCheck.open
+      }
       if args.contains("--titan-check") { return TitanCheck.stages }
       if args.contains("--contact-check") { return ContactCheck.stages }
       if args.contains("--fin-check") { return FinCheck.stages + ["bud"] }
@@ -23,10 +27,14 @@
       phase < stages.count
         && ["sector", "approach", "burn", "headOn", "flank",
             "spores", "vortex", "lungeAim", "lungeHit", "twinWarnings",
-            "stillWater", "waveAim", "waveRetry"].contains(stages[phase])
+            "stillWater", "waveAim", "waveRetry", "compass"].contains(stages[phase])
     }
     // Press dash 300 ms into the 550 ms warning, independent of display refresh.
     func steer(_ game: Game) {
+      if phase < stages.count, stages[phase] == "replenish" {
+        game.input.dive = -1
+        game.input.move = game.world.tick >= 6592 ? (game.world.seedGuide?.bearing ?? .zero) : .zero
+      }
       if phase < stages.count, stages[phase] == "waveClear" {
         game.input.move = (623..<699).contains(game.world.tick) ? [1, 0] : .zero
       }
@@ -51,6 +59,8 @@
       elapsed += dt
       let ready: Bool
       switch stage {
+      case "replenish": ready = game.world.tick >= 6754
+      case "exported": ready = game.exposure != nil && elapsed >= 1
       case "jetSwim", "sailSwim":
         ready = game.screen == .swim && game.world.tick >= 60
       case "bud": ready = game.world.player.progress >= 0.24
@@ -68,6 +78,10 @@
       }
       guard ready else { return false }
       if !announced {
+        if presentation {
+          do { try PresentationCheck.verify(stage, game) }
+          catch { return fail("Presentation verification failed at \(stage): \(error)") }
+        }
         if TitanCheck.stages.contains(stage) && !TitanCheck.valid(stage, game) {
           return fail("Titan check failed in " + stage + " at tick " + String(game.world.tick))
         }
@@ -118,6 +132,10 @@
       }
       guard FileManager.default.fileExists(atPath: folder.appending(path: stage + ".continue").path)
       else { return true }
+      if presentation {
+        do { try PresentationCheck.advance(stage, game) }
+        catch { return fail("Presentation transition failed at \(stage): \(error)") }
+      }
       if TitanCheck.stages.contains(stage) {
         do { try TitanCheck.prepare(stage, game) }
         catch { return fail("Titan pose failed after " + stage + " " + String(describing: error)) }
