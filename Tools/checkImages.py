@@ -63,5 +63,6 @@ if __name__ == '__main__':
         inspect_lab(base / 'Checks' / 'largeText.jpg', 1)
         for i, organ in enumerate(['fin', 'tendril', 'thorn', 'shell', 'volt', 'veil', 'antenna', 'repair']):
             inspect_lab(base / (organ + '.jpg'), i)
-        for name in ['mother', 'leviathan', 'warning', 'devourer', 'ancient']:
+        for name in ['mother', 'leviathan', 'warning', 'devourer', 'ancient',
+                     'bud', 'growing', 'lastMolt', 'mature']:
             inspect_body(base / (name + '.jpg'))

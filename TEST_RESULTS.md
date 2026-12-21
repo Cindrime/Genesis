@@ -1,4 +1,52 @@
-# Verifiche di Living Abyss · 0.2.0 in sviluppo
+# Verifiche di Living Abyss · 0.3.0 in sviluppo
+
+## Nucleo e app iOS
+
+| Revisione | Procedura | Esito |
+|---|---|---|
+| 373244a | [Prima prova profonda sul simulatore](https://github.com/Cindrime/Genesis/actions/runs/50725201900) | 62/62 per configurazione. Build e acquisizione di cinque scene di incontro, muta e otto corone. Individuati problemi di inquadratura e selezione |
+| 34c919c | Linux x86_64, Swift 6.1.2 e [macOS, Xcode 16.4](https://github.com/Cindrime/Genesis/actions/runs/50726194226) | 66/66 XCTest in Debug e 66/66 in Release su entrambi. Compilazione iOS Release senza firma su macOS |
+| 3bf4f30 | [macOS, Xcode 16.4 e simulatore di iPhone 14 Pro Max](https://github.com/Cindrime/Genesis/actions/runs/50726488309) | 66/66 per configurazione, build Release iOS e simulatore Debug. Quindici immagini di gioco oltre al menu |
+| ef4d129 | Linux x86_64, Swift 6.1.2 | 68/68 in Debug e 68/68 in Release. Inclusi 256 ripristini dopo gli acquisti fra otto stirpi, due percorsi delle pinne e sedici gradi, più i casi senza cronologia |
+| ef4d129 | [Xcode 16.4 e simulatore di iPhone 14 Pro Max](https://github.com/Cindrime/Genesis/actions/runs/50727673708) | 68/68 in Debug e 68/68 in Release. Build iOS Release senza firma e simulatore Debug. Chiusura e riapertura del processo riuscite |
+
+I sette casi aggiunti coprono l’area di danno a ±0,1% dal bordo, la previsione del moto, la continuità del colore, la posizione delle punte su una preda ruotata, il passaggio da un fianco all’altro, il rilascio, l’archiviazione e i limiti di tensione. La prima prova su CPU con preda dietro mostrava i tentacoli attraverso il corpo. Dopo la correzione della curva i bracci passano ai lati nella [sequenza di 24 fotogrammi](Media/Depth/Grasp.mp4). Il contatto è calcolato sul mantello ellittico. Restano da verificare le compenetrazioni con appendici di altre specie.
+
+### Regressione su Linux
+
+- 128 aperture su 128 con salute piena e biomassa sufficiente al sesto secondo, con lo stesso itinerario.
+- 31 arrivi ad Apice, 27 ritorni e 26 sopravvivenze fino al decimo minuto su 36 prove per traguardo. Tutti i 1.214 ripristini dopo il ritorno concordano con il percorso continuo.
+- Quattro tabelle identiche byte per byte ai risultati precedenti per nascita, Apice, ritorno e geometria. Nel [quinto confronto](Docs/endless-grasp.csv) con la [0.2](Docs/endless-cradle.csv) cambia solo la dimensione massima di cinque salvataggi, con aumenti tra 19 e 39 byte. Picco osservato di 21.012 byte.
+- 157.464 pose di corpi base verificate. Controllo aggiuntivo di [47.385 transizioni](Docs/molts.csv) e 21.534 pose di innesti separati. Dopo la revisione ef4d129 è stato ripetuto Tools/regression.sh con tutti e sei i controlli in un’unica esecuzione. Le sei tabelle risultano identiche byte per byte a quelle delle prove precedenti della 0.3. I conteggi misurano copertura geometrica, senza fornire dati sulle prestazioni del dispositivo.
+
+### Schermate e difetti
+
+Il simulatore alla revisione [3bf4f30](https://github.com/Cindrime/Genesis/actions/runs/50726488309) mostra tutte le corone con il primo organo selezionato. Il testo ingrandito resta leggibile nella posa con i tentacoli. Il bordo inferiore del velo si avvicina al suggerimento, ora su fondo scuro. Il colore del fondale cambia e le istruzioni restano leggibili nei cinque stati di incontro provati. Sono scene predisposte, con il tempo di gioco sospeso ai punti di cattura.
+
+L’onda iniziale nascondeva il centro della crisalide. Dopo avere svuotato il centro dell’onda, il corpo risultava ancora invisibile. Le due immagini difettose nella [galleria di controllo](Media/Depth/README.md) sono conservate come casi negativi. Tools/checkImages.py rileva zero pixel chiari o caldi nella porzione centrale di entrambe. Il criterio è locale e dipende dai pigmenti, dall’esposizione e dall’inquadratura. È affiancato dall’ispezione visiva.
+
+Nella prova di riavvio ef4d129 il file JSON scritto prima della chiusura contiene il passo 240, la cronologia di sedici mutazioni e il 26,03% di crescita. Il nuovo processo ha riconosciuto il primo organo, l’ultima mutazione e il progresso entro la finestra attesa. Il menu mostra la forma adulta, poi Continua riprende la muta. Nella [sequenza nativa](Media/Depth/README.md) il corpo risulta visibile prima della chiusura, dopo il ripristino, durante l’apertura e nel nuoto. Il controllo sulle quattro immagini restituisce 2.152, 1.208, 1.302 e 905 pixel chiari o caldi, contro zero nei due casi difettosi. Le pose distinte non garantiscono la continuità fra tutti i fotogrammi. La prova guida Game direttamente e usa un salvataggio esplicito, senza simulare i tocchi o una chiusura imprevista prima di scrivere il file.
+
+La [crescita comparata](Media/Depth/Crowns.mp4) contiene 210 fotogrammi a 30 fps. Ogni fotogramma avanza di un sessantesimo di secondo. Sono stati esaminati gli istanti 0, 42, 84 e 196 e verificati i limiti di proiezione per tutti i vertici. Lo strumento usa le stesse geometrie Swift dell’app, con un rasterizzatore diagnostico opaco e una rotazione contenuta per confrontare le sagome.
+
+### Costi Swift su Linux
+
+Tre ripetizioni con Swift 6.1.2 ottimizzato su Linux x86_64 [durante la regressione](Docs/cost-concurrent.csv) e altre tre [a regressione terminata](Docs/cost-sequential.csv). Ogni ripetizione scarta 30 campioni iniziali. Le somme di controllo coincidono fra le sei serie. Le cifre sotto sono in millisecondi e si riferiscono alla seconda serie.
+
+| Operazione | Campioni per ripetizione | Mediana delle mediane | P95 più alto |
+|---|---:|---:|---:|
+| Un passo del mondo | 600 | 0,017 | 0,075 |
+| Posa del nuovo nato | 600 | 0,082 | 0,179 |
+| Posa del predatore distante | 600 | 0,117 | 0,355 |
+| Posa dello stesso predatore vicino | 600 | 0,338 | 1,162 |
+| Posa ad Apice con Ali di marea | 600 | 0,784 | 3,003 |
+| Creazione dell’anatomia completa | 120 | 2,134 | 3,696 |
+| Codifica JSON in memoria | 300 | 1,036 | 3,277 |
+| Ripristino JSON in memoria | 300 | 0,820 | 2,165 |
+
+Il predatore passa da 6.792 a 2.049 vertici. Nel campione sequenziale la mediana delle mediane della posa scende di circa il 65%. Durante la regressione il p95 della creazione dell’anatomia completa ha raggiunto 15,947 ms. La forte variabilità del carico condiviso impedisce di trasferire queste cifre al telefono. Su iPhone controllare in particolare i picchi alla creazione della mesh e le copie dei vertici, poi la durata del salvataggio effettivo con scrittura su disco.
+
+# Archivio · 0.2.0
 
 ## Esiti riproducibili
 
@@ -36,7 +84,7 @@ La scia iniziale riserva quattro semi e dissuade i cacciatori vicini. La prova u
 
 [Nuoto](Media/Simulator/swim.png) · [Laboratorio](Media/Simulator/lab.png) · [Muta](Media/Simulator/molt.png) · [Pinne](Media/Simulator/fins.png) · [Diario](Media/Simulator/journal.png) · [Menu](Media/Simulator/origin.png)
 
-La revisione 3e4e84b avvia un simulatore temporaneo e pilota Game da una classe compilata solo in Debug per simulatore. Nella Culla si osservano il personaggio libero al centro e cinque unità di biomassa a salute piena. Il laboratorio ne spende quattro. Nel diario appare un grado di pinne. Una seconda istanza di Game ha riletto dal file locale la cronologia e il passo alla pausa. Questa prova non simula tocchi UIKit né un riavvio del processo. La fascia del menu copre ora l'altezza dello schermo. La temperatura e la pressione si leggono con più difficoltà se un predatore luminoso passa sotto i numeri. Il pannello più scuro introdotto in 3972201 deve ancora essere osservato in esecuzione.
+La revisione 3e4e84b avvia un simulatore temporaneo e pilota Game da una classe compilata solo in Debug per simulatore. Nella Culla si osservano il personaggio libero al centro e cinque unità di biomassa a salute piena. Il laboratorio ne spende quattro. Nel diario appare un grado di pinne. Una seconda istanza di Game ha riletto dal file locale la cronologia e il passo alla pausa. Questa prova non simula tocchi UIKit né un riavvio del processo. La fascia del menu copre ora l'altezza dello schermo. La temperatura e la pressione si leggono con più difficoltà se un predatore luminoso passa sotto i numeri. Il pannello più scuro introdotto in 3972201 è stato poi osservato nelle schermate di profondità della 0.3.
 
 La [registrazione di simctl](Media/Simulator/FirstMolt.mp4) è un estratto senza audio a velocità originale. Dalla sorgente di circa 46,09 s, orientata in orizzontale e ricodificata a 1560 × 720, sono stati conservati gli intervalli 0–16 e 26,5–30,5 s. Le pause di acquisizione sono state accorciate. I 30 fps del contenitore indicano il formato di esportazione.
 

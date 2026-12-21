@@ -1,19 +1,19 @@
 # Roadmap persistente
 
-La versione di lavoro corrente è 0.2.0. Il ramo feature/living-abyss integra anche parti delle fasi successive per poter testare il ciclo completo. I numeri indicano obiettivi di verifica. Nessun tag 1.x o 2.0 è stato assegnato.
+La versione di lavoro corrente è 0.3.0. Il ramo feature/living-abyss integra anche parti delle fasi successive per poter testare il ciclo completo. I numeri indicano obiettivi di verifica. Nessun tag 1.x o 2.0 è stato assegnato.
 
 | Fase | Evidenza | Controllo ancora aperto |
 |---|---|---|
 | 0.1 · Fondamenta | Simulazione seed 2026, 14 test originali, prima registrazione | Conservare la compatibilità dei salvataggi |
 | 0.2 · Organismo | 157.464 pose del corpo base, impronte e limiti geometrici verificati in Swift | Illuminazione e trasparenze reali in tutte le pose |
-| 0.3 · Abisso | Cinque strati e viaggio a 164 m documentati | Leggibilità in profondità e fluidità dei cambi di bioma |
-| 0.4 · Metamorfosi | Due rami delle pinne, sinergie e prima crisalide registrata nel simulatore | Verificare innesti e impronte finali nella scena nativa |
+| 0.3 · Abisso | Cinque strati, viaggio a 164 m e schermate native dei quattro incontri | Leggibilità in profondità e fluidità dei cambi di bioma |
+| 0.4 · Metamorfosi | Due rami delle pinne, 47.385 transizioni in Swift e otto corone nel simulatore | Verificare transizione di trasparenza e varianti Getto e Vela in movimento |
 | 0.5 · Selezione | Ereditarietà, memoria, fame e isolamento sotto test | Variare la pressione selettiva e misurare la diversità |
-| 0.6 · Predazione | Affondo, scarica, contrattacco, lesione e recupero | Contatto preciso delle appendici, bilanciamento umano |
-| 0.7 · Titani | Quattro incontri in una singola partita | Leggibilità dei segnali prima dell'attacco |
+| 0.6 · Predazione | Affondo, scarica, contrattacco, lesione, presa orientata e recupero | Contatto preciso delle appendici, bilanciamento umano |
+| 0.7 · Titani | Quattro incontri, soglie di danno e previsioni verificate in Swift | Leggibilità dei segnali prima dell'attacco |
 | 0.8 · Presentazione | Atlante, foto, stirpe, musica, HUD e ritorno alla Culla | Controllo multi-touch, foto, aptica, interruzioni audio |
-| 0.9 · Prestazioni | LOD, particelle raggruppate e profilo termico | Instruments, consumo e stabilità sui due profili |
-| 1.0 · Convalida | Build senza firma, avvio nel simulatore e rilettura del salvataggio | Build finale, prove su iPhone 14 Pro Max e regressione completa |
+| 0.9 · Prestazioni | LOD, particelle raggruppate, profilo termico e costi Swift su Linux | Instruments, consumo e stabilità sui due profili |
+| 1.0 · Convalida | Build senza firma, riavvio del processo nel simulatore durante la muta | Build finale, prove su iPhone 14 Pro Max e regressione completa |
 
 ## Dopo la convalida 1.0
 

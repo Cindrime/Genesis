@@ -21,3 +21,16 @@ Fermarsi alla quota scelta per quattro secondi richiama il primo passaggio del c
 ## Diagnostica
 
 `swift test --filter AbyssTests` esercita le soglie, la risalita con i comandi del gioco, la pressione, il caldo, il freddo, la raccolta in profondità, i quattro colossi e la ripresa da salvataggio. Il registro degli incontri segue l’ordine della scoperta per la riproducibilità JSON. L’orientamento di ogni gigante usa il seed corrente senza avanzarlo. Restano da verificare su iPhone la leggibilità dei segnali prima dell’affondo, la disposizione dei comandi e il costo delle geometrie giganti.
+
+## Leggere la traiettoria
+
+Il sonar e i punti sospesi seguono la stessa previsione del moto. Per il Leviatano coprono fino a due secondi, per il Divoratore arrivano al 70% del suo passaggio. La traccia ciano indica la direzione prevista. L’anello ambra tratteggiato segnala l’attesa del Divoratore, che termina al 32% del passaggio. L’anello rosso indica l’area in cui si può essere feriti. La distanza è calcolata dal centro della creatura sul piano di nuoto. Le estremità delle pinne possono superare il limite senza conseguenze.
+
+| Colosso | Raggio di danno in unità di gioco |
+|---|---:|
+| Madre delle Spore | 0 |
+| Leviatano | 2,205 |
+| Divoratore | 2,2525 |
+| L’Antico | 2,883 |
+
+La tinta del fondale sfuma da cinque metri prima a cinque metri dopo ogni confine. Visibilità e incontri seguono le soglie fisiche della simulazione.

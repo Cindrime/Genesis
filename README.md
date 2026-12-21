@@ -1,8 +1,16 @@
 # Genesis — Living Abyss
 
-**0.2.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
+**0.3.0 in sviluppo** · iPhone in orizzontale · iOS 18+ · offline
 
-## Prima mutazione nell’app iOS
+## Profondità e impronte
+
+[![Il Leviatano nelle Fosse Cremisi](Media/Depth/leviathan.jpg)](Media/Depth/README.md)
+
+[Apri la galleria](Media/Depth/README.md) · [Otto mutazioni in movimento](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Depth/Crowns.mp4) · [Presa al rallentatore](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Depth/Grasp.mp4) · [Verifiche](TEST_RESULTS.md)
+
+La galleria mostra scene predisposte in Debug e ripristinate sul simulatore di iPhone 14 Pro Max. Il filmato dei tentacoli confronta le geometrie in Swift su CPU. Per vedere una partita con progressione continua, usa il replay con audio della 0.2 più sotto.
+
+## Prima mutazione nell’app iOS · 0.2
 
 [![Prima muta nel simulatore di iPhone 14 Pro Max](Media/Simulator/molt.png)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Simulator/FirstMolt.mp4)
 
@@ -18,7 +26,7 @@ Questa è l’app in esecuzione nel simulatore di iPhone 14 Pro Max, revisione 3
 
 [Le otto impronte dell’organismo a sedici gradi](Media/Impronte.png) sono state aggiunte dopo questa registrazione. Si tratta di una tavola diagnostica generata su CPU.
 
-## Discesa a 164 m · Replay diagnostico con audio
+## Discesa a 164 m · Replay diagnostico con audio · 0.2
 
 [![Spedizione a 164 m](Media/abyss.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/LivingAbyss.mp4)
 
@@ -62,7 +70,7 @@ Scegli Nuova vita e spingi il joystick sinistro verso l’alto per seguire i pri
 - `Tools/simulator.sh` usa un simulatore temporaneo iPhone 14 Pro Max e registra menu, immersione, laboratorio, muta, pinne e pausa in DerivedData/Checks. Serve un runtime iOS disponibile su macOS.
 - `Tools/Replay/record.sh` rigenera Media/LivingAbyss.mp4. Richiede Swift e FFmpeg con libass. Il filmato originale 0.1 è conservato in Media/Gameplay.mp4.
 - `swiftc -O -whole-module-optimization Core/*.swift Tools/Survey/*.swift -o /tmp/genesis-survey && /tmp/genesis-survey` confronta 36 partite e verifica il ripristino ogni 600 passi. [Dati 0.2](Docs/apex-cradle.csv). Le opzioni `12 --return` e `12 --endless` prolungano le stesse spedizioni fino al ritorno e fino al decimo minuto.
-- `./Tools/regression.sh` richiede anche Python 3. Ripete le 128 aperture, i tre percorsi di prova e il controllo geometrico di 8.748 anatomie a due livelli di dettaglio. Salva cinque tabelle in una nuova directory temporanea.
+- `./Tools/regression.sh` richiede anche Python 3. Ripete le 128 aperture, i tre percorsi di prova e il controllo geometrico di 8.748 anatomie a due livelli di dettaglio. Controlla anche 47.385 transizioni evolutive e salva sei tabelle in una nuova directory temporanea.
 
 ## Diagnostica facoltativa
 
@@ -84,3 +92,7 @@ Il video affianca Origine, Adattamento, Predominio e Apice. La proiezione ortogr
 ## Convalida Apple
 
 Il workflow nel ramo di sviluppo compila per iOS generico senza firmare e senza distribuire. Un commit con indicazione `[simulator]` che riguarda i percorsi del workflow attiva anche la prova del simulatore temporaneo. La compilazione richiede la repository pubblica su runner standard. Il controllo grafico in locale è sempre disponibile con `Tools/simulator.sh`.
+
+Per replicare le immagini delle profondità, usare `Tools/simulator.sh --deep` su macOS con Xcode. Nel workflow abbinare `[deep]` a `[simulator]`.
+
+Con `Tools/simulator.sh --restart` si controlla una muta interrotta da una chiusura del processo. Nel workflow usare `[restart]` e `[simulator]`. Per i confronti locali eseguire `python3 Tools/checkImages.py`. I video diagnostici della muta e della presa si rigenerano con `Tools/Inspect/record.sh`.

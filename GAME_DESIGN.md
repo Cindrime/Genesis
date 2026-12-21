@@ -61,3 +61,9 @@ Il sedicesimo grado fa emergere una corona ispirata all’organo scelto per prim
 | Rigenerazione | Rosetta vitale a dieci lobi respiranti |
 
 ![Proiezione diagnostica Swift delle otto impronte nello stesso ordine della tabella, da sinistra a destra](Media/Impronte.png)
+
+## Anticipare una minaccia
+
+Nell’Abisso Silente usa la scia ciano per uscire dalla traiettoria durante il preavviso ambra. Quando il cerchio diventa rosso, spostati di lato. Nel Santuario conta la distanza dal centro dell’Antico. La Madre delle Spore restituisce energia. I dettagli sono in [Immersioni e incontri](Docs/ABYSS.md).
+
+Durante la caccia i tentacoli si chiudono sulla prima preda sopravvissuta a portata, la seguono mentre si sposta e si riaprono. È possibile salvare durante la presa. Al sedicesimo grado il laboratorio mostra il nome dell’impronta ereditata dalla scelta iniziale.

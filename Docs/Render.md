@@ -15,3 +15,11 @@ Il renderer mantiene l’origine locale sul piano di nuoto. Il fondale fisico st
 `swift test --filter SeascapeTests` controlla indici, dimensioni, normali, chiusura numerica del dominio UV, assenza di facce degeneri, profili distinti, dimensioni della scia e salto di posizione. Il controllo riguarda la geometria generata sulla CPU prima dei modificatori Metal.
 
 Su iPhone occorre eseguire una discesa in tutti i biomi, controllare la transizione tra profili di dettaglio, l'occlusione del giocatore durante la muta e la corrispondenza tra bordo di pericolo e raggio reale. Provare le estremità dello zoom e la rotazione in modalità foto. Verificare anche la compilazione dei materiali personalizzati, l’ordinamento delle superfici trasparenti, il primo ingresso nei biomi e il costo dei caricamenti dei buffer con Metal System Trace. Non sono disponibili misure di prestazione su dispositivo.
+
+## Segnali e trasformazione
+
+Il piano del bordo d’attacco è largo 2,5 unità prima della scala e lo shader traccia il bordo a distanza 0,4 dal centro UV. Il prodotto coincide con il raggio usato dalla simulazione. La profondità apparente del titano varia indipendentemente dal segnale. La campana si contrae, il corpo del Leviatano ondeggia, le lame del Divoratore si torcono e il mantello dell’Antico pulsa.
+
+Durante la muta il materiale halo riceve un valore negativo per lasciare il centro dell’onda trasparente. Il laboratorio allontana la camera quando la corona è completa. Il controllo finale comprende una ripresa con testo ingrandito.
+
+Nelle prime due acquisizioni della sedicesima muta il corpo risultava invisibile. In ef4d129 la pelle durante la muta usa il passaggio opaco prima delle foglie trasparenti. Il bagliore è ridotto per conservare i colori locali. La trasparenza della pelle torna appena si esce dalla muta. Confrontare in particolare i passaggi tra nuoto e muta, dove il cambio di materiale può essere visibile.

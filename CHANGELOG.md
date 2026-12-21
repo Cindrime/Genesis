@@ -1,5 +1,14 @@
 # Registro delle modifiche
 
+## 0.3.0 in sviluppo · Profondità
+
+- Ricostruzione delle parti in crescita dalla cronologia dopo il riavvio. Il corpo viene disegnato prima delle superfici trasparenti della muta.
+- I titani hanno movimenti distinti e segnali di pericolo che seguono il raggio del colpo. Il sonar indica le traiettorie. Il fondale cambia colore gradualmente.
+- I tentacoli cercano il mantello della preda, lo seguono e rilasciano la presa. Lo stato sopravvive al salvataggio.
+- La prova del laboratorio ha portato a modificare l’inquadratura delle corone, la selezione iniziale a evoluzione completa e la trasparenza dell’onda.
+- Aggiunti test su raggio, preavviso, colore, animazione e ripristino. Nuove acquisizioni per il simulatore e confronto su CPU in tre direzioni.
+- Aggiunti confronti locali dei costi della simulazione, della posa e del salvataggio in memoria.
+
 ## 0.2.0 in sviluppo · Impronte
 
 - Rafforzato il contrasto di pressione, profondità e avvisi dopo la verifica della registrazione.

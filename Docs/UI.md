@@ -32,3 +32,7 @@ Le prove Swift di InterfaceModelTests coprono joystick, acquisti dei sedici grad
 3. Controllare l'aggancio di pinne a getto o a vela e la cronologia dopo chiusura e ripristino.
 4. Acquisire una foto a ogni estremo di zoom. Esportarla in File, controllare che il JPEG contenga solo la scena, poi riprendere la stessa partita.
 5. Confrontare in Instruments i profili, attivare il risparmio energetico e verificarne l'effetto sul ritmo di aggiornamento. La frequenza richiesta al display link non è una misura dei fotogrammi renderizzati.
+
+## Impronta finale
+
+Con la cronologia completa, al sedicesimo grado il laboratorio evidenzia l’organo fondatore e mostra il nome della corona. Gli altri pulsanti restano consultabili. La scelta evidenziata può cambiare senza alterare la stirpe. Il titolo della fase affianca il ritorno, così il suggerimento di rotazione lascia più spazio alle appendici. La prova in simulatore include il testo di sistema Extra Extra Extra Large.

@@ -25,3 +25,7 @@ Il secondo grado di pinne propone **Getto**, per una spinta di scatto moltiplica
 ## Deriva silenziosa
 
 Con mimetismo e sensori entrambi al grado 2, tenere il disco sotto il 45% di spinta, senza scatto e con più di 15 energia. Si entra in deriva mezzo secondo dopo il recupero del morso. I predatori smettono di seguire il giocatore, ma restano pericolosi a contatto. La cura guadagna 2,4 punti al secondo e consuma energia alle condizioni normali. L'attacco e le manovre rapide interrompono l'effetto.
+
+## Bersaglio e rilascio
+
+Con i tentacoli, il primo bersaglio in ordine di distanza che sopravvive al colpo entro tre volte la taglia viene seguito dalle appendici. Se una seconda preda si avvicina, la presa rimane sulla prima. Il lato di aggancio è fissato al momento del colpo. L’animazione termina quando la trazione scade o la preda muore. Un attacco combinato può colpire altri bersagli con l’elettricità. La deformazione visiva non infligge un secondo danno.
