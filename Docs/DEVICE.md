@@ -10,7 +10,7 @@ Usare un telefono di prova o preservare prima la partita attuale. Non cancellare
 
 ## Prove manuali
 
-- [ ] **Prima nascita**. Avviare in modalità aereo. Osservare la pulsazione e la transizione al nuoto. Raccogliere quattro semi. Ruotare il telefono in entrambi i versi e controllare i margini presso la Dynamic Island.
+- [ ] **Prima nascita**. Avviare in modalità aereo. Osservare la pulsazione e la transizione al nuoto. Registrare anche una sequenza continua di menu, nuoto e anteprima dei tentacoli. Verificare fotogramma per fotogramma la persistenza del corpo e dei semi visibili. Raccogliere quattro semi. Ruotare il telefono in entrambi i versi e controllare i margini presso la Dynamic Island.
 - [ ] **Controlli contemporanei**. Nuotare in diagonale, premere immersione e poi risalita. Rilasciare solo la seconda. La quota deve tornare a scendere. Ripetere nell’ordine opposto. Mantenere il joystick e caricare l’attacco, sospendere dal multitasking e rientrare. Verificare pausa, assenza di spinta residua e di colpi involontari.
 - [ ] **Mutazioni**. Ruotare l’anteprima, azzerare e ripristinare il cursore. Uscire senza spesa. Acquistare le pinne, interrompere la muta e riaprire l’app. Controllare che biomassa e cronologia registrino un solo acquisto. Eseguire due cicli distinti con Getto e Vela.
 - [ ] **Ecosistema**. Visitare le cinque quote, sfuggire a un predatore, attaccare una preda, verificare gli avvisi di contatto, calore e pressione. Registrare un incontro con ogni titano. Raggiungere Apice e tornare in superficie. Controllare il diario e la galleria delle forme raggiunte.
@@ -32,7 +32,7 @@ In due sessioni Release comparabili, raccogliere almeno dieci minuti effettivi p
 | Tempo CPU e GPU, draw call e triangoli nella scena più densa | da misurare | da misurare |
 | Energia, variazione di carica e stato termico | da misurare | da misurare |
 
-Usare Instruments con Metal System Trace, Time Profiler, Allocations ed Energy Log nelle configurazioni supportate. Confrontare in particolare i picchi di scrittura periodica, le nuove geometrie alla muta e il ritorno dal background. Ripetere separatamente i campioni se la strumentazione altera il carico. Il rapporto interno misura i segnali del display link. I fotogrammi presentati richiedono una traccia del dispositivo.
+Usare Instruments con Metal System Trace, Time Profiler, Allocations ed Energy Log nelle configurazioni supportate. Confrontare in particolare i picchi di scrittura periodica, la memoria dei trasferimenti Metal, le nuove geometrie alla muta e il ritorno dal background. Ripetere separatamente i campioni se la strumentazione altera il carico. Il rapporto interno misura i segnali del display link. I fotogrammi presentati richiedono una traccia del dispositivo.
 
 ## Esito
 

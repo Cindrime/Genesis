@@ -35,3 +35,11 @@ Nel menu FirstLightProbe attende il primo riscontro di una massa luminosa nel ca
 Il materiale per la pelle viene conservato per pigmento. La variazione di luminosità accompagna la posa in UV1.x. In memoria il segnale condivide il passo di 48 byte dei vertici, occupando gli otto byte di allineamento dopo UV0. La posizione, la normale e UV0 restano ai rispettivi offset di 0, 16 e 32 byte. Lungo una stessa animazione cambiano i vertici. La transizione fra opaco e traslucido durante la muta conserva la gestione separata dei petali.
 
 PoseLightTests controlla il layout e l’impulso per ogni vertice nei due livelli di dettaglio. Il confronto storico di PoseCheck continua a misurare soltanto geometria e UV0. Il risultato visivo richiede verifica della composizione del materiale e del movimento nel simulatore e su iPhone.
+
+## Consegna della posa a RealityKit
+
+In 339b53f un solo comando Metal per aggiornamento raccoglie le copie di pelle, plancton, semi e scie. La destinazione proviene da `LowLevelMesh.replace(bufferIndex:using:)` per collegare la lettura di RealityKit alla fine del comando. Ogni superficie ha dimensioni fisse per la sua vita. Una mutazione con topologia diversa crea una superficie nuova. Gli indici si caricano solo alla creazione.
+
+Ogni superficie riusa fino a tre sorgenti in memoria condivisa, soltanto dopo il completamento o il fallimento del comando precedente. Se tutte e tre sono occupate, Metal trattiene una copia temporanea fino alla fine del trasferimento. In assenza di memoria per la sorgente o di un encoder rimane disponibile il trasferimento CPU. I dati della simulazione non dipendono da questa scelta.
+
+In Instruments misurare anche il costo delle copie e il picco di memoria nelle transizioni con più organismi vicini. Le tabelle storiche sulla memoria delle pose non includono queste nuove sorgenti Metal.
