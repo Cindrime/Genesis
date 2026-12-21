@@ -14,6 +14,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
   @Published var error: String?
   @Published var saved = false
   private var profile = FrameGuide()
+  var cadence = Cadence()
   private var nextPowerCheck: TimeInterval = 0
   @Published private(set) var energySaving = false
   var effectiveHigh: Bool { high && !energySaving }
@@ -89,6 +90,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
   }
   func start(fresh: Bool) {
     if fresh {
+      cadence = Cadence()
       world = World(seed: UInt64.random(in: 1...UInt64.max))
       world.animals[0].play(.molt, 1.6)
       mutation = nil
@@ -174,6 +176,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
         display.preferredFramesPerSecond = effectiveHigh ? 60 : 30
       }
     }
+    cadence.sample(display.timestamp, high: effectiveHigh, active: screen == .swim || screen == .molt)
     guard screen != .pause && screen != .lost else { return }
     if screen == .swim {
       accumulator += dt

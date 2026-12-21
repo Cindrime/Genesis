@@ -225,6 +225,11 @@ struct DiveJournal: View {
         Text("\(Int(game.scoreVolume * 100))%").font(.footnote.monospacedDigit())
       }.disabled(!game.audio)
       Toggle("Feedback aptico", isOn: $game.haptics)
+      Divider()
+      heading("Cadenza dei controlli")
+      Text(game.cadence.fast.line(60)).font(.caption.monospacedDigit())
+      Text(game.cadence.eco.line(30)).font(.caption.monospacedDigit())
+      Text("Intervalli fra aggiornamenti durante nuoto e muta. I ritardi superano 1,5 volte il periodo richiesto. Non misura i fotogrammi mostrati dalla GPU.").font(.caption2)
     }
   }
 }
