@@ -6,6 +6,7 @@
     private let deep = ProcessInfo.processInfo.arguments.contains("--depth-fixtures")
     private lazy var stages: [String] = {
       let args = ProcessInfo.processInfo.arguments
+      if args.contains("--fin-check") { return FinCheck.stages + ["bud"] }
       if args.contains("--before-restart") { return ["setup", "bud"] }
       if args.contains("--after-restart") { return ["restored", "growing", "lastMolt", "mature"] }
       return deep ? DeepCheck.stages : ["origin", "swim", "lab", "molt", "fins", "journal"]
@@ -26,6 +27,8 @@
       elapsed += dt
       let ready: Bool
       switch stage {
+      case "jetSwim", "sailSwim":
+        ready = game.screen == .swim && game.world.tick >= 60
       case "bud": ready = game.world.player.progress >= 0.24
       case "growing": ready = game.world.player.progress >= 0.48
       case "mature": ready = game.screen == .swim && elapsed >= 0.75
@@ -38,6 +41,9 @@
       }
       guard ready else { return false }
       if !announced {
+        if FinCheck.stages.contains(stage), let message = FinCheck.issue(stage, game) {
+          return fail(message)
+        }
         if ["bud", "growing", "lastMolt"].contains(stage) {
           guard game.screen == .molt, game.world.imprint == .fin,
             game.world.player.action == .molt, game.world.history.last == .repair
@@ -75,7 +81,16 @@
       guard FileManager.default.fileExists(atPath: folder.appending(path: stage + ".continue").path)
       else { return true }
       switch stage {
-      case "setup" where !deep:
+      case "compare", "jetSwim":
+        do {
+          try FinCheck.prepare(
+            game, path: stage == "compare" ? .jet : .sail,
+            fraction: stage == "compare" ? 0 : 1)
+        } catch { return fail("Could not prepare the fin preview") }
+      case "before": game.study.fraction = 0.5
+      case "half": game.study.fraction = 1
+      case "jet", "sail": game.evolve(.fin, fins: game.study.fins)
+      case "setup" where !deep, "sailSwim":
         do { try DeepCheck.prepare("lastMolt", game) } catch {
           return fail("Could not prepare the final molt")
         }

@@ -15,7 +15,10 @@ xcrun simctl bootstatus "$phone" -b
 app=it.cindrime.genesis
 xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/Genesis.app
 container=$(xcrun simctl get_app_container "$phone" "$app" data)
-if [[ "${1:-}" == "--restart" ]]; then
+if [[ "${1:-}" == "--fins" ]]; then
+  xcrun simctl launch "$phone" "$app" --genesis-check --fin-check
+  stages=(compare before half jet jetSwim sail sailSwim bud restored growing lastMolt mature)
+elif [[ "${1:-}" == "--restart" ]]; then
   xcrun simctl launch "$phone" "$app" --genesis-check --before-restart
   stages=(setup bud restored growing lastMolt mature)
 elif [[ "${1:-}" == "--deep" ]]; then
@@ -37,6 +40,15 @@ for stage in "${stages[@]}"; do
   done
   xcrun simctl io "$phone" screenshot "DerivedData/Checks/$stage.png"
   test -s "$container/Documents/$stage.ready"
+  if [[ "$stage" == jet || "$stage" == sail ]]; then
+    xcrun simctl io "$phone" recordVideo --codec=h264 "DerivedData/Checks/$stage.mp4" &
+    take=$!
+    sleep 2
+  elif [[ "$stage" == jetSwim || "$stage" == sailSwim ]]; then
+    kill -INT "$take" || true
+    wait "$take" || true
+    test -s "DerivedData/Checks/${stage%Swim}.mp4"
+  fi
   if [[ "$stage" == origin ]]; then
     xcrun simctl io "$phone" recordVideo --codec=h264 DerivedData/Checks/genesis.mp4 &
     recorder=$!
