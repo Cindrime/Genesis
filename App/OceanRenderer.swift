@@ -44,6 +44,7 @@ final class Skin {
     model = ModelEntity(mesh: try MeshResource(from: mesh), materials: [material])
   }
   func update(_ a: Animal, _ time: Float, _ tint: V3) {
+    surface.injury = a.injury
     surface.pose(time, a.action, a.progress, a.bend)
     buffer.withUnsafeMutableBytes(bufferIndex: 0) { dst in
       surface.vertices.withUnsafeBytes { dst.copyMemory(from: $0) }
@@ -68,8 +69,23 @@ final class OceanRenderer {
   let camera = PerspectiveCamera()
   let library: MTLLibrary
   var skins = [Int: Skin]()
-  var food = [ModelEntity]()
-  var silt = [ModelEntity]()
+  var plankton: Plume?
+  var seeds: Plume?
+  var surf: Plume?
+  var wake = Wake()
+  var oceanFloor = ModelEntity()
+  var shell = ModelEntity()
+  var threat = ModelEntity()
+  var titans = [Titan: ModelEntity]()
+  var gardens = [Biome: Entity]()
+  var activeZone: Biome?
+  var displayedTitan: Titan?
+  var lastDepth: Float = -10
+  var precession: Float = 0
+  var lastScreen: Screen?
+  let waters: [V3] = [
+    [0.08, 0.87, 1], [0.44, 0.32, 1], [1, 0.18, 0.10], [0.15, 0.30, 0.59], [1, 0.65, 0.25],
+  ]
   var time: Float = 0
   var frame = 0
   var focus = V3.zero
@@ -93,10 +109,10 @@ final class OceanRenderer {
     root.addChild(camera)
     root.addChild(habitat)
     camera.camera.fieldOfViewInDegrees = 49
-    let floor = ModelEntity(
-      mesh: .generatePlane(width: 120, depth: 120), materials: [try paint("trench", .zero)])
-    floor.position.y = -4
-    root.addChild(floor)
+    oceanFloor = ModelEntity(
+      mesh: .generatePlane(width: 120, depth: 120), materials: [try paint("benthos", .zero)])
+    oceanFloor.position.y = -4
+    root.addChild(oceanFloor)
     for vent in World.vents {
       let hazard = try halo(3.55, [1, 0.08, 0.16, 1])
       hazard.position = [vent.x, -0.43, vent.y]
@@ -107,74 +123,96 @@ final class OceanRenderer {
     root.addChild(wave)
     shock.model = try halo(2, [0.65, 0.46, 1, 2]).model
     root.addChild(shock)
-    let dot = try halo(0.73, [0.62, 1, 0.22, 0.33])
-    for _ in 0..<100 {
-      let node = dot.clone(recursive: false)
-      food.append(node)
-      habitat.addChild(node)
-    }
-    let speck = try halo(0.085, [0.35, 0.83, 1, 0])
-    for _ in 0..<64 {
-      let node = speck.clone(recursive: false)
-      silt.append(node)
-      root.addChild(node)
-    }
-    // Rooted colonies share a single generated branching mesh.
-    var branches = [Tissue]()
-    for i in 0..<13 {
-      let a = Float(i) * 2.399
-      branches.append(
-        Tissue(
-          origin: [0, 0, 0], extent: [cos(a), 1.6 + sin(a * 4), sin(a)], width: 0.13,
-          thickness: 0.15, pigment: 2, phase: a))
-    }
-    let coral = Anatomy(parts: branches, detailed: false)
+    let dust = try Plume(136, material: paint("halo", [0.57, 0.94, 1, 0]))
+    let nutrients = try Plume(100, material: paint("halo", [0.63, 1, 0.20, 0.22]))
+    let trace = try Plume(184, material: paint("halo", [0.31, 0.94, 0.91, 0]))
+    root.addChild(dust.model)
+    habitat.addChild(nutrients.model)
+    root.addChild(trace.model)
+    plankton = dust
+    seeds = nutrients
+    surf = trace
+    shell = try sculpture(Seascape.cocoon(), "chrysalis", "openCyst", [0.2, 1.0, 0.83, 0])
+    shell.isEnabled = false
+    root.addChild(shell)
+    threat = try halo(2, [1, 0.20, 0.05, 1])
+    threat.isEnabled = false
+    habitat.addChild(threat)
+  }
+  func sculpture(_ mesh: Seascape, _ name: String, _ modifier: String, _ ink: SIMD4<Float>) throws
+    -> ModelEntity
+  {
     var desc = MeshDescriptor()
-    desc.positions = .init(coral.vertices.map(\.p))
-    desc.normals = .init(coral.vertices.map(\.n))
-    desc.textureCoordinates = .init(coral.vertices.map(\.uv))
-    desc.primitives = .triangles(coral.indices)
-    let reef = ModelEntity(
-      mesh: try .generate(from: [desc]),
-      materials: [try paint("chromatophore", [0.02, 0.15, 0.2, 0])])
-    for i in 0..<48 {
-      let node = reef.clone(recursive: false)
-      let a = Float(i) * 2.4
-      let r = sqrt(Float(i) + 1) * 3.35
-      node.position = [r * cos(a), -3.98, r * sin(a)]
-      habitat.addChild(node)
-    }
+    desc.positions = .init(mesh.vertices.map(\.p))
+    desc.normals = .init(mesh.vertices.map(\.n))
+    desc.textureCoordinates = .init(mesh.vertices.map(\.uv))
+    desc.primitives = .triangles(mesh.indices)
+    var m = try CustomMaterial(
+      surfaceShader: .init(named: name, in: library),
+      geometryModifier: .init(named: modifier, in: library), lightingModel: .unlit)
+    m.faceCulling = .none
+    m.custom.value = ink
+    if name == "chrysalis" { m.blending = .transparent(opacity: 1.0) }
+    return ModelEntity(mesh: try MeshResource.generate(from: [desc]), materials: [m])
+  }
+  func tint(_ node: ModelEntity, _ ink: SIMD4<Float>) {
+    guard var m = node.model?.materials.first as? CustomMaterial else { return }
+    m.custom.value = ink
+    node.model?.materials = [m]
   }
   func paint(_ name: String, _ value: SIMD4<Float>) throws -> CustomMaterial {
     var m = try CustomMaterial(
       surfaceShader: .init(named: name, in: library), lightingModel: .unlit)
     m.custom.value = value
-    if name != "trench" { m.blending = .transparent(opacity: 1.0) }
+    if name != "benthos" { m.blending = .transparent(opacity: 1.0) }
     return m
   }
   func halo(_ width: Float, _ color: SIMD4<Float>) throws -> ModelEntity {
     ModelEntity(
       mesh: .generatePlane(width: width, depth: width), materials: [try paint("halo", color)])
   }
-  func draw(_ world: World, mode: Screen, high: Bool, dt: Float, orbit: Float) throws {
-    time += dt
+  func draw(
+    _ world: World, mode: Screen, high: Bool, dt: Float, orbit: Float, magnification: Float = 1
+  ) throws {
+    let photo = mode == .photo
+    defer { lastScreen = mode }
+    if !photo { time += dt }
     frame += 1
     let hero = world.player
     let show = mode == .menu || mode == .genes || mode == .molt
     habitat.isEnabled = !show
     let center = V3(hero.pos.x, 0, hero.pos.y)
     let look = center + V3(hero.vel.x, 0, hero.vel.y) * 0.18
-    let desired = show ? 5.3 * hero.size : 8.6 + hero.dna[.antenna] * 1.3 + hero.size
-    zoom += (desired - zoom) * min(1, dt * 6)
+    let sea = world.ocean
+    let sight = sea.sight(for: hero.dna)
+    let pulse = mode == .molt ? sin(Float.pi * hero.progress) : 0
+    let desired: Float
+    if show {
+      desired = (5.28 - 0.44 * pulse) * hero.size
+    } else if photo {
+      desired = 5.8 * hero.size / min(2, max(0.6, magnification))
+    } else {
+      let speedPull = min(1.05, hero.vel.length * 0.09)
+      let danger: Float = sea.giant == nil ? 0 : 1.18
+      desired = 7.7 + hero.dna[.antenna] * 1.3 + hero.size + speedPull + danger
+    }
+    zoom += (desired - zoom) * (1 - exp(-dt * 5.7))
     let shift: Float = mode == .genes ? 0.53 : mode == .menu ? -0.5 : 0
-    let target = show ? center + V3(zoom * shift, 0, 0) : look
+    let target = show || photo ? center + V3(zoom * shift, 0, 0) : look
     if frame == 1 || simd_distance(focus, target) > 6 { focus = target }
-    focus += (target - focus) * min(1, dt * 7)
-    let shake = hero.action == .hit && !show ? sin(time * 85) * 0.09 : 0
-    camera.look(
-      at: focus, from: focus + V3(shake, zoom, zoom * (show ? 0.46 : 0.6)), relativeTo: nil)
+    focus += (target - focus) * (1 - exp(-dt * 8))
+    let shake =
+      hero.action == .hit && !show && !photo ? sin(time * 85) * 0.084 * (1 - hero.progress) : 0
+    let tilt: Float = photo ? 0.84 : show ? 0.46 + pulse * 0.32 : 0.6
+    precession = photo ? orbit : 0
+    let origin = V3(shake + sin(precession) * zoom * tilt, zoom, cos(precession) * zoom * tilt)
+    camera.look(at: focus, from: focus + origin, relativeTo: nil)
+    try scenery(sea, high: high)
+    for index in skins.keys.filter({ $0 >= world.animals.count }) {
+      skins.removeValue(forKey: index)?.model.removeFromParent()
+    }
     for (i, a) in world.animals.enumerated() {
-      if i != 0 && (show || (a.pos - hero.pos).length > hero.dna.sight + 2) {
+      if i != 0 && (show || (a.pos - hero.pos).length > sight + 0.7) {
         skins[i]?.model.isEnabled = false
         continue
       }
@@ -200,31 +238,34 @@ final class OceanRenderer {
       node.scale = V3(repeating: a.size * (birth ? 0.06 + 0.94 * sqrt(a.progress) : 1))
       let yaw = show ? orbit + sin(time * 0.68) * 0.41 : a.yaw
       node.orientation = simd_quatf(angle: yaw, axis: [0, 1, 0])
-      if i == 0 || (frame + i) % 2 == 0 || skin.last == -10 {
+      let skip = detailed ? 2 : high ? 3 : 2
+      if (lastScreen != mode || (!photo && (i == 0 || (frame + i) % skip == 0))) || skin.last == -10
+      {
         var pose = a
         if show && mode != .molt { pose.action = .idle }
         skin.update(pose, time + Float(i), colors[a.kind.rawValue])
       }
     }
+    shell.isEnabled = mode == .molt
+    if shell.isEnabled {
+      shell.position = center
+      shell.scale = V3(repeating: hero.size * (0.88 + 0.12 * pulse))
+      shell.orientation = simd_quatf(angle: orbit + sin(time * 0.68) * 0.41, axis: [0, 1, 0])
+      tint(shell, [0.31, 1, 0.87, hero.progress])
+    }
     let electric = hero.action == .bite && hero.dna[.volt] > 0
-    wave.isEnabled = (hero.action == .bite && !electric) || hero.action == .molt
-    shock.isEnabled = electric
+    wave.isEnabled = (!show && hero.action == .bite && !electric) || mode == .molt
+    shock.isEnabled = electric && !show
     wave.position = center + [0, -0.1, 0]
     wave.scale = V3(repeating: hero.progress * (hero.dna.reach + hero.dna[.volt] * 0.81))
     shock.position = wave.position
     shock.scale = wave.scale
-    for (i, p) in world.food.enumerated() where i < food.count {
-      let node = food[i]
-      node.isEnabled = (p - hero.pos).length < hero.dna.sight
-      if node.isEnabled { node.position = [p.x, 0.14 * sin(time + Float(i)), p.y] }
+    if !show {
+      for p in world.food where (p - hero.pos).length < sight {
+        seeds?.add([p.x, 0.125 * sin(time + p.x), p.y], 0.37)
+      }
     }
-    for (i, node) in silt.enumerated() {
-      node.isEnabled = high || i < 22
-      if !node.isEnabled { continue }
-      let f = Float(i)
-      let pos = V(sin(53 * f) * 10, cos(19 * f) * 6)
-      let drift = world.current(hero.pos) * sin(time * 0.47 + f)
-      node.position = focus + V3(pos.x + drift.x, 1.8 * sin(f + time * 0.26), pos.y + drift.y)
-    }
+    seeds?.submit()
+    particles(world, dt: dt, mode: mode, high: high, center: center)
   }
 }

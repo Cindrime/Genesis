@@ -1,0 +1,17 @@
+# La colonna d’acqua
+
+Il renderer mantiene l’origine locale sul piano di nuoto. Il fondale fisico sta quattro unità sotto al giocatore. La profondità della simulazione cambia flora, tinta, assorbimento e distanza visibile. La camera segue l’eroe, anticipa la direzione di nuoto e allarga l’inquadratura in presenza di un titano. In modalità foto il tempo della simulazione e la posa dei corpi si fermano. Il trascinamento determina l’orbita e l’ingrandimento è limitato a 0,6–2×. Il tempo dei materiali Metal continua a scorrere.
+
+## Geometrie e materiali
+
+- Le colonie, la crisalide e le sagome giganti usano griglie parametriche in Core/Seascape.swift. Due differenze finite in coordinate locali determinano le normali. Gli shader in App/Abyssal.metal deformano i vertici in base all’altezza o alla posizione lungo il corpo.
+- La crisalide avvolge la creatura con undici foglie elicoidali. A metà trasformazione le estremità si aprono e le particelle si allontanano dal nucleo. Durante il cambio di anatomia le nuove parti germogliano alla radice.
+- Le colonie usano una risorsa condivisa per bioma. In profondità il profilo cambia dai calici ai camini, agli steli filiformi, fino alle coppe. Vengono disabilitate le colonie lontane.
+- Il Leviatano ha nove piastre successive e mandibole ricurve. La Madre delle Spore ha una campana ondulata con diciotto filamenti. Il Divoratore è un imbuto a tredici lame. L’Antico porta ventuno cuspidi su un mantello frastagliato. La posizione segue il percorso del simulatore e la tinta varia durante l'impulso. Un anello avverte del pericolo attorno ai titani ostili.
+- App/Plume.swift raggruppa i punti luminosi in tre buffer LowLevelMesh riutilizzati, dedicati rispettivamente al particolato, alle risorse e alle reazioni. In modalità ridotta il numero di punti in sospensione scende da 132 a 42, quello della muta da 146 a 66. La scia campiona le posizioni reali del giocatore a circa 30 Hz, con una coda di 18 punti. Il livello di dettaglio delle altre creature usa due soglie distinte in avvicinamento e allontanamento.
+
+## Verifiche
+
+`swift test --filter SeascapeTests` controlla indici, dimensioni, normali, chiusura numerica del dominio UV, assenza di facce degeneri, profili distinti, dimensioni della scia e salto di posizione. Il controllo riguarda la geometria generata sulla CPU prima dei modificatori Metal.
+
+Su iPhone occorre eseguire una discesa in tutti i biomi, controllare la transizione tra profili di dettaglio, l'occlusione del giocatore durante la muta e la corrispondenza tra bordo di pericolo e raggio reale. Provare le estremità dello zoom e la rotazione in modalità foto. Verificare anche la compilazione dei materiali personalizzati, l’ordinamento delle superfici trasparenti, il primo ingresso nei biomi e il costo dei caricamenti dei buffer con Metal System Trace. Non sono disponibili misure di prestazione su dispositivo.
