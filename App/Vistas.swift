@@ -68,7 +68,7 @@ extension OceanRenderer {
     threat.scale = V3(repeating: g.fieldRadius)
   }
 
-  func particles(_ world: World, dt: Float, mode: Screen, high: Bool, center: V3) {
+  func particles(_ world: World, batch: PoseBatch, dt: Float, mode: Screen, high: Bool, center: V3) {
     let hero = world.player
     let flow = world.current(hero.pos)
     let phase = hero.progress
@@ -82,7 +82,7 @@ extension OceanRenderer {
       let p = focus + V3(x + offset.x, y, z + offset.y)
       plankton?.add(p, 0.041 + 0.025 * sin(2 * time + f))
     }
-    plankton?.submit()
+    plankton?.submit(batch)
     if mode == .molt {
       wake.reset()
       let burst = max(0, (phase - 0.51) / 0.49)
@@ -146,6 +146,6 @@ extension OceanRenderer {
     } else {
       wake.reset()
     }
-    surf?.submit()
+    surf?.submit(batch)
   }
 }

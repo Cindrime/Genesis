@@ -2,6 +2,64 @@ import Metal
 import RealityKit
 import UIKit
 
+/// Keep each posed surface immutable until Metal finishes consuming its upload.
+/// RealityKit owns the destination and fences its use on the same command buffer.
+/// Staging is private to each surface and bounded to three reusable copies.
+@MainActor
+final class PoseUpload {
+  private var ring: [(bytes: MTLBuffer, last: MTLCommandBuffer)] = []
+
+  func copy(_ vertices: [Vertex], to mesh: LowLevelMesh, in batch: PoseBatch) {
+    vertices.withUnsafeBytes { bytes in
+      guard let src = bytes.baseAddress, bytes.count > 0 else { return }
+      if let command = batch.command, let blit = batch.blit,
+        let staging = checkout(bytes.count, command)
+      {
+        staging.contents().copyMemory(from: src, byteCount: bytes.count)
+        let target = mesh.replace(bufferIndex: 0, using: command)
+        blit.copy(from: staging, sourceOffset: 0, to: target, destinationOffset: 0,
+                  size: bytes.count)
+      } else {
+        // Allocation pressure or a slow GPU must not stall a new topology.
+        mesh.withUnsafeMutableBytes(bufferIndex: 0) { $0.copyMemory(from: bytes) }
+      }
+    }
+  }
+
+  private func checkout(_ length: Int, _ command: MTLCommandBuffer) -> MTLBuffer? {
+    if let slot = ring.firstIndex(where: { entry in
+      let status = entry.last.status
+      return status == .completed || status == .error
+    }) {
+      ring[slot].last = command
+      return ring[slot].bytes
+    }
+    guard let ptr = command.device.makeBuffer(length: length, options: .storageModeShared)
+    else { return nil }
+    // A retained-reference command keeps overflow bytes alive until completion.
+    if ring.count < 3 { ring.append((ptr, command)) }
+    return ptr
+  }
+}
+
+@MainActor
+final class PoseBatch {
+  let command: MTLCommandBuffer?
+  let blit: MTLBlitCommandEncoder?
+
+  init(_ queue: MTLCommandQueue?) {
+    let submission = queue?.makeCommandBuffer()
+    submission?.label = "Genesis · superfici"
+    command = submission
+    blit = submission?.makeBlitCommandEncoder()
+  }
+
+  func finish() {
+    blit?.endEncoding()
+    command?.commit()
+  }
+}
+
 @MainActor
 final class Skin {
   let dna: DNA
@@ -11,6 +69,7 @@ final class Skin {
   let buffer: LowLevelMesh
   let model: ModelEntity
   var material: CustomMaterial
+  private let upload = PoseUpload()
   private var forming = false
   init(_ dna: DNA, _ high: Bool, _ material: CustomMaterial, _ imprint: Gene?) throws {
     self.imprint = imprint
@@ -46,12 +105,10 @@ final class Skin {
     ])
     model = ModelEntity(mesh: try MeshResource(from: mesh), materials: [material])
   }
-  func update(_ a: Animal, _ time: Float) {
+  func update(_ a: Animal, _ time: Float, _ batch: PoseBatch) {
     surface.injury = a.injury
     surface.pose(time, a.action, a.progress, a.bend)
-    buffer.withUnsafeMutableBytes(bufferIndex: 0) { dst in
-      surface.vertices.withUnsafeBytes { dst.copyMemory(from: $0) }
-    }
+    upload.copy(surface.vertices, to: buffer, in: batch)
     // Resolve the organism before transparent petals and shock waves can occlude it.
     let withinPetals = a.transforming && a.progress < 0.9
     if forming != withinPetals {
@@ -74,6 +131,7 @@ final class OceanRenderer {
   }
   let camera = PerspectiveCamera()
   let library: MTLLibrary
+  private let uploads: MTLCommandQueue?
   var skins = [Int: Skin]()
   private var windows = [SkinWindow]()
   private var lastHigh: Bool?
@@ -127,6 +185,7 @@ final class OceanRenderer {
       throw Failure.noLibrary
     }
     library = lib
+    uploads = lib.device.makeCommandQueue()
     view.environment.background = .color(UIColor(red: 0.01, green: 0.05, blue: 0.12, alpha: 1))
     view.renderOptions.insert(.disableMotionBlur)
     view.scene.addAnchor(root)
@@ -301,6 +360,8 @@ final class OceanRenderer {
     } else {
       barbs.isEnabled = false
     }
+    let batch = PoseBatch(uploads)
+    defer { batch.finish() }
     while windows.count > world.animals.count {
       windows.removeLast()
       skins.removeValue(forKey: windows.count)?.model.removeFromParent()
@@ -347,7 +408,7 @@ final class OceanRenderer {
         var pose = a
         if show && !a.transforming { pose.action = .idle }
         if i == 0 { skin.surface.grasp = show ? nil : world.grasp(at: time) }
-        skin.update(pose, time + Float(i))
+        skin.update(pose, time + Float(i), batch)
       }
     }
     shell.isEnabled = changing && hero.progress < 0.9
@@ -374,13 +435,13 @@ final class OceanRenderer {
         seeds?.add([p.x, 0.125 * sin(time + p.x), p.y], 0.37)
       }
     }
-    seeds?.submit()
+    seeds?.submit(batch)
     if mode == .swim, guidance, let goal = world.seedGuide {
       beacon.isEnabled = true
       beacon.position = [goal.point.x, 0.125 * sin(time + goal.point.x), goal.point.y]
     } else {
       beacon.isEnabled = false
     }
-    particles(world, dt: dt, mode: mode, high: high, center: center)
+    particles(world, batch: batch, dt: dt, mode: mode, high: high, center: center)
   }
 }

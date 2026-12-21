@@ -56,13 +56,12 @@ final class Plume {
     verts[cursor + 3].p = p + V3(-r, 0, -r)
     cursor += 4
   }
-  func submit() {
+  private let upload = PoseUpload()
+  func submit(_ batch: PoseBatch) {
     model.isEnabled = cursor > 0
     guard cursor > 0 else { return }
     for i in cursor..<verts.count { verts[i].p = .zero }
-    buffer.withUnsafeMutableBytes(bufferIndex: 0) { dst in
-      verts.withUnsafeBytes { dst.copyMemory(from: $0) }
-    }
+    upload.copy(verts, to: buffer, in: batch)
     cursor = 0
   }
 }
