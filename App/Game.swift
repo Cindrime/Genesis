@@ -195,6 +195,9 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
         accumulator += dt
       #endif
       while accumulator >= 1 / 60 {
+        #if DEBUG && targetEnvironment(simulator)
+          check?.steer(self)
+        #endif
         let previousFinish = world.homecoming
         for event in world.step(input) { synth.play(event, audio: audio, haptic: haptics) }
         if previousFinish == nil, world.homecoming != nil { save() }

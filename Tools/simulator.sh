@@ -17,7 +17,7 @@ xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/G
 container=$(xcrun simctl get_app_container "$phone" "$app" data)
 if [[ "${1:-}" == "--contact" ]]; then
   xcrun simctl launch "$phone" "$app" --genesis-check --contact-check
-  stages=(contactSetup forestContact deepContact sector evaded approach burn headOn flank counterLoss)
+  stages=(contactSetup forestContact deepContact struck sector evaded approach burn headOn flank counterLoss)
 elif [[ "${1:-}" == "--fins" ]]; then
   xcrun simctl launch "$phone" "$app" --genesis-check --fin-check
   stages=(compare before half jet jetSwim sail sailSwim bud restored growing lastMolt mature)

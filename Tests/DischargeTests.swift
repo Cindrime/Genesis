@@ -89,3 +89,28 @@ final class DischargeTests: XCTestCase {
     XCTAssertGreaterThan(w.animals[1].cooldown, 1)
   }
 }
+
+extension DischargeTests {
+  func testLateralDashWorksThroughoutWarningAtStartingRange() {
+    // Includes the gap between escaping by distance and late dash immunity.
+    for delay in 0..<33 {
+      for side: Float in [-1, 1] {
+        var w = attack()
+        for tick in 0..<33 {
+          _ = w.step(Input(move: tick < delay ? .zero : [side, 0], dash: tick == delay))
+        }
+        XCTAssertEqual(w.player.hp, 100, "delay \(delay), side \(side)")
+        XCTAssertGreaterThan(w.animals[1].cooldown, 1)
+      }
+    }
+  }
+
+  func testBoltHasTwoNarrowEdgesAndRejectsOppositeBearing() {
+    let bolt = Discharge(axis: [0, 1])
+    for sign: Float in [-1, 1] {
+      XCTAssertTrue(bolt.covers([0.14 * sign, 1]))
+      XCTAssertFalse(bolt.covers([0.15 * sign, 1]))
+    }
+    XCTAssertFalse(bolt.covers([0, -1]))
+  }
+}

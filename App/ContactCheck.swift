@@ -3,7 +3,7 @@
 
   @MainActor enum ContactCheck {
     static let stages = [
-      "contactSetup", "forestContact", "deepContact", "sector", "evaded", "approach", "burn",
+      "contactSetup", "forestContact", "deepContact", "struck", "sector", "evaded", "approach", "burn",
       "headOn", "flank",
       "counterLoss",
     ]
@@ -11,7 +11,7 @@
       switch stage {
       case "contactSetup": PopulationCheck.prepare(game, depth: 48)
       case "forestContact": PopulationCheck.prepare(game, depth: 132)
-      case "deepContact":
+      case "deepContact", "struck":
         var w = World(seed: 55)
         w.tick = 605
         w.clock = Float(w.tick) / 60
@@ -21,9 +21,6 @@
         w.predate(1, dt: 1 / 60)
         game.world = w
         game.start(fresh: false)
-      case "sector":
-        game.input.move = [1, 0]
-        game.input.dash = true
       case "evaded", "approach", "burn", "headOn":
         var w = World(seed: 2026)
         w.animals = [w.player]
@@ -54,6 +51,7 @@
       case "forestContact", "deepContact":
         return game.screen == .photo && w.tick == 1800
           && w.ocean.depth == (stage == "forestContact" ? 48 : 132)
+      case "struck": return (83...85).contains(w.player.hp) && w.animals[1].cooldown > 0
       case "sector": return w.incoming == 1 && w.player.hp == 100
       case "evaded":
         return w.incoming == nil && w.player.hp == 100 && w.animals[1].cooldown > 0

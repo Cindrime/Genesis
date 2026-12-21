@@ -4,7 +4,7 @@ import Foundation
 /// Its centre still drifts with momentum and the local current.
 struct Discharge: Codable, Equatable {
   static let duration: Float = 0.55
-  static let cosine: Float = 0.70
+  static let cosine: Float = 0.99
   let axis: V
   var left: Float = duration
 
