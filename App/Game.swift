@@ -13,7 +13,10 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
   #endif
   @Published var journalPage = JournalPage.life
   @Published var screen = Screen.menu {
-    didSet { if screen != .genes { illustration = nil } }
+    didSet {
+      if screen != .genes { illustration = nil }
+      if oldValue == .photo && screen != .photo { cancelCapture() }
+    }
   }
   @Published var study = MutationStudy(DNA()) {
     didSet { illustration = screen == .genes ? study.projection(of: world) : nil }
@@ -48,7 +51,10 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
   }
   @Published var magnification: Float = 1
   @Published private(set) var exposure: URL?
-  @Published private(set) var capturing = false
+  @Published var photoGuides = true
+  @Published private var shot = PhotoRequest()
+  private let photoVault = PhotoVault()
+  var capturing: Bool { shot.busy }
   @Published private(set) var mutation: Gene?
   var input = Input()
   var orbit: Float = 0
@@ -63,6 +69,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
   private let file = URL.documentsDirectory.appending(path: "ocean-v1.json")
   override init() {
     super.init()
+    photoVault.prune()
     if let data = try? Data(contentsOf: file), let run = Archive.restore(data), !run.dead {
       saved = true
       world = run
@@ -84,6 +91,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
   }
   func detach(_ target: ARView) {
     guard view === target else { return }
+    cancelCapture()
     link?.invalidate()
     link = nil
     renderer = nil
@@ -118,6 +126,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
     synth.stop()
   }
   func pause() {
+    cancelCapture()
     if screen == .swim || screen == .genes || screen == .molt {
       suspendControls()
       journalPage = .life
@@ -135,28 +144,39 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo }
   }
   func photo() {
     suspendControls()
+    cancelCapture()
     exposure = nil
-    magnification = 1
-    orbit = 0
+    photoGuides = true
+    resetPhoto()
     screen = .photo
   }
+  func resetPhoto() {
+    orbit = 0
+    magnification = 1
+  }
+  func framePhoto(_ pose: PhotoPose) {
+    let lens = pose.lens(heading: world.player.yaw)
+    orbit = lens.orbit
+    magnification = lens.zoom
+  }
+  func cancelCapture() {
+    if capturing { shot.cancel() }
+  }
   func capture() {
-    guard screen == .photo, !capturing, let view else { return }
-    capturing = true
+    guard screen == .photo, let view, let ticket = shot.begin() else { return }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+      guard let self, self.capturing, self.shot.finish(ticket) else { return }
+      self.error = "Scatto non disponibile. Riprova."
+    }
     view.snapshot(saveToHDR: false) { [weak self] image in
       Task { @MainActor in
-        guard let self else { return }
-        self.capturing = false
-        guard self.screen == .photo else { return }
+        guard let self, self.screen == .photo, self.shot.finish(ticket) else { return }
         guard let bits = image?.jpegData(compressionQuality: 0.96) else {
           self.error = "Scatto non disponibile. Riprova."
           return
         }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(
-          "Genesis-\(UUID().uuidString).jpg")
         do {
-          try bits.write(to: url, options: .atomic)
-          self.exposure = url
+          self.exposure = try self.photoVault.store(bits, token: ticket)
         } catch { self.error = error.localizedDescription }
       }
     }

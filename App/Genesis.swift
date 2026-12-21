@@ -121,35 +121,3 @@ struct Console: View {
     }.padding(24).lagoonPanel()
   }
 }
-
-struct PhotoConsole: View {
-  @ObservedObject var game: Game
-  @State private var previous: Float = 0
-  var body: some View {
-    ZStack {
-      Color.clear.contentShape(Rectangle()).gesture(
-        DragGesture().onChanged { game.orbit = previous + Float($0.translation.width) * 0.012 }
-          .onEnded { _ in previous = game.orbit })
-      VStack {
-        HStack {
-          Button("Pausa") { game.screen = .pause }
-          Spacer()
-          if let file = game.exposure {
-            ShareLink(item: file) { Label("Esporta scatto", systemImage: "square.and.arrow.up") }
-          }
-        }
-        Spacer()
-        HStack(spacing: 20) {
-          Text("Trascina per ruotare").font(.caption)
-          Slider(value: $game.magnification, in: 0.6...2).frame(maxWidth: 200).accessibilityLabel(
-            "Zoom")
-          Button {
-            game.capture()
-          } label: {
-            Label(game.capturing ? "Scatto…" : "Scatta", systemImage: "camera.fill")
-          }.buttonStyle(Glass(active: true)).disabled(game.capturing)
-        }
-      }.padding(12)
-    }
-  }
-}
