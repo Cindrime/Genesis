@@ -9,3 +9,17 @@ Il controllo dell’app durante il caricamento è indipendente. Usa la scena Rea
 ## Estratto della muta
 
 `python3 Tools/ColdLaunch/clip.py DerivedData/Checks/Recovery.mp4 estratto.mp4` individua i periodi di attività nel filmato originale del simulatore e accorcia le attese di acquisizione. Il percorso di uscita deve essere libero. La procedura riporta in secondi gli intervalli mantenuti. Ruota la ripresa in orizzontale, la riduce a 1560 × 720 e la ricodifica in H.264 senza audio. Controllare le transizioni a vista prima di conservare un estratto. La frequenza del file esportato è una proprietà della codifica video.
+
+## Continuità della muta
+
+`python3 Tools/ColdLaunch/continuity.py Media/Candidate/Recovery.mp4` legge tutti i fotogrammi della sequenza di recupero con Ali di marea. Accetta anche la registrazione verticale grezza Recovery.mp4 del simulatore. Verifica che il numero di immagini decodificate coincida con quello dichiarato nel contenitore. Per la sola analisi ignora gli intervalli temporali originali.
+
+Il controllo riduce l’immagine orizzontale a 312 × 144, ritaglia una regione di 162 × 86 a partire da (89, 32) e applica il criterio di luminosità della prima immersione. Segnala ogni fotogramma con meno di 50 pixel luminosi. La tinta di Apice varia con la corona e il filtro per la membrana iniziale non è adatto. Il test è specifico per questa registrazione e questa corona. I fotogrammi sono numerati da zero. L’onda, i petali e altre creature possono coprire un’assenza. Esaminare a vista il passaggio anche se il conteggio supera la soglia.
+
+Controlli negativi riproducibili nell’archivio Git. L’estratto b3bc9b9 segnala 169 e 170 su 273. La registrazione originale di 339b53f segnala 893 e 894 su 1.209.
+
+```sh
+work=$(mktemp -d)
+git show b3bc9b9:Media/Candidate/Recovery.mp4 > "$work/prima.mp4"
+python3 Tools/ColdLaunch/continuity.py "$work/prima.mp4"
+```
