@@ -21,7 +21,8 @@ concurrency:
 jobs:
   verify:
     if: github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
-    runs-on: macos-15
+    # Compile iPhoneOS and the simulator independently of ARM runner availability.
+    runs-on: ${{ contains(github.event.head_commit.message, '[intel-build]') && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
