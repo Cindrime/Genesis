@@ -61,7 +61,7 @@
             if plane {
               model = ModelEntity(mesh: .generatePlane(width: 2, depth: 2), materials: [material])
             } else {
-              material.blending = .transparent(opacity: 1)
+              material.blending = .transparent(opacity: 1.0)
               let skin = try Skin(DNA(), true, material, nil)
               let batch = PoseBatch(nil)
               skin.update(World(seed: 71).player, 0.3, batch)
