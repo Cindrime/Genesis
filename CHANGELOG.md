@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## 1.9.0 · build 19 · Camera oscura e idrofono
+
+Ruota l’organismo nel menu. In Fotocamera trascina in verticale per inclinare, cambia l’inquadratura e sviluppa una copia dello scatto. La scena sonora segue il bioma, la direzione degli inseguitori e il transito delle larve. [Menu e fotografia](Docs/CINEMA.md) · [Ascolta il montaggio stereo](Media/Awakening/Hydrophone.m4a).
+
 ## 1.8.0 · build 18 · Province
 
 Quattro territori ospitano popolazioni locali. Segui nella carta le fioriture e le zone sbiancate. La perdita di una stirpe endemica permane anche se la specie continua a vivere altrove. [Guida alle province](Docs/PROVINCES.md).

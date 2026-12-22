@@ -1,5 +1,9 @@
 # Architettura
 
+## Camera oscura e idrofono · 1.9.0
+
+TitleStage anima la rosetta. FilmRecipe descrive la resa dei colori e l’area di fuoco. FilmSession prepara una prova e un JPEG alla risoluzione di partenza, con annullamento dei calcoli precedenti. Hydrophone prepara il mix direzionale e attenua i fondali durante gli avvisi. [Note audio](Docs/HYDROPHONE.md).
+
 ## Province · 1.8.0
 
 Provinces memorizza lo stato locale e i passaggi degli eventi ambientali. ProvinceStage e ProvinceMap condividono la posizione dei territori. La persistenza delle perdite viene verificata con salvataggi e ricariche.

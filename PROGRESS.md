@@ -1,5 +1,11 @@
 # Stato di ripresa · Genesis
 
+## 1.9.0 · build 19 · Camera oscura e idrofono
+
+260 XCTest Debug e 259 Release superati su Linux. Generato un montaggio audio dimostrativo di 30 secondi con il banco Swift. La [prova Apple](https://github.com/Cindrime/Genesis/actions/runs/50946731591) include menu, obiettivo, pixel della stampa e quattro scenari audio.
+
+Ultima integrazione prevista, la riva di Awakening. Verificare su simulatore l’esportazione JPEG, le riprese e le regressioni precedenti.
+
 ## 1.8.0 · build 18 · Province
 
 250 XCTest Debug e 249 Release superati su Linux. Parsing dei sorgenti Swift con destinazione simulatore Intel riuscito. Resta da controllare la prova Apple del capitolo 18.
