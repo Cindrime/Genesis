@@ -8,7 +8,7 @@ struct Input {
   var dive: Float = 0
   var charge = false
 }
-struct World: Codable {
+struct World: Codable, Sendable {
   var shore: Shore?
   var dormantShore: Shore?
   var regions: ProvinceLedger?

@@ -64,7 +64,7 @@
       case "focusProof":
         guard let plate = game.plate else { throw Failure.source }
         var recipe = FilmRecipe(tone: .silver, ev: 0.72, softness: 0.86)
-        recipe.focus([2.0 / 3.0, 0.5])
+        recipe.focus([Float(2) / 3, 0.5])
         plate.recipe = recipe
       case "silverPrint":
         game.plate?.printImage()

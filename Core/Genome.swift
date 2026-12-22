@@ -126,7 +126,7 @@ enum Synthesis: Int, CaseIterable, Hashable {
 
 /// Save only the purchase ledger. Derive fast lookup, anatomy and bonuses from it,
 /// so a corrupt or older archive cannot inject an inconsistent stat multiplier.
-final class Genome: Codable, Hashable {
+final class Genome: Codable, Hashable, Sendable {
   struct Graft: Codable, Hashable {
     let trait: Trait
     let after: Int
