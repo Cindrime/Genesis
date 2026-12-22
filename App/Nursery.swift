@@ -89,7 +89,7 @@ struct Nursery: View {
         ), presenting: confirm
       ) { id in
         if let product = store.products[id] {
-          Button("Acquista · " + product.displayPrice) { Task { await store.buy(id) } }
+          Button("Conferma · " + product.displayPrice) { Task { await store.buy(id) } }
         }
         Button("Annulla", role: .cancel) {}
       } message: { id in

@@ -37,12 +37,24 @@ struct Console: View {
   @StateObject private var game = Game()
   @Environment(\.scenePhase) private var lifecycle
   @State private var replace = false
+  @State private var mountOcean = false
+  // Local purchase tests exercise the real paused shop in isolation.
+  // Full game startup, 3D preview and joystick are tested separately.
+  private var storeTest: Bool {
+    #if targetEnvironment(simulator)
+      ProcessInfo.processInfo.arguments.contains("--local-cultures")
+    #else
+      false
+    #endif
+  }
   private var w: World { game.world }
   private var dna: DNA { w.player.dna }
   var body: some View {
     ZStack {
       Color.black.ignoresSafeArea()
-      OceanView(game: game).ignoresSafeArea().allowsHitTesting(false)
+      if mountOcean {
+        OceanView(game: game).ignoresSafeArea().allowsHitTesting(false)
+      }
       if game.nursery {
         Nursery(game: game, store: game.store)
       } else {
@@ -84,6 +96,16 @@ struct Console: View {
     .preferredColorScheme(.dark).statusBarHidden()
     .persistentSystemOverlays(.hidden)
     .buttonStyle(Glass())
+    .task {
+      if storeTest {
+        game.screen = .pause
+        game.nursery = true
+      } else {
+        // Commit the first SwiftUI frame before asking ARView to initialize Metal.
+        do { try await Task.sleep(for: .milliseconds(120)) } catch { return }
+        mountOcean = true
+      }
+    }
     .task { await game.store.listen() }
     .onChange(of: lifecycle) { _, phase in
       if phase != .active { game.pause() } else { Task { await game.store.reconcile() } }

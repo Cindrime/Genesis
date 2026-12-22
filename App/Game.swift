@@ -74,7 +74,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
   @Published var audio = !UserDefaults.standard.bool(forKey: "mute") {
     didSet {
       UserDefaults.standard.set(!audio, forKey: "mute")
-      if !audio { synth.stop() }
+      if !audio { activeSynth?.stop() }
     }
   }
   @Published var scoreVolume =
@@ -116,7 +116,19 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
     launch = .warming
   }
   func proceed() { launch = .ready }
-  private let synth = Synth()
+  // The title and StoreKit can present before constructing the audio graph.
+  // Stop operations must not start an engine just to silence an idle menu.
+  private var activeSynth: Synth?
+  private var synth: Synth {
+    if let activeSynth { return activeSynth }
+    let engine = Synth()
+    engine.onOutputSuspended = { [weak self] in
+      guard let self, self.audio, [.swim, .molt, .genes].contains(self.screen) else { return }
+      self.pause()
+    }
+    activeSynth = engine
+    return engine
+  }
   #if DEBUG && targetEnvironment(simulator)
     var hydrophoneForCheck: (AcousticMix, Int, Int) { synth.hydrophoneForCheck }
   #endif
@@ -131,10 +143,6 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
   @Published private(set) var loadFailure: SaveSlot.Failure?
   override init() {
     super.init()
-    synth.onOutputSuspended = { [weak self] in
-      guard let self, self.audio, [.swim, .molt, .genes].contains(self.screen) else { return }
-      self.pause()
-    }
     photoVault.prune()
     switch slot.load() {
     case .missing, .ended: return
@@ -186,7 +194,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
     link = nil
     light.reset()
     renderer = nil
-    synth.stop()
+    activeSynth?.stop()
   }
   private func acknowledge(_ mirrored: Bool) {
     if !mirrored { error = "Partita salvata senza copia di sicurezza. Verifica lo spazio libero." }
@@ -242,7 +250,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
   private func suspendControls() {
     input = Input()
     world.cancelCharge()
-    synth.stop()
+    activeSynth?.stop()
   }
   func trimHidden() { renderer?.trimHidden() }
   func pause() {
@@ -256,7 +264,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
       screen = world.dead ? .lost : .pause
       save()
     }
-    synth.stop()
+    activeSynth?.stop()
   }
   func gallery() {
     guard screen == .pause, world.ancestor(world.history.count) != nil else { return }

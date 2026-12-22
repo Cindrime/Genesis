@@ -15,7 +15,10 @@
       func press(_ id: String) {
         let b = app.buttons[id].firstMatch
         XCTAssertTrue(b.waitForExistence(timeout: 45), id)
-        if !b.isHittable { app.swipeUp() }
+        let scroll = app.scrollViews.firstMatch
+        if !b.isHittable && scroll.exists {
+          if b.frame.minY < scroll.frame.minY { scroll.swipeDown() } else { scroll.swipeUp() }
+        }
         b.tap()
       }
       func photo(_ name: String) {
@@ -26,29 +29,22 @@
       }
       let owned = app.descendants(matching: .any)["owned"].firstMatch
       app.launch()
-      press("shop")
-      press("aurora")
-      Thread.sleep(forTimeInterval: 1)
-      photo("Livrea")
       press("culture-1")
       press("culture-2")
       press("culture-0")
       photo("Shop")
       press("buy")
-      let accept = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Acquista' AND identifier != 'buy'")).firstMatch
+      let accept = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Conferma'")).firstMatch
       XCTAssertTrue(accept.waitForExistence(timeout: 10))
       accept.tap()
       XCTAssertTrue(owned.waitForExistence(timeout: 25))
       photo("AcquistoLocale")
       app.terminate()
       app.launch()
-      press("shop")
       XCTAssertTrue(owned.waitForExistence(timeout: 25))
       press("restore")
       XCTAssertTrue(app.staticTexts["Acquisti ripristinati."].waitForExistence(timeout: 20))
       press("shop-exit")
-      press("menu-new")
-      press("swim-pause")
       press("grow")
       press("starter")
       XCTAssertTrue(app.staticTexts["Assimilata · +6 massa"].waitForExistence(timeout: 5))
@@ -71,9 +67,11 @@
       XCTAssertTrue(app.staticTexts["Assimilata · +9 massa"].waitForExistence(timeout: 6))
       XCTAssertFalse(app.buttons["claim"].exists)
       photo("Resa")
+      XCTAssertTrue(owned.waitForExistence(timeout: 10))
       let payment = try XCTUnwrap(session.allTransactions().first)
       try session.refundTransaction(identifier: payment.identifier)
       XCTAssertTrue(owned.waitForNonExistence(timeout: 20))
+      XCTAssertTrue(app.buttons["buy"].waitForExistence(timeout: 10))
       photo("Revoca")
     }
   }

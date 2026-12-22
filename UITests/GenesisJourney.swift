@@ -24,6 +24,11 @@ final class GenesisJourney: XCTestCase {
       XCUIDevice.shared.orientation = .landscapeLeft
       Thread.sleep(forTimeInterval: 1)
       capture("01-Menu")
+      button("shop").tap()
+      button("aurora").tap()
+      Thread.sleep(forTimeInterval: 1)
+      capture("MantlePreview")
+      button("shop-exit").tap()
       newLife.tap()
       let pause = button("swim-pause")
       let stick = app.descendants(matching: .any)["swim-stick"].firstMatch
