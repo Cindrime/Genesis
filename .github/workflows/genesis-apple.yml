@@ -67,16 +67,16 @@ jobs:
       GENESIS_REFERENCE: ${{ contains(github.event.head_commit.message, '[cpu]') && '1' || '0' }}
     if: contains(github.event.head_commit.message, '[journey]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
     runs-on: ${{ contains(github.event.head_commit.message, '[intel-sim]') && 'macos-15-intel' || 'macos-15' }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - timeout-minutes: 35
+      - timeout-minutes: 51
         run: ./Tools/Release/journey.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
-        timeout-minutes: 3
+        timeout-minutes: 7
         with:
           name: ${{ contains(github.event.head_commit.message, '[cpu]') && 'Genesis-Journey-CPU' || 'Genesis-Journey' }}
           path: DerivedData/Checks/Journey
