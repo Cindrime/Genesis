@@ -96,7 +96,8 @@
       }
       press("culture-0")
       XCTAssertFalse(owned.exists)
-      XCTAssertTrue(app.staticTexts["Biomassa  23"].waitForExistence(timeout: 8))
+      let total = NSPredicate(format: "label MATCHES %@", "Biomassa +23")
+      XCTAssertTrue(app.staticTexts.matching(total).firstMatch.waitForExistence(timeout: 8))
     }
   }
 #endif
