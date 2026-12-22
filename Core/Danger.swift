@@ -5,12 +5,16 @@ enum Defeat: Codable, Equatable {
   case counter(Species)
   case titan(Titan)
   case exhaustion, heat, pressure, vent, poison
+  case suffocation, acid, resonance
 
   var label: String {
     switch self {
     case let .attack(kind): return "Attacco · " + kind.displayName
     case let .counter(kind): return "Spine · " + kind.displayName
     case let .titan(kind): return kind.name
+    case .suffocation: return "Asfissia"
+    case .acid: return "Corrosione"
+    case .resonance: return "Onda dell’Alfa"
     case .exhaustion: return "Energia esaurita"
     case .heat: return "Calore estremo"
     case .pressure: return "Pressione critica"
@@ -25,6 +29,9 @@ enum Defeat: Codable, Equatable {
     case .attack: return "Scatta di lato prima che il predatore si avvicini."
     case .titan(.devourer): return "Lascia la scia prima dell’affondo."
     case .titan: return "Tieni il nucleo fuori dal cerchio del titano."
+    case .suffocation: return "Segui la freccia verso una pozza prima che finisca l’ossigeno."
+    case .acid: return "Evita le fratture rosse. Una pelle più spessa attenua la corrosione."
+    case .resonance: return "Esci dal cerchio dell’Alfa prima che si chiuda."
     case .exhaustion: return "Conserva energia per la risalita e cerca i semi verdi."
     case .heat: return "Attraversa le Fosse quando la temperatura scende."
     case .pressure: return "Sviluppa il carapace prima di tornare in profondità."
@@ -46,6 +53,7 @@ extension World {
   /// Project the swimmer's centre for 420 ms (900 ms with Sonar) with the local current. This is
   /// only an early warning. Damage still depends on the actual position.
   var ventAlert: VentAlert? {
+    if onLand { return nil }
     guard !dead else { return nil }
     let p = player.pos
     let to = p + (player.vel + current(p)) * player.dna.phenotype.warning

@@ -158,6 +158,7 @@ extension World {
   var succession: Bool { dead && family?.firstRipe != nil }
   var hatching: Bool { player.transforming && family?.past.last?.endTick == tick }
   var atNest: Bool {
+    if onLand { return false }
     guard let site = family?.nest else { return false }
     return ocean.depth < 10 && (player.pos - site).length <= FamilyBook.radius
   }
@@ -175,6 +176,7 @@ extension World {
     return "Nido \(arrow) \(Int(d.length.rounded())) m"
   }
   var nestHint: String? {
+    if onLand { return nil }
     guard let family else {
       return player.dna.total >= 2 && mass >= FamilyBook.nestCost && tick % 1200 < 150
         ? "Nido disponibile · Apri la pausa" : nil
@@ -188,6 +190,7 @@ extension World {
   }
   var broodCost: Int { family == nil ? FamilyBook.nestCost : FamilyBook.eggCost }
   var broodBlock: String? {
+    if onLand { return "Torna alle acque della Culla" }
     if dead { return "Ciclo concluso" }
     if family?.eggs.count == FamilyBook.capacity { return "Nido completo" }
     if player.dna.total < 2 { return "Sviluppa due gradi di base" }
@@ -253,6 +256,7 @@ extension World {
     book.generation += 1
     book.eggs.removeAll()
     var next = self
+    next.restoreNatalWaters()
     next.family = book
     next.animals[0] = Animal(.genesis, book.nest)
     next.animals[0].dna = egg.dna

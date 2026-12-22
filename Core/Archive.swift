@@ -30,6 +30,9 @@ extension World {
       discoveries.count == Set(discoveries).count, !discoveries.contains(.genesis),
       ecology?.valid ?? true, abyss?.valid ?? true, animals.allSatisfy({ $0.isPlausible })
     else { return false }
+    if let land = shore ?? dormantShore {
+      guard land.valid(in: self), land.dormantCommunity(self).isPlausible else { return false }
+    }
     guard player.dna.validTraits(history: history) else { return false }
     if let axis = lockedAim, chargeLevel <= 0 || abs(axis.length - 1) > 0.001 { return false }
     if let left = focusLeft, !(left > 0 && left <= Self.focusSpan) { return false }

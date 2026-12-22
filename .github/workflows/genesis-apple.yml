@@ -28,6 +28,11 @@ jobs:
         with:
           persist-credentials: false
       - run: xcodebuild -version && ./Tools/check.sh
+      - name: Compile simulator checks and Metal without waiting for a boot
+        run: |
+          xcodebuild -project Genesis.xcodeproj -scheme Genesis -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/GenesisDebug" \
+            ARCHS="$(uname -m)" COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO build
   simulator:
     if: (contains(github.event.head_commit.message, '[simulator]') || contains(github.event.head_commit.message, '[all-scenes]') || contains(github.event.head_commit.message, '[second-half]')) && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
     runs-on: macos-15-intel
@@ -43,7 +48,7 @@ jobs:
         with:
           persist-credentials: false
       - timeout-minutes: 20
-        run: ./Tools/simulator.sh ${{ matrix.chapter != 0 && format('--chapter-{0}', matrix.chapter) || contains(github.event.head_commit.message, '[chapter]') && '--chapter-19' || contains(github.event.head_commit.message, '[performance]') && '--performance' || contains(github.event.head_commit.message, '[guide]') && '--guide' || contains(github.event.head_commit.message, '[presentation]') && '--presentation' || contains(github.event.head_commit.message, '[titans]') && '--titans' || contains(github.event.head_commit.message, '[contact]') && '--contact' || contains(github.event.head_commit.message, '[fins]') && '--fins' || contains(github.event.head_commit.message, '[restart]') && '--restart' || contains(github.event.head_commit.message, '[deep]') && '--deep' || '' }}
+        run: ./Tools/simulator.sh ${{ matrix.chapter != 0 && format('--chapter-{0}', matrix.chapter) || contains(github.event.head_commit.message, '[chapter]') && '--chapter-20' || contains(github.event.head_commit.message, '[performance]') && '--performance' || contains(github.event.head_commit.message, '[guide]') && '--guide' || contains(github.event.head_commit.message, '[presentation]') && '--presentation' || contains(github.event.head_commit.message, '[titans]') && '--titans' || contains(github.event.head_commit.message, '[contact]') && '--contact' || contains(github.event.head_commit.message, '[fins]') && '--fins' || contains(github.event.head_commit.message, '[restart]') && '--restart' || contains(github.event.head_commit.message, '[deep]') && '--deep' || '' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         timeout-minutes: 3

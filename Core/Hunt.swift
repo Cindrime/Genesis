@@ -82,7 +82,7 @@ extension World {
     if i == 0 { return grasp(at: time) }
     guard !dead, let lock = predatorGrip, lock.index == i, animals.indices.contains(i),
       animals[i].hp > 0, let left = player.wounds?.tether, left > 0 else { return nil }
-    let h = 0.09 * (sin(2 * time) - sin(2 * time + Float(i)))
+    let h = bodyY(0, at: time) - bodyY(i, at: time)
     let g = Grasp(
       index: 0, hunter: animals[i], prey: player, height: h,
       remaining: left * 0.28 / Self.gripTime, behind: lock.behind)
@@ -152,7 +152,7 @@ extension World {
       return true
     }
     guard (tick + i) % 6 == 0, a.cooldown <= 0, a.action != .escape,
-      !dead, !sheltered, (a.wounds?.stun ?? 0) <= 0, a.rank >= player.rank,
+      !dead, !sheltered, (a.wounds?.stun ?? 0) <= 0, (onLand || a.rank >= player.rank),
       !player.concealed(from: a) else { return false }
     let delta = player.pos - a.pos
     let d = delta.length

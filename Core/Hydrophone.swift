@@ -47,6 +47,29 @@ struct Hydrophone {
     biome = sea.biome
     transforming = hero.transforming || world.dead
     motion = Self.bearing(hero.vel) * 0.72
+    if world.onLand, let coast = world.shore {
+      onLand = true
+      flow = 0.33 * sin(coast.elapsed * 0.41)
+      // No underwater warnings, ocean vents or submerged choir on dry land.
+      alarm = min(1, max(0, (42 - coast.oxygen) / 33))
+      let nest = Shore.nest - hero.pos
+      for acid in Shore.hazards {
+        listen(acid - hero.pos, reach: Shore.hazardRadius + 1.4, urgency: 0.79)
+      }
+      for a in world.animals.dropFirst(2) where a.hp > 0 && a.rank >= 2 {
+        listen(a.pos - hero.pos, reach: 5.2, urgency: 0.88)
+      }
+      if !coast.alphaDefeated {
+        listen(nest, reach: 8, urgency: 0.72)
+        if coast.windup > 0 {
+          alarm = 1
+          calling = true
+          titanPan = Self.bearing(nest)
+          hazardPan = titanPan
+        }
+      }
+      return
+    }
     flow = Self.bearing(field.flow(at: hero.pos)) * 0.79
     let school = field.school - hero.pos
     lanternPan = Self.bearing(school)

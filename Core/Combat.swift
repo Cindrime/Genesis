@@ -100,7 +100,7 @@ extension World {
   mutating func swim(_ i: Int, _ dt: Float, _ flow: V) {
     let a = animals[i]
     var thrust = a.discharge.map { $0.axis * 0.12 } ?? a.intent
-    if a.dna[.fin] == 2 {
+    if !onLand && a.dna[.fin] == 2 {
       if a.dna.finPath == .sail {
         animals[i].vel += (a.intent * a.dna.speed - a.vel) * min(1, dt * 6)
       } else if a.boost > 0 {
@@ -145,7 +145,10 @@ extension World {
       if charge > 0 && d.length > 0.01 && (d.unit * aim).sum() < Self.cone(charge) { continue }
       if i != 0 && shelteredInAmber(b) { continue }
       if b.concealed(from: a) { continue }
-      if i != 0 && (a.rank < 2 || a.rank < b.rank || (j != 0 && a.rank == b.rank)) { continue }
+      let territorial = onLand && j == 0 && (a.kind == .warden || a.kind == .stalker)
+      if i != 0 && !territorial && (a.rank < 2 || a.rank < b.rank || (j != 0 && a.rank == b.rank)) {
+        continue
+      }
       candidates.append((j, d.length))
     }
     prioritize(&candidates, from: a.pos, aim: aim, charge: charge)

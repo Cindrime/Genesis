@@ -29,6 +29,7 @@
       if args.contains("--chapter-15") { return FoodWebCheck.self }
       if args.contains("--chapter-16") { return BroodCheck.self }
       if args.contains("--chapter-19") { return CinemaCheck.self }
+      if args.contains("--chapter-20") { return AwakeningCheck.self }
       return nil
     }
   }

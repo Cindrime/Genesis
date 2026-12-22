@@ -39,6 +39,9 @@
     }
     // Press dash 300 ms into the 550 ms warning, independent of display refresh.
     func steer(_ game: Game) {
+      if phase < stages.count, chapter == AwakeningCheck.self {
+        AwakeningCheck.steer(stages[phase], game)
+      }
       if phase < stages.count, ["replenish", "perfRise"].contains(stages[phase]) {
         game.input.dive = -1
         game.input.move = game.world.tick >= 6592 ? (game.world.seedGuide?.bearing ?? .zero) : .zero

@@ -173,7 +173,7 @@ extension World {
   }
 
   mutating func witnessAttack(_ victim: Int, by attacker: Int, charge: Float = 0) {
-    guard victim != 0 else { return }
+    guard !onLand, victim != 0 else { return }
     if ecology == nil { ecology = Ecology(seed: seed) }
     if animals[victim].temperament == nil { animals[victim].temperament = ecology?.founder() }
     let nerve = animals[victim].temperament?.boldness ?? 0.5

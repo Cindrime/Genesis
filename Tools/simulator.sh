@@ -125,7 +125,7 @@ else
   stages=(origin swim lab molt fins journal forestScene forestCensus deepScene deepCensus)
 fi
 for stage in "${stages[@]}"; do
-  for ((n=0;n<90;n++)); do
+  for ((n=0;n<190;n++)); do
     if [[ -s "$container/Documents/failure.txt" ]]; then
       cat "$container/Documents/failure.txt"
       xcrun simctl io "$phone" screenshot "DerivedData/Checks/failure.png"
@@ -141,6 +141,14 @@ for stage in "${stages[@]}"; do
     test -s "$container/Documents/$stage.report"
     cp "$container/Documents/$stage.report" DerivedData/Checks/
     echo "Verified $stage: $(cat "$container/Documents/$stage.report")"
+  fi
+  if [[ "${1:-}" == --chapter-20 ]]; then
+    case "$stage" in
+      warmup) start_recording DerivedData/Checks/Metamorfosi.mp4 ;;
+      strike20) stop_recording ;;
+      passage20) start_recording DerivedData/Checks/Awakening.mp4 ;;
+      roots20) stop_recording ;;
+    esac
   fi
   case "$stage" in
     perfBack|jet|sail|waveAim|waveRetry) start_recording "DerivedData/Checks/$stage.mp4" ;;

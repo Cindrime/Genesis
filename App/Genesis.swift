@@ -60,10 +60,10 @@ struct Console: View {
         case .molt:
           VStack(spacing: 4) {
             Spacer()
-            Text(dna.title.uppercased()).font(.caption.bold()).tracking(4).foregroundStyle(
+            Text(w.shore?.molting == true ? "RISVEGLIO" : dna.title.uppercased()).font(.caption.bold()).tracking(4).foregroundStyle(
               Color.tissue)
             Text(
-              w.hatching ? "Schiusa · Generazione \(w.family?.generation ?? 1)" : dna.lastTrait?.name ?? (game.mutation == .fin && dna[.fin] == 2
+              w.hatching ? "Schiusa · Generazione \(w.family?.generation ?? 1)" : (w.shore?.molting == true ? w.shore?.title : nil) ?? dna.lastTrait?.name ?? (game.mutation == .fin && dna[.fin] == 2
                 ? "Pinne · " + (dna.finPath ?? .jet).rawValue
                 : game.mutation?.name ?? "Prima pulsazione")
             ).font(.title2.weight(.light))

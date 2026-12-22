@@ -6,7 +6,8 @@ using namespace metal;
     auto g = p.geometry();
     float4 ink = p.uniforms().custom_parameter();
     // Read the transient light from the same vertex buffer as the pose.
-    bool aurora = ink.w > 0.5;
+    bool aurora = fmod(ink.w,2.0) > 0.5;
+    bool drySkin = ink.w > 1.5;
     ink.w = g.uv1().x;
     bool cloaked = ink.w < -1.5;
     if (cloaked) ink.w = 0.0;
@@ -65,6 +66,37 @@ using namespace metal;
         if (organ == 12) col = mix(float3(0.15,0.58,0.98), float3(0.21,1.0,0.87), train);
         light += (organ == 9 || organ == 10) ? 0.35*vein : 0.24 + 0.8*train;
     }
+    // The dry membrane acquires overlapping chevrons. The seam follows the
+    // folded transverse coordinate, including on the far side of the mantle.
+    if (drySkin && organ == 0) {
+        float s = ink.w >= 2.0 ? smoothstep(2.0,2.95,ink.w) : 1.0;
+        float rows = 13.0 * t + 0.46 * cos(31.0 * axis);
+        float tile = abs(fract(rows) - 0.5);
+        float scaleEdge = smoothstep(0.35, 0.48, tile);
+        float sheen = pow(saturate(0.5 + 0.5 * cos(25.0 * axis + 0.7 * rows)), 7.0);
+        col = mix(col, col * (0.68 + 0.27 * tile) + float3(0.25,0.44,0.33) * scaleEdge, s);
+        light += s * (0.19 + 0.64 * sheen);
+    }
+    if (organ == 21) {
+        float breath = saturate(abs(g.uv1().y - 0.5) - 10.5);
+        float folds = 0.5 + 0.5*cos(27.0*t + 1.14*axis);
+        col = mix(float3(0.55,0.09,0.28),float3(1.0,0.63,0.46),folds);
+        light += 0.22 + 0.46 * breath + 0.63 * vein;
+    }
+    if (organ == 22 || organ == 23) {
+        float sinew = pow(saturate(cos(19.0 * axis + 5.0*t)), 6.0);
+        float knuckle = (1.0 - smoothstep(0.0,0.06,abs(t - 0.44)));
+        float pad = smoothstep(0.73,0.91,t);
+        col = mix(0.47 * col, col + float3(0.10,0.13,0.16), sinew);
+        col += float3(0.68,0.49,0.15) * (organ == 23 ? pad : knuckle);
+        light += 0.31 + 0.4 * vein;
+    }
+    if (organ == 24 || organ == 25) {
+        float ridge = pow(saturate(cos(21.0*axis + t*8.0)), 4.0);
+        col = mix(float3(0.36,0.34,0.27), float3(1.0,0.82,0.49), ridge);
+        if (organ == 25) col = mix(ink.xyz, float3(1.0,0.24,0.17), t);
+        light += 0.29 + 0.32*ridge;
+    }
     float3 glow = col*light+edge*rim+float3(0.34,0.52,0.53)*glint;
     // Keep one material bound while the petals open. 2..3 marks the
     // complete molt. Ordinary light, feeding and impacts remain in -1..1.
@@ -96,12 +128,12 @@ using namespace metal;
     if (organ == 1) glow += bio * float3(0.95, 0.31, 0.15);
     if (organ == 2) glow = mix(glow, float3(1.0, 0.42, 0.17), saturate(bio * 2.2));
     if (organ == 7) glow += bio * float3(1.14, 1.00, 0.16);
-    if (wound >= 5.5) {
+    if (wound >= 5.5 && wound < 9.5) {
         // Bright green for poison, pink for tide fever. Pulse with the heart.
         float3 tint = wound >= 7.5 ? float3(0.62,1.0,0.06) : float3(1.0,0.06,0.40);
         float beat = saturate(wound - (wound >= 7.5 ? 8.0 : 6.0));
         glow = tint * (0.78 + 0.62 * beat + 0.48 * rim);
-    } else if (wound >= 3.5) {
+    } else if (wound >= 3.5 && wound < 5.5) {
         float loss = saturate(wound - 4.0);
         float split = abs(t - 0.59 - 0.09 * sin(16.0 * axis + 0.8));
         float ember = exp(-24.0 * split) * (0.74 + 0.22 * sin(6.7 * time));
@@ -115,6 +147,8 @@ using namespace metal;
     p.surface().set_emissive_color(half3(glow));
     float opacity = 1.0;
     if (organ==0) opacity = saturate(0.44 + 0.46*rim + 0.18*vein - 0.19*window + 0.54*scar);
+    if (organ==0 && drySkin) opacity = saturate(opacity + 0.17);
+    if (organ==21) opacity = 0.74 + rim * 0.23;
     if (organ==2) opacity = saturate(0.68+0.24*rim+0.08*vein);
     if (organ==6) opacity = 0.19+0.32*rim+0.16*vein;
     if (organ==10) opacity = saturate(0.12 + 0.53*rim + 0.29*vein);
@@ -266,4 +300,12 @@ using namespace metal;
     }
     p.surface().set_emissive_color(half3(color * (0.96 + 0.27 * pulse)));
     p.surface().set_opacity(half(saturate(alpha * pulse)));
+}
+
+[[visible]] void soleShadow(realitykit::surface_parameters p) {
+    float2 q = p.geometry().uv0() * 2.0 - 1.0;
+    float falloff = saturate(1.0 - dot(q, q));
+    float inner = exp(-8.0 * dot(q, q));
+    p.surface().set_emissive_color(half3(0.012,0.015,0.028));
+    p.surface().set_opacity(half(falloff * falloff * 0.45 + 0.31 * inner));
 }

@@ -91,13 +91,13 @@ struct ArmContact {
     guard active, !isolated else { return }
     let source = world.animals[index]
     let c = cos(source.yaw), s = sin(source.yaw)
-    let y = sin(2 * time + Float(index))
+    let y = world.bodyY(index, at: time)
     for j in world.animals.indices where j != index && world.animals[j].hp > 0 {
       let other = world.animals[j]
       let offset = other.pos - source.pos
       let range = 3.2 * source.size + 0.84 * other.size
       guard (offset * offset).sum() < range * range else { continue }
-      let height = 0.09 * (sin(2 * time + Float(j)) - y)
+      let height = world.bodyY(j, at: time) - y
       let center = V3(c * offset.x - s * offset.y, height, s * offset.x + c * offset.y) / source.size
       let yaw = other.yaw - source.yaw
       neighbors.append(Mantle(

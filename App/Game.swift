@@ -258,6 +258,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
   }
   func lab() {
     guard !world.dead else { return }
+    world.shore?.molting = false
     suspendControls()
     orbit = 0
     screen = .genes
@@ -355,6 +356,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
         #endif
         let wasAlive = !world.dead
         let previousFinish = world.homecoming
+        let rooted = world.shore?.settled == true
         let cues = world.step(input)
         if !cues.isEmpty {
           let scene = Hydrophone(world)
@@ -362,7 +364,8 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
             synth.play(event, audio: audio, haptic: haptics, pan: scene.pan(for: event))
           }
         }
-        if (wasAlive && world.dead) || (previousFinish == nil && world.homecoming != nil) { save() }
+        if (wasAlive && world.dead) || (previousFinish == nil && world.homecoming != nil)
+          || (!rooted && world.shore?.settled == true) { save() }
         input.dash = false
         accumulator -= 1 / 60
       }
@@ -381,6 +384,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
       world.animals[0].remaining = max(0, world.player.remaining - dt)
       if world.player.remaining == 0 {
         world.animals[0].play(.idle, 0.1)
+        world.shore?.molting = false
         screen = .swim
         input = Input()
         save()
@@ -484,4 +488,38 @@ struct OceanView: UIViewRepresentable {
   }
   static func dismantleUIView(_ uiView: ARView, coordinator: Game) { coordinator.detach(uiView) }
   func updateUIView(_ uiView: ARView, context: Context) {}
+}
+
+/// Persist both habitats with a single save before switching input contexts.
+extension Game {
+  func emerge() {
+    guard screen == .swim, world.canEmerge else { return }
+    var next = world
+    if next.emerge() { cross(next, molt: false) }
+  }
+
+  func submerge() {
+    guard screen == .swim, world.canSubmerge else { return }
+    var next = world
+    if next.submerge() { cross(next, molt: false) }
+  }
+
+  func adapt() {
+    guard screen == .swim, world.canAdapt else { return }
+    var next = world
+    if next.adapt() { cross(next, molt: true) }
+  }
+
+  private func cross(_ next: World, molt: Bool) {
+    guard loadFailure == nil, write(next, fresh: false) else { return }
+    world = next
+    nextSave = next.tick + 600
+    input = Input()
+    if molt {
+      orbit = world.player.yaw
+      screen = .molt
+    }
+    synth.play(molt ? .molt : .tide, audio: audio, haptic: haptics)
+    objectWillChange.send()
+  }
 }

@@ -10,6 +10,7 @@ struct Homecoming: Codable, Equatable {
 
 extension World {
   var objective: String {
+    if onLand { return shoreObjective }
     if homecoming != nil { return "Ciclo compiuto · Esplorazione libera" }
     if dead { return "Ciclo interrotto" }
     switch player.dna.stage {

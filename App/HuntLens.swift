@@ -12,11 +12,11 @@ extension OceanRenderer {
         let plane = ModelEntity(
           mesh: .generatePlane(width: 2.2, depth: 2.2),
           materials: [try paint("huntLens", .zero)])
-        habitat.addChild(plane)
+        root.addChild(plane)
         huntPlanes.append(plane)
       }
       let plane = huntPlanes[i]
-      plane.position = [mark.center.x, -0.024 - 0.002 * Float(i), mark.center.y]
+      plane.position = [mark.center.x, (world.onLand ? 0.35 : -0.024) - 0.002 * Float(i), mark.center.y]
       plane.scale = V3(repeating: mark.radius)
       plane.isEnabled = true
       tint(plane, mark.ink)

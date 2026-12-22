@@ -58,7 +58,7 @@ extension World {
     guard i > 0, animals.indices.contains(i), animals[i].hp > 0,
       let remaining = animals[i].wounds?.tether, remaining > 0, player.dna[.tendril] > 0
     else { return nil }
-    let h = 0.09 * (sin(2 * time + Float(i)) - sin(2 * time))
+    let h = bodyY(i, at: time) - bodyY(0, at: time)
     let g = Grasp(
       index: i, hunter: player, prey: animals[i], height: h, remaining: remaining,
       behind: lock.behind)

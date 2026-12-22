@@ -219,6 +219,7 @@ extension World {
   var ambientSeedEnergy: Float { 18 + (ecology?.web?.yieldBonus ?? 0) }
 
   mutating func recordLoss(of kind: Species, cause: Defeat?) {
+    guard !onLand else { return }
     if ecology == nil { ecology = Ecology(seed: seed) }
     if ecology?.web == nil { ecology?.web = FoodWeb(animals) }
     ecology?.web?.lose(kind, cause: cause, residents: animals)

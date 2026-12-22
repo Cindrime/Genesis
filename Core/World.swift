@@ -9,6 +9,8 @@ struct Input {
   var charge = false
 }
 struct World: Codable {
+  var shore: Shore?
+  var dormantShore: Shore?
   var regions: ProvinceLedger?
   var family: FamilyBook?
   var cultures: CultureRecord?
@@ -56,7 +58,7 @@ struct World: Codable {
     let t = random() * 6.283185
     return V(cos(t), sin(t)) * sqrt(minimum * minimum + random() * (441 - minimum * minimum))
   }
-  func current(_ p: V) -> V { pelagic.flow(at: p) }
+  func current(_ p: V) -> V { onLand ? .zero : pelagic.flow(at: p) }
   mutating func hurt(
     _ i: Int, _ amount: Float, _ impulse: V, cause: Defeat? = nil, contact: V? = nil
   ) {
@@ -95,6 +97,7 @@ struct World: Codable {
     }
   }
   mutating func step(_ input: Input, dt: Float = 1 / 60) -> [Sound] {
+    if onLand { return walkShore(input, dt) }
     if dead {
       animals[0].remaining = max(0, player.remaining - dt)
       return []

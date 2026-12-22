@@ -23,10 +23,12 @@ struct Tissue: Equatable {
   var jaw = false
   var organ = Organ.tissue
   var synthesis: Synthesis?
+  var limb: LandPart?
 
   // Longitudinal profile in rest space. Profiles narrow at both poles.
   func profile(_ t: Float) -> Float {
     if t <= 0 || t >= 1 { return 0 }
+    if let limb { return limb.bone.profile(t) }
     let s = sin(.pi * t)
     switch organ {
     case .mantle: return pow(s, 0.54) * (1.26 - 0.64 * t + 0.07 * sin(8 * t))
@@ -102,6 +104,7 @@ struct Anatomy {
   var injury: Float = 0
   var physiology: Physiology?
   var trauma: Trauma?
+  var terrestrialGait: Gait?
   var poisoned = false
   var finSide: Float = -1
   var armContact = ArmContact()
@@ -126,6 +129,7 @@ struct Anatomy {
     let sides = self.sides
     // Allocate the final topology once, including the two fans at the poles.
     let meshCounts = parts.map { organ -> (Int, Int) in
+      if let limb = organ.limb { return limb.bone.topology(detailed) }
       let count: (Int, Int)
       switch organ.organ {
       case .mantle: count = detailed ? (28, 24) : (14, 12)
@@ -314,6 +318,7 @@ struct Anatomy {
           if let fusion = o.synthesis {
             fusion.flex(&c, side, time, q, action, beat, gatheringTarget)
           }
+          terrestrialGait?.shape(&c, tissue: o, t: t, growth: growth)
           if decay > 0 {
             c.x *= 1 - 0.67 * decay
             c.y *= 1 - 0.67 * decay
@@ -425,6 +430,10 @@ struct Anatomy {
           if o.organ == .pupil { radius *= 1 - 0.28 * shock + 0.12 * gulp }
           if o.organ == .electrocyte {
             radius *= 1 + 0.21 * snap + 0.09 * sin(time * 9 + o.phase - 5 * t)
+          }
+          if let gait = terrestrialGait {
+            radius *= gait.radius(o)
+            if o.limb?.bone == .lung { signal.y = -10 - gait.inspiration }
           }
           let centre = displaced(j, points[j])
           for l in 0..<shape.sides {

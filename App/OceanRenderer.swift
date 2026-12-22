@@ -67,14 +67,22 @@ final class Skin {
   let imprint: Gene?
   let detailed: Bool
   var surface: Anatomy
+  let amphibianStage: Int?
+  let landRole: Species?
+  var soleShadow: ModelEntity?
   let buffer: LowLevelMesh
   let model: ModelEntity
   private let upload = PoseUpload()
-  init(_ dna: DNA, _ high: Bool, _ material: CustomMaterial, _ imprint: Gene?) throws {
+  init(_ dna: DNA, _ high: Bool, _ material: CustomMaterial, _ imprint: Gene?,
+       stage: Int? = nil, role: Species = .genesis) throws {
+    amphibianStage = stage
+    landRole = stage == nil ? nil : role
     self.imprint = imprint
     self.dna = dna
     detailed = high
-    surface = Anatomy(parts: dna.anatomy() + (imprint?.crown ?? []), detailed: high)
+    let parts = stage.map { dna.landAnatomy(adaptation: $0, role: role) } ?? dna.anatomy()
+    surface = Anatomy(parts: parts + (imprint?.crown ?? []), detailed: high)
+    if let stage { surface.terrestrialGait = Gait(adaptation: stage, role: role) }
     var desc = LowLevelMesh.Descriptor()
     desc.vertexCapacity = surface.vertices.count
     desc.vertexAttributes = [
@@ -101,7 +109,13 @@ final class Skin {
         indexOffset: 0, indexCount: ids.count, topology: .triangle, materialIndex: 0,
         bounds: BoundingBox(min: V3(repeating: -4), max: V3(repeating: 4)))
     ])
-    model = ModelEntity(mesh: try MeshResource(from: mesh), materials: [material])
+    var ink = material
+    if stage == 3 {
+      var mark = material.custom.value
+      mark.w += 2
+      ink.custom.value = mark
+    }
+    model = ModelEntity(mesh: try MeshResource(from: mesh), materials: [ink])
   }
   func update(_ a: Animal, _ time: Float, _ batch: PoseBatch) {
     surface.injury = a.injury
@@ -155,6 +169,7 @@ final class OceanRenderer {
   let waterColumn = PelagicStage()
   let provinceStage = ProvinceStage()
   let reef = ReefStage()
+  let shoreStage = ShoreStage()
   let regalia = RegaliaStage()
   var oceanFloor = ModelEntity()
   var shell = ModelEntity()
@@ -214,7 +229,7 @@ final class OceanRenderer {
       mesh: .generatePlane(width: 3.2, depth: 3.2),
       materials: [try paint("spineSignal", .zero)])
     barbs.isEnabled = false
-    habitat.addChild(barbs)
+    root.addChild(barbs)
     beacon = ModelEntity(
       mesh: .generatePlane(width: 1.48, depth: 1.48),
       materials: [try paint("seedPetals", .zero)])
@@ -286,12 +301,12 @@ final class OceanRenderer {
           let node = ModelEntity(
             mesh: .generatePlane(width: 2.2, depth: 2.2),
             materials: [try paint("dischargeSignal", .zero)])
-          habitat.addChild(node)
+          root.addChild(node)
           signals.append(node)
         }
         let node = signals[count]
         node.isEnabled = true
-        node.position = [hunter.pos.x, -0.02, hunter.pos.y]
+        node.position = [hunter.pos.x, world.onLand ? 0.34 : -0.02, hunter.pos.y]
         node.scale = V3(repeating: reach)
         tint(node, [hunter.pos.x, hunter.pos.y, atan2(pulse.axis.y, pulse.axis.x), pulse.progress])
         count += 1
@@ -314,6 +329,7 @@ final class OceanRenderer {
     frame += 1
     if mode != .menu && titleStage.visible { titleStage.retire() }
     if mode == .family {
+      shoreStage.dismiss()
       let batch = PoseBatch(uploads)
       defer { batch.finish() }
       try familyStage.exhibit(world, self, offset: familyDepth, choice: eggIndex,
@@ -325,9 +341,11 @@ final class OceanRenderer {
     let resuming = mode == .menu && hero.transforming
     let changing = mode == .molt || resuming
     let show = mode == .menu || mode == .genes || mode == .molt
-    habitat.isEnabled = !show
-    try familyStage.swim(world, self, active: !show)
-    let center = V3(hero.pos.x, 0, hero.pos.y)
+    let landScene = world.onLand && (!show || mode == .molt)
+    habitat.isEnabled = !show && !landScene
+    try familyStage.swim(world, self, active: !show && !landScene)
+    let landHeight = world.onLand ? world.bodyY(0, at: time) : 0
+    let center = V3(hero.pos.x, landHeight, hero.pos.y)
     let look = center + V3(hero.vel.x, 0, hero.vel.y) * 0.18
     let sea = world.ocean
     let sight = world.pelagicSight(for: hero)
@@ -369,18 +387,20 @@ final class OceanRenderer {
     let elevation = photo ? zoom * photoRig.altitude : zoom
     let origin = V3(shake + sin(precession) * elevation * tilt, elevation, cos(precession) * elevation * tilt)
     camera.look(at: focus, from: focus + origin, relativeTo: nil)
-    try reef.draw(self, world: world, high: high)
+    if !landScene { try reef.draw(self, world: world, high: high) }
+    try shoreStage.compose(self, world: world, mode: mode, high: high, visible: landScene,
+                           orbit: orbit, magnification: magnification)
     // A stationary photo changes only the camera orbit. Keep the existing buffers,
     // including the frozen pose and particles, until zoom or quality changes.
     if photo && lastScreen == mode && lastHigh == high && focus == oldFocus && zoom == oldZoom {
       return
     }
-    try scenery(sea, high: high)
+    if !landScene { try scenery(sea, high: high) }
     try signalsAround(world, active: mode == .swim, sight: sight)
     try showHunt(world, active: mode == .swim)
     if mode == .swim, let id = world.counterTarget {
       let target = world.animals[id]
-      barbs.position = [target.pos.x, 0.025, target.pos.y]
+      barbs.position = [target.pos.x, world.onLand ? 0.34 : 0.025, target.pos.y]
       barbs.orientation = simd_quatf(angle: target.yaw, axis: [0, 1, 0])
       barbs.scale = V3(repeating: target.size)
       barbs.isEnabled = true
@@ -410,12 +430,21 @@ final class OceanRenderer {
         continue
       }
       let imprint = i == 0 ? world.imprint : nil
-      let rebuild = (i == 0 && aurora != previousAurora) || skins[i]?.dna != a.dna || skins[i]?.detailed != detailed || skins[i]?.imprint != imprint || skins[i]?.province != a.province
+      let stage = world.amphibianStage(index: i)
+      let anatomyChanged = skins[i]?.amphibianStage != stage
+        || (stage != nil && skins[i]?.landRole != a.kind)
+      let rebuild = anatomyChanged || (i == 0 && aurora != previousAurora) || skins[i]?.dna != a.dna || skins[i]?.detailed != detailed || skins[i]?.imprint != imprint || skins[i]?.province != a.province
       if rebuild {
         let pigment = imprint?.pigment ?? a.province?.pigment ?? colors[a.kind.rawValue]
         var material = try skinMaterial(pigment)
         if i == 0 && aurora { material.custom.value = SIMD4(pigment, 1) }
-        let skin = try Skin(a.dna, detailed, material, imprint)
+        let skin = try Skin(a.dna, detailed, material, imprint, stage: stage, role: a.kind)
+        if stage != nil {
+          let shadow = ModelEntity(mesh: .generatePlane(width: 2.42, depth: 3.18),
+                                   materials: [try paint("soleShadow", .zero)])
+          skin.model.addChild(shadow)
+          skin.soleShadow = shadow
+        }
         if i == 0 { previousAurora = aurora }
         // Install the new topology before detaching its predecessor.
         skin.province = a.province
@@ -427,13 +456,19 @@ final class OceanRenderer {
       if i == 0 && a.transforming && a.dna.total > 0
         && (lastScreen != mode || skin.surface.budding.isEmpty)
       {
-        skin.surface.budding = world.growingParts(in: skin.surface.parts)
+        skin.surface.budding = world.landBuds(in: skin.surface.parts)
       }
       let node = skin.model
       if !node.isEnabled { node.isEnabled = true }
-      node.position = [a.pos.x, 0.09 * sin(time * 2 + Float(i)), a.pos.y]
+      let elevation = world.bodyY(i, at: time)
+      node.position = [a.pos.x, elevation, a.pos.y]
+      if let shadow = skin.soleShadow {
+        shadow.isEnabled = !show && a.hp > 0
+        let floor = Shore.ground(at: a.pos)
+        shadow.position = [0, (floor + 0.075 - elevation) / a.size, 0]
+      }
       let hatchScale: Float = i == 0 && world.hatching ? 0.21 + 0.79 * sqrt(a.progress) : 1
-      node.scale = V3(repeating: (i == 0 ? a.moltSize : a.size) * hatchScale)
+      node.scale = V3(repeating: (i == 0 && !world.changingStance ? a.moltSize : a.size) * hatchScale)
       let drift = sin(time * 0.68) * 0.41
       let yaw =
         changing
@@ -455,6 +490,12 @@ final class OceanRenderer {
         skin.surface.finSide = a.wounds?.finSide ?? -1
         if a.dna[.tendril] > 0 {
           skin.surface.armContact.prepare(world: world, index: i, time: time, isolated: show)
+        }
+        if let shore = world.shore {
+          skin.surface.terrestrialGait?.advance(
+            pose, time: time, oxygen: i == 0 ? shore.oxygen : 100,
+            height: elevation, yaw: yaw, growth: i == 0 ? world.landGrowth : 1,
+            ground: Shore.ground(at:))
         }
         skin.update(pose, time + Float(i), batch)
       }
@@ -479,18 +520,24 @@ final class OceanRenderer {
     wave.scale = V3(repeating: hero.progress * (hero.dna.reach + hero.dna[.volt] * 0.81 + hero.dna.phenotype.sparkRange))
     shock.position = wave.position
     shock.scale = wave.scale
-    if !show {
+    if !show && !landScene {
       for p in world.activeFood where (p - hero.pos).length < sight {
         seeds?.add([p.x, 0.125 * sin(time + p.x), p.y], 0.37)
       }
     }
     seeds?.submit(batch)
-    if mode == .swim, guidance, let goal = world.seedGuide {
+    if !landScene, mode == .swim, guidance, let goal = world.seedGuide {
       beacon.isEnabled = true
       beacon.position = [goal.point.x, 0.125 * sin(time + goal.point.x), goal.point.y]
     } else {
       beacon.isEnabled = false
     }
-    particles(world, batch: batch, dt: dt, mode: mode, high: high, center: center)
+    if landScene {
+      plankton?.model.isEnabled = false
+      surf?.model.isEnabled = false
+      shoreStage.illuminate(world, batch: batch)
+    } else {
+      particles(world, batch: batch, dt: dt, mode: mode, high: high, center: center)
+    }
   }
 }

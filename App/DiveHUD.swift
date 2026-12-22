@@ -91,24 +91,28 @@ struct DiveHUD: View {
   var body: some View {
     VStack(spacing: 4) {
       toolbar
-      ZStack(alignment: .top) {
-        VStack(spacing: 4) {
-          if let giant = w.ocean.giant {
-            if !giant.released { TitanReadout(giant: giant, player: w.player.pos) }
-            CovenantReadout(world: w, giant: giant)
+      if let land = w.shore {
+        ShoreReadout(world: w, land: land)
+      } else {
+        ZStack(alignment: .top) {
+          VStack(spacing: 4) {
+            if let giant = w.ocean.giant {
+              if !giant.released { TitanReadout(giant: giant, player: w.player.pos) }
+              CovenantReadout(world: w, giant: giant)
+            }
+            if let message = warning {
+              Text(message).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.75)
+                .foregroundStyle(warningTint)
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .background(Color.lagoonInk.opacity(0.90), in: Capsule())
+            }
           }
-          if let message = warning {
-            Text(message).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.75)
-              .foregroundStyle(warningTint)
-              .padding(.horizontal, 12).padding(.vertical, 6)
-              .background(Color.lagoonInk.opacity(0.90), in: Capsule())
-          }
-        }
-        .frame(maxWidth: 334)
-        if dna[.antenna] > 0 {
-          HStack {
-            Spacer()
-            Sonar(world: w)
+          .frame(maxWidth: 334)
+          if dna[.antenna] > 0 {
+            HStack {
+              Spacer()
+              Sonar(world: w)
+            }
           }
         }
       }
@@ -124,6 +128,7 @@ struct DiveHUD: View {
             .blur(radius: 17).ignoresSafeArea().allowsHitTesting(false)
         }
       }
+      .background { if let shore = w.shore, shore.elapsed < 1.5 { ShoreArrival() } }
       .onAppear { if !held.active { held = HeldControls() } }
       .onDisappear {
         if game.screen == .swim { retireControls() }
@@ -144,10 +149,13 @@ struct DiveHUD: View {
     HStack(spacing: 8) {
       VStack(alignment: .leading, spacing: 4) {
         bar(w.player.hp, .pink, "heart.fill", "Salute")
+        if let land = w.shore {
+          bar(land.oxygen, land.oxygen < 32 ? .orange : .cyan, "lungs.fill", "Ossigeno")
+        }
         bar(w.player.energy, w.player.energy < 15 ? .orange : .tissue, "bolt.fill", "Energia")
       }.padding(9).background(Color.lagoonInk.opacity(0.65), in: RoundedRectangle(cornerRadius: 14))
       .overlay {
-        if game.guidance, let seed = w.seedGuide {
+        if !w.onLand, game.guidance, let seed = w.seedGuide {
           // The badge must always begin below the actual scaled bar stack.
           GeometryReader { bars in
             SeedBearing(guide: seed, energy: w.player.energy)
@@ -156,16 +164,27 @@ struct DiveHUD: View {
         }
       }
       Spacer(minLength: 0)
-      VStack(spacing: 2) {
-        Text(w.ocean.biome.name).font(.subheadline.bold()).lineLimit(1)
-        Text(
-          "\(Int(w.ocean.depth)) m   ·   \(Int(w.ocean.temperature)) °C   ·   \(Int(w.ocean.pressure)) atm"
-        )
-        .font(.caption.monospacedDigit()).foregroundStyle(Color.tissue)
-      }.minimumScaleFactor(0.7)
-        .padding(.horizontal, 12).padding(.vertical, 5)
-        .background(Color.lagoonInk.opacity(0.84), in: RoundedRectangle(cornerRadius: 14))
-        .accessibilityElement(children: .combine)
+      if let land = w.shore {
+        VStack(spacing: 2) {
+          Text(land.title).font(.subheadline.bold()).lineLimit(1)
+          Text("O₂  \(Int(land.oxygen))%  ·  Frutti  \(land.fruits)  ·  Pozze  \(land.visited.count)/5")
+            .font(.caption.monospacedDigit()).foregroundStyle(land.oxygen < 32 ? Color.orange : Color.tissue)
+        }.minimumScaleFactor(0.7).lineLimit(1)
+          .padding(.horizontal, 12).padding(.vertical, 5)
+          .background(Color.lagoonInk.opacity(0.88), in: RoundedRectangle(cornerRadius: 14))
+          .accessibilityElement(children: .combine)
+      } else {
+        VStack(spacing: 2) {
+          Text(w.ocean.biome.name).font(.subheadline.bold()).lineLimit(1)
+          Text(
+            "\(Int(w.ocean.depth)) m   ·   \(Int(w.ocean.temperature)) °C   ·   \(Int(w.ocean.pressure)) atm"
+          )
+          .font(.caption.monospacedDigit()).foregroundStyle(Color.tissue)
+        }.minimumScaleFactor(0.7)
+          .padding(.horizontal, 12).padding(.vertical, 5)
+          .background(Color.lagoonInk.opacity(0.84), in: RoundedRectangle(cornerRadius: 14))
+          .accessibilityElement(children: .combine)
+      }
       Spacer(minLength: 0)
       if w.threats {
         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
@@ -205,14 +224,35 @@ struct DiveHUD: View {
           if acceptingGestures { game.input.move = dir }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Direzione di nuoto").accessibilityIdentifier("swim-stick")
-      VStack(spacing: 8) {
-        HoldControl(icon: "chevron.up", name: "Risali", size: 46) { change(.rise, $0) }
-          .accessibilityIdentifier("swim-rise")
-        HoldControl(icon: "chevron.down", name: "Immergiti", size: 46) { change(.dive, $0) }
-          .accessibilityIdentifier("swim-dive")
+        .accessibilityLabel(w.onLand ? "Direzione di marcia" : "Direzione di nuoto").accessibilityIdentifier("swim-stick")
+      if let land = w.shore {
+        ShoreActions(game: game, land: land, onAdapt: {
+          guard acceptingGestures else { return }
+          game.adapt()
+        }, onReturn: {
+          guard acceptingGestures else { return }
+          held = HeldControls()
+          game.submerge()
+        })
+      } else {
+        VStack(spacing: 8) {
+          HoldControl(icon: "chevron.up", name: "Risali", size: 46) { change(.rise, $0) }
+            .accessibilityIdentifier("swim-rise")
+          HoldControl(icon: "chevron.down", name: "Immergiti", size: 46) { change(.dive, $0) }
+            .accessibilityIdentifier("swim-dive")
+        }
       }
       Spacer(minLength: 0)
+      if w.canEmerge {
+        Button {
+          guard acceptingGestures else { return }
+          held = HeldControls()
+          game.emerge()
+        } label: {
+          Label("Emergi", systemImage: "sunrise.fill")
+        }.buttonStyle(Glass(active: true)).accessibilityIdentifier("land-enter")
+        Spacer(minLength: 0)
+      }
       VStack(spacing: 0) {
         HoldControl(icon: "arrow.up.right", name: "Carica", size: 56, level: w.chargeLevel) {
           change(.charge, $0)

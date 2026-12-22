@@ -241,6 +241,12 @@ struct DiveJournal: View {
           Image(systemName: "chevron.forward")
         }
       }.buttonStyle(Glass()).accessibilityIdentifier("journal-nest")
+      if let coast = w.shore ?? w.dormantShore {
+        heading("Risveglio · " + coast.title)
+        row(coast.settled ? "Nido terrestre stabilito" : "Il passo successivo",
+          w.onLand ? w.shoreObjective : "Risali nella Culla e premi Emergi per tornare sulla terraferma.")
+        row("Spedizione", "\(coast.fruits) frutti · \(coast.visited.count) pozze · \(coast.hunts) prede")
+      }
       heading("Il tuo ciclo")
       row("Rotta · Ritorno alla Culla", w.objective)
       if let finish = w.homecoming {
@@ -312,6 +318,12 @@ struct DiveJournal: View {
   }
   private var manual: some View {
     VStack(alignment: .leading, spacing: 11) {
+      row("Risveglio",
+        "Completa il ritorno alla Culla ad Apice. Sotto i dieci metri di profondità premi Emergi. Nella pozza centrale puoi tornare in mare. Ritroverai entrambe le comunità al tuo rientro.")
+      row("Ossigeno e frutti",
+        "Respira nelle pozze azzurre e raccogli i frutti ambrati. Le fratture rosse corrodono la pelle. I polmoni rallentano la perdita di ossigeno, gli arti rendono la corsa più efficiente e l’ultimo adattamento permette di respirare da fermo.")
+      row("Il nido terrestre",
+        "Visita tre pozze, raccogli dieci frutti e caccia una preda. Sviluppa tutti gli adattamenti, evita l’onda dell’Alfa e, dopo lo scontro, resta nel nido per tre secondi.")
       row(
         "Rami genetici",
         "In Evoluzione seleziona un organo e apri Rami. Il primo innesto rende permanente il ramo. I gradi successivi richiedono 3 e 5 mutazioni di base. Per il terzo serve anche l’organo al livello II. Gli innesti di due famiglie compatibili generano una fusione."

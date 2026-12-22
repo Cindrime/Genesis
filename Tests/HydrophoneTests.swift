@@ -109,3 +109,33 @@ final class HydrophoneTests: XCTestCase {
     XCTAssertEqual(mix.bearing, copy.bearing)
   }
 }
+
+extension HydrophoneTests {
+  func testActualLandfallSupersedesOceanCuesAndReturns() {
+    var w = World(seed: 1291)
+    w.mass = 1500
+    w.kills = 10
+    for g: Gene in [.fin, .fin, .shell, .repair, .volt, .tendril, .antenna, .veil, .thorn] {
+      XCTAssertTrue(w.evolve(g))
+    }
+    w.animals[0].play(.idle, 0.2)
+    w.homecoming = Homecoming(tick: 0, dna: w.player.dna, depth: 159, kills: 10)
+    w.clock = 20
+    XCTAssertEqual(Hydrophone(w).lanterns, 1)
+    XCTAssertTrue(w.emerge())
+    XCTAssertTrue(Hydrophone(w).onLand)
+    XCTAssertEqual(Hydrophone(w).lanterns, 0)
+    w.shore?.oxygen = 15
+    XCTAssertGreaterThan(Hydrophone(w).alarm, 0.75)
+    w.animals[0].pos = Shore.nest + V(2,0)
+    w.shore?.windup = 0.8
+    let danger = Hydrophone(w)
+    XCTAssertTrue(danger.calling)
+    XCTAssertLessThan(danger.hazardPan, -0.5)
+    w.shore?.windup = 0
+    w.animals[0].pos = .zero
+    w.animals[0].play(.idle, 0.2)
+    XCTAssertTrue(w.submerge())
+    XCTAssertFalse(Hydrophone(w).onLand)
+  }
+}
