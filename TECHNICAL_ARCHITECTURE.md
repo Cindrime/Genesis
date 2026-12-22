@@ -1,5 +1,9 @@
 # Architettura
 
+## La Faglia · 1.2.0
+
+Trench condivide le quote tra fondale e colonie. ReefStage proietta la vista sul tetto per aprire un varco. La penombra, il banco e la tempesta di PelagicWeather dipendono da tempo e profondità. PelagicStage gestisce scattering, particelle e banco.
+
 ## Corpi vivi · 1.1.0
 
 Physiology opzionale conserva fino a cinque cicatrici e le perdite laterali. ArmContact limita la compenetrazione delle braccia localmente, senza modificare gli impulsi fra i corpi. UV1 trasmette i segnali a Lagoon. ChapterCheck coordina prove solo in Debug su simulatore.

@@ -1,5 +1,9 @@
 # Verifiche di Living Abyss
 
+## 1.2.0 · build 12
+
+179 XCTest Linux superati in Debug e Release. Controllate geometria, proiezioni, migrazione, energia e visibilità. La prova Apple prevede dieci scene con attraversamento in nuoto, foto e due livelli di dettaglio.
+
 ## 1.1.0 · build 11
 
 169 XCTest superati su Linux in Debug e Release. La prima verifica della rotazione è stata corretta per tollerare un errore in virgola mobile inferiore a 0,0001. Superate aperture, spedizioni, continuità, matrice geometrica e innesti in Tools/regression.sh. [Controllo Apple](https://github.com/Cindrime/Genesis/actions/runs/50942243380) richiesto, immagini ancora da verificare.

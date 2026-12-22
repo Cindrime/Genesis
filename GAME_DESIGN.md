@@ -1,5 +1,9 @@
 # Identità biologica
 
+## La Faglia · 1.2.0
+
+Sotto le tre volte si apre un canyon. Il Pellegrino lo attraversa in 96 secondi. Segui le larve dorate per recuperare energia e cerca l’occhio delle tempeste di spore. I sensori aiutano nelle insenature buie. Vedi [la Faglia](Docs/TRENCH.md) e [le maree](Docs/PELAGIC.md).
+
 ## Corpi vivi · 1.1.0
 
 La membrana respira e il pasto si sposta verso il nucleo. I colpi laterali possono accorciare un tentacolo e lasciare cicatrici. La ricrescita consuma energia e si arresta a 22. In Fotocamera il pannello Fisiologia mostra sforzo, digestione e stato degli arti. I dati restano fuori dallo scatto.
