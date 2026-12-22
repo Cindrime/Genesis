@@ -1,6 +1,6 @@
 # Il Vivaio
 
-[Galleria delle dieci schermate del test su iOS Simulator](../Media/Vivaio/README.md)
+[Galleria del test su iOS Simulator](../Media/Vivaio/README.md)
 
 ## Come giocare
 

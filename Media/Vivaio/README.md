@@ -1,6 +1,6 @@
 # Vivaio · immagini di iOS Simulator
 
-[Guida e regole](../../Docs/VIVAIO.md) · [Esito XCUITest](https://github.com/Cindrime/Genesis/actions/runs/50956739817/job/157309188240)
+[Corrente gratuita e Aurora](Corrente/README.md) · [Guida e regole](../../Docs/VIVAIO.md) · [Esito XCUITest](https://github.com/Cindrime/Genesis/actions/runs/50956739817/job/157309188240)
 
 Un iPhone 14 Pro Max simulato ha eseguito la build Release 20 con la schermata di pausa e la sessione locale StoreKitTest. Le dieci immagini derivano dalle acquisizioni XCUIScreen, ridotte a 1456 × 672. Il fondale 3D è escluso da questo test. Il catalogo è fittizio, non ci sono pagamenti reali.
 
