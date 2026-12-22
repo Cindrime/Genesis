@@ -10,7 +10,7 @@ Replay della simulazione Swift con grafica diagnostica su CPU e audio procedural
 
 Due registrazioni accelerate senza audio, con interfaccia SwiftUI, rendering diagnostico su CPU e comandi automatici. Il capitolo terrestre comincia da un salvataggio di prova all’Apice.
 
-[Nove capitoli e confronto delle inquadrature](Media/Awakening/Chapters/README.md) · [Corrente e Aurora](Media/Vivaio/Corrente/README.md) · [289 test nel simulatore](Docs/SIMULATOR_TESTS.csv)
+[Nove capitoli e confronto delle inquadrature](Media/Awakening/Chapters/README.md) · [Cure con le biomasse](Media/Vivaio/Recupero/README.md) · [Corrente e Aurora](Media/Vivaio/Corrente/README.md) · [289 test nel simulatore](Docs/SIMULATOR_TESTS.csv)
 
 ## Come giocare
 

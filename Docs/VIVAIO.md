@@ -1,6 +1,6 @@
 # Il Vivaio
 
-[Galleria del test su iOS Simulator](../Media/Vivaio/README.md)
+[Tre colture](../Media/Vivaio/README.md) · [Prima e dopo la cura](../Media/Vivaio/Recupero/README.md) · [Corrente gratuita e Aurora](../Media/Vivaio/Corrente/README.md)
 
 ## Come giocare
 
@@ -37,5 +37,7 @@ Ogni comando usa un simulatore nuovo. Il catalogo dei test contiene soltanto acq
 - `bash Tools/Release/nursery.sh` controlla le tre varietà, il ripristino, Eco e il rimborso.
 - `bash Tools/Release/nursery.sh --free-journey` risolve Corrente con i controlli accessibili e verifica la ricompensa gratuita. Poi usa StoreKitTest per Aurora. Questo percorso include la grafica diagnostica su CPU.
 - `bash Tools/Release/nursery.sh --recovery` parte dalla pausa con una creatura a 68 energia e 87 salute, due lesioni e nessuno sblocco. Prova la richiesta di autorizzazione simulata di Azzurra e la cura con Corallina. Dopo il riavvio deve leggere i valori dal salvataggio.
+
+In caso di richiesta in attesa di autorizzazione, la scheda interessata offre Aggiorna stato. Il messaggio riguarda la richiesta corrente. Il pulsante rilegge il catalogo e le autorizzazioni verificate. Una richiesta in attesa non concede diritti e il messaggio non viene salvato nella partita.
 
 Gli esiti delle esecuzioni sono nel [registro Apple](APPLE_CHECKS.md).

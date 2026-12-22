@@ -23,7 +23,7 @@ La logica dei capitoli ha superato [289 test in 54 suite sul simulatore iOS](Doc
 |---|---|---|
 | 1.1 | Respiro, digerente, cicatrici, rigenerazione, tentacoli | Confrontare ferita, ricrescita e contatti |
 | 1.2 | Canyon, grotte, giganti, migrazioni e tempeste | Attraversare la volta, misurare energia, luce e spinta |
-| Vivaio | [Tre colture](Docs/VIVAIO.md), livrea, anteprima del recupero, Eco e Corrente | [Prova dei minigiochi](Tools/Vivaio/README.md), acquisto locale, ripristino e revoca |
+| Vivaio | [Tre colture](Docs/VIVAIO.md), livrea, anteprima del recupero, Eco e Corrente | [Prove locali](Media/Vivaio/README.md) superate inclusi ripristino, autorizzazione e revoca. Vendite disabilitate. Verificare gli account sandbox prima di un’eventuale attivazione |
 | 1.3 | Oltre 50 mutazioni e cinque sinergie | Confrontare corpo e abilità fra rami |
 | 1.4 | Danno locale, presa, veleno, infezioni e imboscate | Schivare e contrastare gli attacchi |
 | 1.5 | Adattamento e catena alimentare | Riprodurre la pressione sulle popolazioni |

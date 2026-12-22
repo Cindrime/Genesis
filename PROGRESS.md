@@ -1,5 +1,15 @@
 # Stato di ripresa · Genesis
 
+## Stato di ripresa · 2.0.0 candidata, build 20
+
+**Ultimo intervento completato.** Corretti e collaudati i messaggi del Vivaio in 8ae50c7. [Prova di cura, acquisto in attesa e riavvio](Media/Vivaio/Recupero/README.md). Le tre varietà e i due minigiochi sono disponibili gratuitamente. Vendite reali disattivate.
+
+- [289 test su iOS Simulator](Docs/SIMULATOR_TESTS.csv). [87 tappe dei capitoli 1.1–1.9](Media/Awakening/Chapters/README.md) e [12 tappe della 2.0](Media/Awakening/Simulator/steps.txt) su simulatore iPhone 14 Pro Max con grafica diagnostica Swift. Le evidenze derivano da esecuzioni separate. [Gameplay, registrazioni e percorso di gioco](Media/Awakening/README.md).
+- [Tre sessioni del Vivaio](Media/Vivaio/README.md) con 23 immagini. Acquisto locale delle colture, Corrente gratuita, Eco, ripristino, rimborso, Aurora e recuperi. La [regressione estesa](Docs/Regression20/README.md) è stata ripetuta sul codice finale. Compilazione Apple e verifica del pacchetto iPhoneOS senza firma riuscite. Nessun merge o distribuzione.
+- **Problema aperto e prossimo compito.** La [configurazione RealityKit e Metal](Docs/APPLE_CHECKS.md) si arresta all’inizializzazione di ARView nel simulatore Intel. GitHub non ha assegnato un Mac ARM nelle tre configurazioni provate. Eseguire `bash Tools/simulator.sh --suite` e `bash Tools/Release/journey.sh` senza GENESIS_REFERENCE su un simulatore compatibile. Verificare poi gli shader, le immagini e la fotocamera e correggere eventuali differenze. Il collaudo su iPhone fisico rimane rinviato. Nessuna misura degli FPS su dispositivo.
+
+Le sezioni seguenti riportano il lavoro precedente, con le verifiche ancora aperte al momento di ciascuna annotazione.
+
 ## Verifica delle immagini · candidata 2.0
 
 Il simulatore ha completato [53 tappe iniziali e 34 finali](Media/Awakening/Chapters/README.md) dopo le correzioni. In esecuzioni separate sono state acquisite anche [12 tappe di Awakening](Media/Awakening/Simulator/steps.txt). Sono disponibili 99 rapporti con grafica diagnostica Swift. Le immagini aggiornate mostrano sia l’uovo più a sinistra sia l’intero anello della branchia. La nuova [suite iOS](Docs/SIMULATOR_TESTS.csv) comprende 289 test superati, con il controllo per la camera del nido.

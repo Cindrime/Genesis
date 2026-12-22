@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## Verifica della candidata 2.0.0
+
+Pubblicati nel ramo di sviluppo [i confronti delle immagini e 87 rapporti](Media/Awakening/Chapters/README.md), la [prova delle cure](Media/Vivaio/Recupero/README.md), i [289 risultati sul simulatore](Docs/SIMULATOR_TESTS.csv) e le [spedizioni ripetibili](Docs/Regression20/README.md). Provati su simulatore l’acquisto in attesa, il cambio della scheda, il recupero di salute, energia e arti, la persistenza e il rimborso della livrea. La verifica del rendering RealityKit resta aperta.
+
 ## Correzioni dopo i primi test del simulatore
 
 Allargata l’inquadratura dell’albero genealogico sui due renderer. Il controllo dell’orbita verifica che le uova stiano al di fuori dell’area dei sensori e del pannello. Nel renderer di riferimento, la prova dei titani ora include il margine attorno all’organo vulnerabile. Separati i due scenari denominati vortex. La richiesta di autorizzazione e la conferma d’acquisto si riferiscono soltanto alla scheda del prodotto interessato.

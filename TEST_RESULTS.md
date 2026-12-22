@@ -1,5 +1,18 @@
 # Verifiche di Living Abyss
 
+## Riepilogo dopo le correzioni · 2.0.0 candidata
+
+| Ambito | Esito e provenienza |
+|---|---|
+| Swift su iOS Simulator | [289 test](Docs/SIMULATOR_TESTS.csv) in 54 suite senza errori, incluso il nuovo test della camera. [Esecuzione fe33be2](https://github.com/Cindrime/Genesis/actions/runs/50971337897/job/157357213371). Il successivo intervento modifica solo la UI e il test StoreKit |
+| Swift su macOS e Linux | 289 Debug e 285 Release superati. [Build Apple 8ae50c7](https://github.com/Cindrime/Genesis/actions/runs/50973060025/job/157362885645) con iPhoneOS arm64 Release senza firma e Debug simulatore |
+| Capitoli nel simulatore con grafica diagnostica | [53 tappe iniziali e 34 finali](Media/Awakening/Chapters/README.md) superate nelle ripetizioni e [12 tappe di Awakening](Media/Awakening/Simulator/steps.txt) nel percorso 2.0. Gli esiti sono cumulativi. Le due registrazioni iOS derivano dal percorso 2.0 |
+| Vivaio nel simulatore | [Tre colture ed Eco](Media/Vivaio/README.md), [Corrente gratuita e Aurora](Media/Vivaio/Corrente/README.md), [autorizzazione e recupero](Media/Vivaio/Recupero/README.md) superati. Solo transazioni locali |
+| Regressione estesa su Linux | [Sei registri CSV](Docs/Regression20/README.md), 128 aperture, tre serie di 36 spedizioni, 157.464 pose, 47.385 mute e 21.534 pose di innesti |
+| Ancora da verificare | Rendering RealityKit e Metal in esecuzione. Arresto in CoreRE su Intel e [annullamento per indisponibilità dei runner ARM](Docs/APPLE_CHECKS.md). L’iPhone fisico è rinviato. Nessun dato di prestazioni su dispositivo o acquisto reale |
+
+Il primo gruppo di acquisizioni ha evidenziato un errore di selezione del test e due inquadrature da migliorare. Le immagini del Vivaio hanno rivelato una conferma mostrata sulla scheda sbagliata. Le evidenze prima delle correzioni seguono per tracciabilità.
+
 ## Prove supplementari e ritest
 
 [Corrente e Aurora](Media/Vivaio/Corrente/README.md) superati in Release sul simulatore iOS con grafica diagnostica. Il test della creatura ferita ha superato le verifiche di autorizzazione, salute, energia, riparazione e persistenza. Il primo collaudo dei capitoli in modalità CPU ha superato 82 verifiche su 87 previste prima delle correzioni. Il gruppo 1.2 si è fermato all’omonimia fra i due vortici. Dettagli nel [registro Apple](Docs/APPLE_CHECKS.md). La prova del simulatore grafico ordinario non è partita per indisponibilità di macOS arm64.
