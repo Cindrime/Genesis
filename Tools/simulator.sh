@@ -8,7 +8,28 @@ runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys
 allR=[r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and "iOS-" in r["identifier"] and int(r["version"].split(".")[0])>=18]
 print(max(allR,key=lambda r:tuple(map(int,r["version"].split("."))))["identifier"])')
 phone=$(xcrun simctl create GenesisQA com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max "$runtime")
-trap 'abort_recording; xcrun simctl shutdown "$phone" || true; xcrun simctl delete "$phone"' EXIT
+finish_simulation() {
+  local result=$?
+  set +e
+  abort_recording
+  if [[ -n "${container:-}" ]]; then
+    for report in launch-trace.txt failure.txt; do
+      if [[ -s "$container/Documents/$report" ]]; then
+        cp "$container/Documents/$report" DerivedData/Checks/
+        cat "DerivedData/Checks/$report"
+      fi
+    done
+    if [[ $result != 0 ]]; then
+      xcrun simctl io "$phone" screenshot DerivedData/Checks/interruption.png
+      python3 Tools/Release/crash.py "$HOME/Library/Logs/DiagnosticReports" > DerivedData/Checks/termination.txt
+      cat DerivedData/Checks/termination.txt
+    fi
+  fi
+  xcrun simctl shutdown "$phone" || true
+  xcrun simctl delete "$phone"
+  exit "$result"
+}
+trap finish_simulation EXIT
 xcrun simctl boot "$phone"
 xcodebuild -project Genesis.xcodeproj -scheme Genesis -configuration Debug \
   COMPILER_INDEX_STORE_ENABLE=NO -destination "id=$phone" -derivedDataPath "$PWD/DerivedData" CODE_SIGNING_ALLOWED=NO build

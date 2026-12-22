@@ -159,10 +159,19 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
     cadence.interrupt()
     self.view = view
     light.reset()
+    #if DEBUG && targetEnvironment(simulator)
+      LaunchTrace.report("ARView ready")
+    #endif
     do { renderer = try OceanRenderer(view) } catch {
+      #if DEBUG && targetEnvironment(simulator)
+        LaunchTrace.fail("OceanRenderer: " + error.localizedDescription)
+      #endif
       DispatchQueue.main.async { self.error = error.localizedDescription }
       return
     }
+    #if DEBUG && targetEnvironment(simulator)
+      LaunchTrace.report("Scene built")
+    #endif
     link?.invalidate()
     let display = CADisplayLink(target: self, selector: #selector(frame(_:)))
     display.preferredFramesPerSecond = effectiveHigh ? 60 : 30
@@ -412,6 +421,9 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
         illustration ?? world, mode: screen == .lineage ? .genes : screen, high: effectiveHigh, dt: stepTime, orbit: orbit,
         magnification: magnification, guidance: guidance
       )
+      #if DEBUG && targetEnvironment(simulator)
+        LaunchTrace.report("First pose submitted")
+      #endif
       if screen == .menu, launch == .warming, let view {
         light.check(view, now: display.timestamp) { [weak self] lit in
           guard let self, self.screen == .menu, self.launch == .warming else { return }
@@ -419,6 +431,9 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
         }
       }
     } catch {
+      #if DEBUG && targetEnvironment(simulator)
+        LaunchTrace.fail("Frame: " + error.localizedDescription)
+      #endif
       self.error = error.localizedDescription
       suspendControls()
       link?.invalidate()

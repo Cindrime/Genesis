@@ -2,6 +2,9 @@ import SwiftUI
 
 @main
 struct GenesisApp: App {
+  #if DEBUG && targetEnvironment(simulator)
+    init() { LaunchTrace.probe() }
+  #endif
   var body: some Scene { WindowGroup { Console() } }
 }
 
