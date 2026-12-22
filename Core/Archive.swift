@@ -21,7 +21,7 @@ struct Archive: Codable {
 extension World {
   fileprivate var isPlausible: Bool {
     guard animals.first?.kind == .genesis, animals.count <= 128, defeat == nil || dead,
-      animals.dropFirst().allSatisfy({ $0.kind != .genesis }),
+      animals.dropFirst().allSatisfy({ $0.kind != .genesis && $0.dna.genome == nil }),
       food.count <= 500, food.allSatisfy({ $0.length <= 22.01 }),
       (0...1_000_000_000).contains(tick), (0...20_000_000).contains(clock),
       cultures?.valid(at: tick) ?? true,
@@ -30,6 +30,7 @@ extension World {
       discoveries.count == Set(discoveries).count, !discoveries.contains(.genesis),
       ecology?.valid ?? true, abyss?.valid ?? true, animals.allSatisfy({ $0.isPlausible })
     else { return false }
+    guard player.dna.validTraits(history: history) else { return false }
     if let i = heldPrey?.index {
       guard i > 0, animals.indices.contains(i), player.dna[.tendril] > 0,
         (animals[i].wounds?.tether ?? 0) > 0
@@ -38,7 +39,7 @@ extension World {
     if let done = homecoming {
       guard (0...tick).contains(done.tick), (0...kills).contains(done.kills),
         done.depth >= 156, done.depth <= ocean.deepest, done.dna.ranks.count == Gene.allCases.count,
-        done.dna.ranks.allSatisfy({ (0...2).contains($0) }), done.dna.stage == 3
+        done.dna.ranks.allSatisfy({ (0...2).contains($0) }), done.dna.stage == 3, done.dna.validTraits()
       else { return false }
     }
     return Gene.allCases.allSatisfy { gene in

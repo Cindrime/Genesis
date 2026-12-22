@@ -86,7 +86,7 @@ extension Animal {
     }
     if energy > 22 && (p.leftLoss > 0 || p.rightLoss > 0) {
       // Repair changes speed, not total energy per unit of rebuilt arm.
-      let delta = dt * (0.055 + 0.112 * dna[.repair])
+      let delta = dt * (0.055 + 0.112 * dna[.repair]) * dna.phenotype.regrow
       let left = min(p.leftLoss, delta)
       let right = min(p.rightLoss, delta)
       let cost = (left + right) * 4

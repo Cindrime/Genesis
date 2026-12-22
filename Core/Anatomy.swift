@@ -22,6 +22,7 @@ struct Tissue: Equatable {
   var axial = false
   var jaw = false
   var organ = Organ.tissue
+  var synthesis: Synthesis?
 
   // Longitudinal profile in rest space. Profiles narrow at both poles.
   func profile(_ t: Float) -> Float {
@@ -103,6 +104,8 @@ struct Anatomy {
   var armContact = ArmContact()
   private var exertion: Float = 0
   var grasp: Grasp?
+  var gatheringTarget: V3?
+  var cloaked = false
   private(set) var indices: [UInt32] = []
   private(set) var vertices: [Vertex] = []
   private var sections = [SIMD2<Float>]()
@@ -190,7 +193,8 @@ struct Anatomy {
     case .bite, .feed: pulse = beat
     default: pulse = 0
     }
-    let light = SIMD2<Float>(pulse, 0)
+    let stealth = cloaked && (action == .idle || action == .swim || action == .dash)
+    let light = SIMD2<Float>(stealth ? -2 : pulse, 0)
     let pace: Float
     switch action {
     case .idle: pace = 0.17
@@ -302,6 +306,9 @@ struct Anatomy {
             }
           default: break
           }
+          if let fusion = o.synthesis {
+            fusion.flex(&c, side, time, q, action, beat, gatheringTarget)
+          }
           if decay > 0 {
             c.x *= 1 - 0.67 * decay
             c.y *= 1 - 0.67 * decay
@@ -340,7 +347,7 @@ struct Anatomy {
         var hold: Float = 0
         var control = V3.zero
         var end = V3.zero
-        if o.organ == .tendril, let grasp, action != .molt && action != .death {
+        if o.organ == .tendril, o.synthesis != .forager, let grasp, action != .molt && action != .death {
           hold = grasp.weight * (1 - loss)
           let span = abs(o.extent.z)
           end = grasp.contact(side: side, span: span)

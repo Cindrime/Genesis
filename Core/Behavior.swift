@@ -58,14 +58,14 @@ struct Animal: Codable {
     remaining = max(0, remaining - dt)
     if remaining == 0 { action = intent.length > 0.12 ? .swim : .idle }
     let speed = swimSpeed
-    let target = intent * speed * (boost > 0 ? 2.45 : 1)
+    let target = intent * speed * (boost > 0 ? dna.phenotype.dashSpeed : 1)
     vel += (target - vel) * min(1, dt * dna.agility)
     pos = (pos + (vel + flow) * dt).limited(22)
     var turn: Float = 0
     if vel.length > 0.12 {
       let angle = atan2(-vel.x, -vel.y) - yaw
       turn = atan2(sin(angle), cos(angle))
-      yaw += turn * min(1, dt * 9)
+      yaw += turn * min(1, dt * dna.phenotype.turn)
     }
     bend += (max(-1, min(1, turn)) - bend) * min(1, dt * 5)
   }
@@ -84,7 +84,7 @@ extension World {
       let b = animals[j]
       if b.concealed(from: a) { continue }
       let d = b.pos - a.pos
-      let dist = d.length * (1 + 0.52 * b.dna[.veil])
+      let dist = d.length * (1 + 0.52 * b.dna[.veil] + (b.dna.genome?.effects.disguise ?? 0))
       if b.rank > a.rank && dist < danger && a.kind != .frenzy {
         fear = -d
         danger = dist

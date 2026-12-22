@@ -17,6 +17,10 @@ extension World {
       remaining[gene.rawValue] -= 1
       if index < step { genome.ranks[gene.rawValue] += 1 }
     }
+    if let traits = hero.dna.genome {
+      guard hero.dna.validTraits(history: history) else { return nil }
+      genome.genome = Genome(traits.entries.filter { $0.after <= step })
+    }
     if genome[.fin] == 2 { genome.finPath = hero.dna.finPath }
 
     var exhibit = self

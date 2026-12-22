@@ -112,7 +112,7 @@ struct Abyss: Codable {
   var sporeIndex = 0
 
   func sight(for genome: DNA) -> Float {
-    let clarity = min(1, visibility + 0.18 * genome[.antenna])
+    let clarity = min(1, visibility + 0.18 * genome[.antenna] + genome.phenotype.clarity)
     return genome.sight * clarity
   }
 
@@ -133,7 +133,7 @@ struct Abyss: Codable {
 extension World {
   var ocean: Abyss { abyss ?? Abyss() }
   var safeDepth: Float {
-    min(Abyss.maximumDepth, 42 + 33 * Float(player.dna.stage) + 31 * player.dna[.shell])
+    min(Abyss.maximumDepth, 42 + 33 * Float(player.dna.stage) + 31 * player.dna[.shell] + player.dna.phenotype.pressure)
   }
   var oceanHazard: Bool {
     guard let layer = abyss else { return false }
@@ -152,7 +152,7 @@ extension World {
       events.append(.tide)
     }
     let compression = max(0, layer.depth - safeDepth)
-    let heat = max(0, layer.temperature - 39)
+    let heat = max(0, layer.temperature - 39) * player.dna.phenotype.safeHeat
     let frost = max(0, 9 - layer.temperature)
     if compression + heat > 0 {
       hurt(

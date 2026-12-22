@@ -43,12 +43,12 @@ struct VentAlert: Equatable {
 extension World {
   static let ventRadius: Float = 1.48
 
-  /// Project the swimmer's centre for 420 ms with the local current. This is
+  /// Project the swimmer's centre for 420 ms (900 ms with Sonar) with the local current. This is
   /// only an early warning. Damage still depends on the actual position.
   var ventAlert: VentAlert? {
     guard !dead else { return nil }
     let p = player.pos
-    let to = p + (player.vel + current(p)) * 0.42
+    let to = p + (player.vel + current(p)) * player.dna.phenotype.warning
     var best: VentAlert?
     var nearest = Float.infinity
     for (index, vent) in Self.vents.enumerated() {

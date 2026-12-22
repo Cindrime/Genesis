@@ -126,7 +126,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
       error = "Partita recuperata dalla copia di sicurezza."
     }
     saved = true
-    mutation = world.history.last
+    mutation = world.player.dna.lastTrait?.family ?? world.history.last
     world.cancelCharge()
   }
   func attach(_ view: ARView) {
@@ -276,6 +276,13 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
         } catch { self.error = error.localizedDescription }
       }
     }
+  }
+  func specialize(_ trait: Trait) {
+    guard screen == .genes, world.specialize(trait) else { return }
+    mutation = trait.family
+    screen = .molt
+    synth.play(.molt, audio: audio, haptic: haptics)
+    save()
   }
   func evolve(_ gene: Gene, fins: FinPath) {
     guard screen == .genes, world.evolve(gene, fins: fins) else { return }

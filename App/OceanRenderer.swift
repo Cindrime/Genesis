@@ -314,7 +314,8 @@ final class OceanRenderer {
     if show {
       let clearance: Float =
         world.imprint == nil ? (mode == .genes ? 5.92 : 5.28) : (mode == .genes ? 7.58 : 6.32)
-      desired = (clearance - 0.44 * pulse) * hero.size
+      let extra: Float = hero.dna.genome == nil || world.imprint != nil ? 0 : 0.76
+      desired = (clearance + extra - 0.44 * pulse) * hero.size
     } else if photo {
       let crowd = world.animals.dropFirst().filter {
         $0.hp > 0 && ($0.pos - hero.pos).length < 1.45 * (hero.size + $0.size)
@@ -408,7 +409,11 @@ final class OceanRenderer {
       if rebuild || refresh || lastScreen != mode || (!photo && scheduled) {
         var pose = a
         if show && !a.transforming { pose.action = .idle }
-        if i == 0 { skin.surface.grasp = show ? nil : world.grasp(at: time) }
+        if i == 0 {
+          skin.surface.grasp = show ? nil : world.grasp(at: time)
+          skin.surface.gatheringTarget = show ? nil : world.gatheringTarget
+          skin.surface.cloaked = !show && !photo && a.cloaked
+        }
         skin.surface.physiology = a.physiology ?? Physiology()
         if a.dna[.tendril] > 0 {
           skin.surface.armContact.prepare(world: world, index: i, time: time, isolated: show)
@@ -432,7 +437,7 @@ final class OceanRenderer {
       (!show && hero.action == .bite && !electric) || (mode == .molt && hero.progress < 0.9)
     shock.isEnabled = electric && !show
     wave.position = center + [0, -0.1, 0]
-    wave.scale = V3(repeating: hero.progress * (hero.dna.reach + hero.dna[.volt] * 0.81))
+    wave.scale = V3(repeating: hero.progress * (hero.dna.reach + hero.dna[.volt] * 0.81 + hero.dna.phenotype.sparkRange))
     shock.position = wave.position
     shock.scale = wave.scale
     if !show {

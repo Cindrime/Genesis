@@ -43,6 +43,7 @@ struct DiveHUD: View {
     }
     if w.ocean.giant != nil { return nil }
     if let notice = w.pelagicNotice { return notice }
+    if w.player.cloaked { return "Mimetismo attivo" }
     if w.player.silentDrift { return "Deriva silenziosa" }
     if let p = w.player.physiology, max(p.leftLoss, p.rightLoss) > 0.02 {
       if w.player.energy <= 22 { return "Ricrescita sospesa · Cerca cibo" }
@@ -67,9 +68,9 @@ struct DiveHUD: View {
   }
   private var available: Bool {
     !w.dead
-      && Gene.allCases.contains {
+      && (w.hasAffordableTrait || Gene.allCases.contains {
         MutationOffer($0, dna: dna, mass: w.mass, kills: w.kills, goal: w.requiredKills).ready
-      }
+      })
   }
   var body: some View {
     VStack(spacing: 4) {
@@ -203,7 +204,7 @@ struct DiveHUD: View {
             Color.lagoonInk.opacity(0.65), in: Circle()
           ).overlay(Circle().stroke(.white.opacity(0.3)))
         }.buttonStyle(.plain).padding(.top, 9).opacity(
-          w.player.rest > 0 || w.player.energy < 14 + 3 * dna[.fin] ? 0.42 : 1
+          w.player.rest > 0 || w.player.energy < dna.dashPrice ? 0.42 : 1
         ).accessibilityLabel("Scatto").accessibilityIdentifier("swim-dash")
       }
       HoldControl(

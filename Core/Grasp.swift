@@ -34,8 +34,8 @@ struct Grasp {
     angle = atan2(
       -(v * center.x + u * center.z) / length,
       -(u * center.x - v * center.z) / width)
-    // 85 ms seek, 120 ms hold, 75 ms release.
-    let f = min(1, max(0, min((0.28 - remaining) / 0.085, remaining / 0.075)))
+    // 85 ms seek, variable hold, 75 ms release.
+    let f = min(1, max(0, min((hunter.dna.phenotype.tether - remaining) / 0.085, remaining / 0.075)))
     let slack = min(1, max(0, (3.0 - d.length) * 2))
     weight = f * f * (3 - 2 * f) * slack * slack * (3 - 2 * slack)
   }

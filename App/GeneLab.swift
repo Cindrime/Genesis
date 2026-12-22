@@ -30,7 +30,7 @@ struct GeneLab: View {
           Color.clear.contentShape(Rectangle()).gesture(
             DragGesture().onChanged { game.orbit = lastAngle + Float($0.translation.width) * 0.018 }
               .onEnded { _ in lastAngle = game.orbit })
-          if dna[chosen] < 2 {
+          if game.study.trait.map({ w.offer($0).previewable }) ?? (dna[chosen] < 2) {
             HStack(spacing: 10) {
               Button {
                 game.study.fraction = game.study.fraction > 0 ? 0 : 1
@@ -57,57 +57,75 @@ struct GeneLab: View {
               .allowsHitTesting(false)
           }
         }.padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
-        ScrollViewReader { reader in
-          VStack(alignment: .leading, spacing: 8) {
-            HStack {
-              Text("BIOMASSA   \(w.mass)").foregroundStyle(Color.tissue)
-              Spacer()
-              Text("PREDE   \(w.kills)")
-            }.font(.caption.bold()).tracking(1.5)
-            ScrollView {
-              LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
-                ForEach(Gene.allCases, id: \.self) { g in
-                  Button {
-                    var next = game.study
-                    next.gene = g
-                    next.fraction = 1
-                    game.study = next
-                  } label: {
-                    HStack(spacing: 5) {
-                      Text(g.name).minimumScaleFactor(0.7).lineLimit(1)
-                      Spacer(minLength: 0)
-                      Text("\(dna.ranks[g.rawValue])/2").font(.caption2.monospacedDigit())
-                    }
-                  }.buttonStyle(Glass(active: chosen == g)).accessibilityIdentifier("gene-\(g.rawValue)").id(g)
-                }
-              }.padding(1)
-            }
-            .onChange(of: chosen) { _, g in
-              withAnimation(.easeOut(duration: 0.2)) { reader.scrollTo(g, anchor: .center) }
-            }
-            Text(chosen.effect).font(.footnote).lineLimit(2).minimumScaleFactor(0.75).fixedSize(horizontal: false, vertical: true)
-            if let imprint = w.imprint {
-              Text("Impronta · " + imprint.crest).font(.caption.bold()).foregroundStyle(
-                Color.tissue)
-            } else if dna.total == 0 {
-              Text("Impronta finale · " + chosen.crest).font(.caption.bold()).foregroundStyle(
-                Color.tissue)
-            }
-            if special {
-              Picker("Specializzazione", selection: $game.study.fins) {
-                ForEach(FinPath.allCases, id: \.self) { p in
-                  Text(p == .jet ? "Getto · Scatto" : "Vela · Virata").tag(p)
-                }
-              }.pickerStyle(.segmented)
-            } else if let newPair {
-              Text("Sinergia · \(newPair)").font(.caption.bold()).foregroundStyle(Color.tissue)
-            }
-            Button {
-              game.evolve(chosen, fins: game.study.fins)
-            } label: {
-              Text(offer.prompt).frame(maxWidth: .infinity)
-            }.buttonStyle(Glass(active: offer.ready)).disabled(!offer.ready)
-          }.padding(13).frame(width: geo.size.width * 0.52).lagoonPanel()
+        if let trait = game.study.trait {
+          TraitTree(game: game, selected: trait)
+            .padding(13).frame(width: geo.size.width * 0.52).lagoonPanel()
+        } else {
+          ScrollViewReader { reader in
+            VStack(alignment: .leading, spacing: 8) {
+              HStack {
+                Text("BIOMASSA   \(w.mass)").foregroundStyle(Color.tissue)
+                Spacer()
+                Button {
+                  var next = game.study
+                  next.trait = w.focusTrait(for: chosen)
+                  next.fraction = 1
+                  game.study = next
+                } label: {
+                  Label("Rami", systemImage: "point.3.connected.trianglepath.dotted")
+                    .font(.caption.bold()).tracking(0).padding(.horizontal, 10)
+                    .frame(minHeight: 38)
+                    .background(Color.tissue.opacity(0.13), in: Capsule())
+                }.accessibilityIdentifier("gene-tree")
+                Spacer()
+                Text("PREDE   \(w.kills)")
+              }.font(.caption.bold()).tracking(1.2).lineLimit(1).minimumScaleFactor(0.65)
+              ScrollView {
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                  ForEach(Gene.allCases, id: \.self) { g in
+                    Button {
+                      var next = game.study
+                      next.gene = g
+                      next.trait = nil
+                      next.fraction = 1
+                      game.study = next
+                    } label: {
+                      HStack(spacing: 5) {
+                        Text(g.name).minimumScaleFactor(0.7).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Text("\(dna.ranks[g.rawValue])/2").font(.caption2.monospacedDigit())
+                      }
+                    }.buttonStyle(Glass(active: chosen == g)).accessibilityIdentifier("gene-\(g.rawValue)").id(g)
+                  }
+                }.padding(1)
+              }
+              .onChange(of: chosen) { _, g in
+                withAnimation(.easeOut(duration: 0.2)) { reader.scrollTo(g, anchor: .center) }
+              }
+              Text(chosen.effect).font(.footnote).lineLimit(2).minimumScaleFactor(0.75).fixedSize(horizontal: false, vertical: true)
+              if let imprint = w.imprint {
+                Text("Impronta · " + imprint.crest).font(.caption.bold()).foregroundStyle(
+                  Color.tissue)
+              } else if dna.total == 0 {
+                Text("Impronta finale · " + chosen.crest).font(.caption.bold()).foregroundStyle(
+                  Color.tissue)
+              }
+              if special {
+                Picker("Specializzazione", selection: $game.study.fins) {
+                  ForEach(FinPath.allCases, id: \.self) { p in
+                    Text(p == .jet ? "Getto · Scatto" : "Vela · Virata").tag(p)
+                  }
+                }.pickerStyle(.segmented)
+              } else if let newPair {
+                Text("Sinergia · \(newPair)").font(.caption.bold()).foregroundStyle(Color.tissue)
+              }
+              Button {
+                game.evolve(chosen, fins: game.study.fins)
+              } label: {
+                Text(offer.prompt).frame(maxWidth: .infinity)
+              }.buttonStyle(Glass(active: offer.ready)).disabled(!offer.ready)
+            }.padding(13).frame(width: geo.size.width * 0.52).lagoonPanel()
+          }
         }
       }
     }.padding(.vertical, 10)
@@ -197,6 +215,21 @@ struct DiveJournal: View {
         Label("Biomasse · Prove gratuite e shop", systemImage: "circle.hexagongrid.fill")
           .frame(maxWidth: .infinity, alignment: .leading)
       }.accessibilityIdentifier("grow")
+      if !dna.specializations.isEmpty {
+        heading("Innesti · \(dna.specializations.count) / 24")
+        ForEach(Gene.allCases, id: \.self) { family in
+          let familyTraits = dna.specializations.filter { $0.family == family }
+          if let first = familyTraits.first {
+            row(family.name + " · " + first.track, familyTraits.map(\.name).joined(separator: " → "))
+          }
+        }
+        heading("Fusioni · \(dna.syntheses.count) / 5")
+        ForEach(Synthesis.allCases, id: \.self) { combination in
+          let components = combination.pair.0.name + " + " + combination.pair.1.name
+          let active = dna.syntheses.contains(combination)
+          row((active ? "✓ " : "") + combination.name, components + " · " + combination.effect)
+        }
+      }
       heading("Il tuo ciclo")
       row("Rotta · Ritorno alla Culla", w.objective)
       if let finish = w.homecoming {
@@ -261,6 +294,10 @@ struct DiveJournal: View {
   }
   private var manual: some View {
     VStack(alignment: .leading, spacing: 11) {
+      row(
+        "Rami genetici",
+        "In Evoluzione seleziona un organo e apri Rami. Il primo innesto rende permanente il ramo. I gradi successivi richiedono 3 e 5 mutazioni di base. Per il terzo serve anche l’organo al livello II. Gli innesti di due famiglie compatibili generano una fusione."
+      )
       row(
         "Nuoto e immersione",
         "Usa il disco a sinistra. Tieni premuti i pulsanti ↑ e ↓ per cambiare profondità. Oltre \(Int(w.safeDepth)) m la pressione ti ferisce."

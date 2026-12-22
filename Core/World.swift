@@ -59,7 +59,7 @@ struct World: Codable {
       guard player.immunity <= 0 else { return }
       animals[0].immunity = 1.1
     }
-    let damage = amount * animals[i].dna.armor
+    let damage = animals[i].modifyDamage(amount * animals[i].dna.armor, cause: cause)
     if impulse.length > 0 {
       animals[i].registerImpact(damage, source: contact ?? -impulse)
     }
@@ -69,7 +69,8 @@ struct World: Codable {
       animals[i].wounds = wounds
     }
     animals[i].hp = max(0, animals[i].hp - damage)
-    animals[i].vel += impulse
+    let recoil = animals[i].dna.phenotype.recoil
+    animals[i].vel += impulse * recoil
     if animals[i].hp <= 0 {
       if i == 0 { defeat = cause }
       animals[i].discharge = nil
@@ -87,6 +88,7 @@ struct World: Codable {
     tick += 1
     clock += dt
     let before = player
+    let traits = before.dna.phenotype
     updateAbyss(input.dive, dt, &events)
     if dead { return events + [.hit] }
     updateEcology(dt)
@@ -100,32 +102,33 @@ struct World: Codable {
     if dead { return events + [.hit] }
     if tick % 480 == 0 { events.append(.tide) }
     animals[0].intent = input.move.limited(1)
-    let cost = 14 + before.dna[.fin] * 3
+    let cost = before.dna.dashPrice
     if input.dash && before.rest <= 0 && before.energy >= cost {
       animals[0].energy -= cost
-      animals[0].boost = before.dna.pair(.fin, .volt) ? 0.45 : 0.34
-      animals[0].immunity = max(player.immunity, 0.16)
-      if before.dna.pair(.volt, .veil) {
-        for j in animals.indices.dropFirst() where (animals[j].pos - before.pos).length < 4 {
+      animals[0].boost = (before.dna.pair(.fin, .volt) ? 0.45 : 0.34) + traits.dashSpan
+      animals[0].immunity = max(player.immunity, traits.dashSafety)
+      if before.dna.pair(.volt, .veil) || traits.dashLure {
+        for j in animals.indices.dropFirst() where (animals[j].pos - before.pos).length < (traits.dashLure ? 5.4 : 4) {
           animals[j].intent = (before.pos - animals[j].pos).unit
           animals[j].cooldown = max(0.65, animals[j].cooldown)
         }
       }
-      animals[0].rest = 1.2
+      animals[0].rest = traits.dashDelay
       animals[0].play(.dash, 0.36)
       events.append(.dash)
     }
     let regen: Float =
       (before.silentDrift ? 2.4 : 0) + 0.54 + before.dna[.repair] * 1.65
-      + (before.dna.pair(.shell, .repair) ? 0.8 : 0)
+      + (before.dna.pair(.shell, .repair) ? 0.8 : 0) + before.healingBonus
     let healing = before.hp < 100 && before.energy > 22
-    let drain = 0.62 + before.vel.length * 0.32 + before.dna[.antenna] * 0.27
+    let drain = 0.62 + before.vel.length * 0.32 + before.dna[.antenna] * 0.27 + traits.energy
     animals[0].energy = max(0, player.energy - dt * (drain + (healing ? regen : 0)))
     if healing { animals[0].hp = min(100, player.hp + dt * regen) }
     let field = pelagic
     exchangePlankton(field, dt: dt)
     if player.energy == 0 { hurt(0, dt * 3, .zero, cause: .exhaustion) }
     if !dead { prepareCombat(input, dt, &events) }
+    if !dead { drawFood(dt) }
     let shelter = sheltered
     var nearby = oceanHazard || field.storm(at: player.pos) > 0.25
     let visibleRange = pelagicSight(for: player)
@@ -165,16 +168,17 @@ struct World: Codable {
       guard animals[i].hp > 0 else { continue }
       if i == 0 || (tick + i) % 9 == 0,
         let f = food.firstIndex(where: {
-          ($0 - a.pos).length < a.size * 0.78 + 0.26
+          ($0 - a.pos).length < a.size * 0.78 + 0.26 + (i == 0 ? traits.harvest : 0)
             && (i == 0 || !shelter || !Self.germinalSeeds.contains($0))
         })
       {
         let spot = point()
         food[f] = spot
-        animals[i].energy = min(100, animals[i].energy + 18)
+        animals[i].energy = min(100, animals[i].energy + (i == 0 ? traits.seedPower : 18))
         animals[i].ingest()
         animals[i].play(.feed, 0.31)
         if i == 0 {
+          animals[0].hp = min(100, player.hp + traits.seedHealth)
           mass += 1 + (abyss?.biomassBonus ?? 0)
           events.append(.feed)
         } else {

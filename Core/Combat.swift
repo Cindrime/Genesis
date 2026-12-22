@@ -19,11 +19,11 @@ extension Animal {
       && intent.length < 0.45 && boost <= 0 && cooldown < -0.5 && energy > 15
   }
   func concealed(from observer: Animal) -> Bool {
-    silentDrift && (pos - observer.pos).length > (size + observer.size) * 0.82
+    (silentDrift || cloaked) && (pos - observer.pos).length > (size + observer.size) * 0.82
   }
   var attackAxis: V { intent.length > 0.1 ? intent.unit : V(-sin(yaw), -cos(yaw)) }
   func physicalRange(_ charge: Float) -> Float {
-    size + 0.45 + workingTendrils * 0.68 + charge * 0.94
+    size + 0.45 + workingTendrils * dna.phenotype.armSpan + charge * dna.phenotype.lunge
   }
   var injury: Float { wounds?.fin ?? 0 }
 }
@@ -54,7 +54,7 @@ extension World {
 
   mutating func prepareCombat(_ input: Input, _ dt: Float, _ sounds: inout [Sound]) {
     if input.charge {
-      storedCharge = min(1, chargeLevel + dt / 0.82)
+      storedCharge = min(1, chargeLevel + dt / player.dna.phenotype.chargeTime)
       animals[0].intent *= 0.58
     } else if chargeLevel > 0 {
       let amount = chargeLevel
@@ -69,7 +69,7 @@ extension World {
     }
   }
 
-  func attackCost(_ power: Float) -> Float { 3 + player.dna[.volt] * 6 + 8 * power }
+  func attackCost(_ power: Float) -> Float { 3 + player.dna[.volt] * 6 + 8 * power + player.dna.phenotype.biteCost }
 
   mutating func recover(_ i: Int, _ dt: Float) {
     animals[i].metabolize(dt)
@@ -80,7 +80,7 @@ extension World {
     state.tether = max(0, state.tether - dt)
     state.stun = max(0, state.stun - dt)
     if a.energy > 15 {
-      state.fin = max(0, state.fin - dt * (0.035 + a.dna[.repair] * 0.095))
+      state.fin = max(0, state.fin - dt * (0.035 + a.dna[.repair] * 0.095) * a.dna.phenotype.regrow)
     }
     animals[i].wounds = state
   }
@@ -132,6 +132,7 @@ extension World {
     let a = animals[i]
     guard a.hp > 0, a.cooldown <= 0, (a.wounds?.stun ?? 0) == 0 else { return }
     let volt = a.dna[.volt]
+    let traits = a.dna.phenotype
     if i == 0 {
       let cost = attackCost(charge)
       guard a.energy >= cost else { return }
@@ -140,7 +141,7 @@ extension World {
     let aim = a.attackAxis
     let candidates = attackTargets(i, charge: charge, sector: sector)
     if candidates.isEmpty && i != 0 { return }
-    animals[i].cooldown = i == 0 ? 0.47 + charge * 0.36 : 1.4
+    animals[i].cooldown = i == 0 ? traits.cooldown + charge * 0.36 : 1.4
     animals[i].play(.bite, 0.34)
     if charge > 0 { animals[i].vel += aim * (charge * 5) }
     var struck = Set<Int>()
@@ -153,9 +154,11 @@ extension World {
       if i == 0 && a.dna.pair(.veil, .antenna) && !threats { power *= 1.35 }
       witnessAttack(j, by: i)
       let canGrip = a.workingTendrils >= 0.16
-      let impulse: Float = canGrip ? -3 : 3
+      let impulse: Float = canGrip ? traits.attraction : 3
+      let blast = (volt * 5 + traits.discharge) * b.shockFactor
+      let strike = power * (1 + charge * 1.1) + blast + a.bonusImpact(b, charge: charge)
       hurt(
-        j, power * (1 + charge * 1.1) + volt * 5 * b.shockFactor, d.unit * impulse,
+        j, strike, d.unit * impulse,
         cause: .attack(a.kind), contact: -d)
       struck.insert(j)
       if animals[j].hp <= 0 {
@@ -171,27 +174,34 @@ extension World {
         if heldPrey == nil && d.length <= a.size * 3 {
           heldPrey = GripLock(index: j, behind: sin(a.yaw) * d.x + cos(a.yaw) * d.y > 0)
         }
-        wounds.tether = 0.28
-        if volt > 0 { wounds.stun = 0.24 }
+        wounds.tether = traits.tether
+        if volt > 0 { wounds.stun = traits.stun }
         if a.dna[.thorn] > 0 { wounds.poison = 1.8 }
         animals[j].wounds = wounds
       }
       if b.counters(a, charge: charge) {
         let multiplier: Float = b.dna[.shell] > 0 && b.hp < 50 ? 1.45 : 1
-        hurt(i, 6 * b.dna[.thorn] * multiplier, -d.unit * 2, cause: .counter(b.kind))
+        let defense = b.dna.phenotype
+        let reflected: Float = 6 * b.dna[.thorn] * multiplier * defense.counter
+        hurt(i, reflected, -d.unit * defense.recoilSpike, cause: .counter(b.kind))
+        if defense.toxic && animals[i].hp > 0 {
+          var wound = animals[i].wounds ?? Wounds()
+          wound.poison = max(2, wound.poison)
+          animals[i].wounds = wound
+        }
         if animals[i].hp <= 0 { return }
       }
       if volt == 0 { break }
     }
-    // A fully charged discharge jumps once beyond the immediate cone.
-    if i == 0 && charge >= 0.8 && volt > 0, let source = candidates.first?.id {
+    // A sufficiently charged discharge jumps once beyond the immediate cone.
+    if i == 0 && charge >= traits.arcGate && volt > 0, let source = candidates.first?.id {
       let p = animals[source].pos
       if let j = animals.indices.filter({ $0 != i && animals[$0].hp > 0 && !struck.contains($0) })
         .min(by: { (animals[$0].pos - p).length < (animals[$1].pos - p).length }),
-        (animals[j].pos - p).length < 2.8
+        (animals[j].pos - p).length < traits.arcRange
       {
         witnessAttack(j, by: 0)
-        hurt(j, volt * 12 * animals[j].shockFactor, (animals[j].pos - p).unit)
+        hurt(j, (volt * 12 + traits.arcPower) * animals[j].shockFactor, (animals[j].pos - p).unit)
         if animals[j].hp <= 0 {
           kills += 1
           animals[0].ingest()

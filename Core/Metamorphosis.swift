@@ -1,8 +1,9 @@
 import Foundation
 
-/// A laboratory projection. Only World.evolve can commit a purchase.
+/// A laboratory projection. Purchases are committed by World.evolve and World.specialize.
 struct MutationStudy: Equatable {
   var gene: Gene
+  var trait: Trait?
   var fins: FinPath = .jet
   var fraction: Float = 1
 
@@ -11,6 +12,7 @@ struct MutationStudy: Equatable {
   }
 
   func projection(of world: World) -> World? {
+    if let trait { return world.traitProjection(trait, fraction: fraction) }
     guard !world.dead, world.player.dna[gene] < 2, fraction.isFinite, fraction > 0 else {
       return nil
     }
@@ -56,7 +58,7 @@ extension Animal {
   }
 
   var moltSize: Float {
-    guard transforming else { return size }
+    guard transforming, dna.lastTrait == nil else { return size }
     if dna.total == 0 { return size * (0.06 + 0.94 * sqrt(max(0, progress))) }
     let previous = DNA.size(at: dna.total - 1)
     let t = min(1, max(0, progress / 0.8))

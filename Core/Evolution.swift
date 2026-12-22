@@ -20,6 +20,7 @@ enum Gene: Int, CaseIterable, Codable {
 }
 struct DNA: Codable, Equatable, Hashable {
   var finPath: FinPath?
+  var genome: Genome?
   var ranks = Array(repeating: 0, count: 8)
   subscript(_ g: Gene) -> Float { Float(ranks[g.rawValue]) }
   var total: Int { ranks.reduce(0, +) }
@@ -29,13 +30,13 @@ struct DNA: Codable, Equatable, Hashable {
   var title: String {
     ["I   Origine", "II   Adattamento", "III   Predominio", "IV   Apice"][stage]
   }
-  var speed: Float { 3.65 + self[.fin] * 0.85 - self[.shell] * 0.48 - self[.tendril] * 0.21 }
-  var agility: Float { 5 + self[.fin] * 2 - self[.thorn] * 0.65 }
-  var sight: Float { 6.5 + self[.antenna] * 2 }
+  var speed: Float { 3.65 + self[.fin] * 0.85 - self[.shell] * 0.48 - self[.tendril] * 0.21 + phenotype.speed }
+  var agility: Float { 5 + self[.fin] * 2 - self[.thorn] * 0.65 + phenotype.agility }
+  var sight: Float { 6.5 + self[.antenna] * 2 + phenotype.sight }
   var size: Float { Self.size(at: total) }
-  var power: Float { 13 + Float(stage) * 7 - self[.veil] * 2 }
-  var armor: Float { 1 / (1 + 0.38 * self[.shell]) }
-  var reach: Float { size + 0.45 + self[.tendril] * 0.68 }
+  var power: Float { 13 + Float(stage) * 7 - self[.veil] * 2 + phenotype.power }
+  var armor: Float { phenotype.armor / (1 + 0.38 * self[.shell]) }
+  var reach: Float { size + 0.45 + self[.tendril] * phenotype.armSpan }
   func price(_ g: Gene) -> Int { g.cost * (1 + ranks[g.rawValue]) + total * 3 }
   func anatomy() -> [Tissue] {
     var p = Morph.larva(fins: ranks[0], path: finPath)
@@ -105,6 +106,7 @@ struct DNA: Codable, Equatable, Hashable {
         }
       }
     }
+    sproutTraits(into: &p)
     return p
   }
 }

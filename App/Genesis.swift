@@ -57,9 +57,9 @@ struct Console: View {
             Text(dna.title.uppercased()).font(.caption.bold()).tracking(4).foregroundStyle(
               Color.tissue)
             Text(
-              game.mutation == .fin && dna[.fin] == 2
+              dna.lastTrait?.name ?? (game.mutation == .fin && dna[.fin] == 2
                 ? "Pinne · " + (dna.finPath ?? .jet).rawValue
-                : game.mutation?.name ?? "Prima pulsazione"
+                : game.mutation?.name ?? "Prima pulsazione")
             ).font(.title2.weight(.light))
           }.shadow(radius: 6).padding(.bottom, 17)
         }

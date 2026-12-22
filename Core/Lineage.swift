@@ -86,6 +86,14 @@ extension Gene {
 extension World {
   /// Recover the last graft even when the menu has already drawn the adult skin.
   func growingParts(in parts: [Tissue]) -> Set<Int> {
+    if player.action == .molt, player.dna.lastTrait != nil,
+      let changes = player.dna.genome?.entries
+    {
+      var prior = player.dna
+      prior.genome = Genome(Array(changes.dropLast()))
+      let old = prior.anatomy() + (imprint?.crown ?? [])
+      return Set(parts.indices.filter { !old.contains(parts[$0]) })
+    }
     guard player.action == .molt, let last = history.last, player.dna[last] > 0 else { return [] }
     var prior = player.dna
     prior.ranks[last.rawValue] -= 1

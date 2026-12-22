@@ -8,6 +8,8 @@ using namespace metal;
     // Read the transient light from the same vertex buffer as the pose.
     bool aurora = ink.w > 0.5;
     ink.w = g.uv1().x;
+    bool cloaked = ink.w < -1.5;
+    if (cloaked) ink.w = 0.0;
     float time = p.uniforms().time();
     float t = g.uv0().y;
     int organ = int(round(g.uv0().x));
@@ -51,6 +53,18 @@ using namespace metal;
     }
     if (organ==3) light += 0.47*pow(saturate(cos(6.0*3.14159265*axis+sin(t*3.4))),4.0);
     if (organ==1 || organ==5) light += 0.65;
+    // Pulses run from the root to the tip, following the animated rest-space UVs.
+    if (organ >= 8 && organ <= 12) {
+        float train = pow(saturate(cos(17.0*t - 8.0*time + 2.8*axis)), 5.0);
+        if (organ == 8) col = mix(float3(0.40,0.11,0.89), float3(0.66,1.0,1.0), train);
+        if (organ == 9) col = mix(float3(0.13,0.26,0.48), float3(1.0,0.61,0.16),
+                                  saturate(vein + 0.4*rim + 0.7*max(0.0,-ink.w)));
+        if (organ == 10) col = float3(0.24,0.60,0.68) + rim*float3(0.27,0.36,0.25);
+        if (organ == 11) col = mix(float3(0.12,0.59,0.38), float3(0.91,1.0,0.23),
+                                   smoothstep(0.64,1.0,t));
+        if (organ == 12) col = mix(float3(0.15,0.58,0.98), float3(0.21,1.0,0.87), train);
+        light += (organ == 9 || organ == 10) ? 0.35*vein : 0.24 + 0.8*train;
+    }
     float3 glow = col*light+edge*rim+float3(0.34,0.52,0.53)*glint;
     // Keep one material bound while the petals open. 2..3 marks the
     // complete molt. Ordinary light, feeding and impacts remain in -1..1.
@@ -89,6 +103,8 @@ using namespace metal;
     if (organ==0) opacity = saturate(0.44 + 0.46*rim + 0.18*vein - 0.19*window + 0.54*scar);
     if (organ==2) opacity = saturate(0.68+0.24*rim+0.08*vein);
     if (organ==6) opacity = 0.19+0.32*rim+0.16*vein;
+    if (organ==10) opacity = saturate(0.12 + 0.53*rim + 0.29*vein);
+    if (cloaked) opacity *= mix(0.19,0.62,rim);
     p.surface().set_opacity(half(mix(opacity,1.0,release)));
 }
 [[visible]] void trench(realitykit::surface_parameters p) {

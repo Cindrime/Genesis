@@ -22,6 +22,7 @@
       let args = ProcessInfo.processInfo.arguments
       if args.contains("--chapter-11") { return TissueCheck.self }
       if args.contains("--chapter-12") { return OceanCheck.self }
+      if args.contains("--chapter-13") { return GeneTreeCheck.self }
       return nil
     }
   }

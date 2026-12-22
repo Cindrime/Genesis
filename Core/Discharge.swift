@@ -19,7 +19,7 @@ struct Discharge: Codable, Equatable {
 
 extension Animal {
   func reachAgainst(_ target: Animal, charge: Float = 0) -> Float {
-    physicalRange(charge) + dna[.volt] * 0.81 + target.size * 0.65
+    physicalRange(charge) + dna[.volt] * 0.81 + dna.phenotype.sparkRange + target.size * 0.65
   }
 }
 
