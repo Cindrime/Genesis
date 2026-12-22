@@ -125,7 +125,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [early, late]
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[early]') && '["early"]' || contains(github.event.head_commit.message, '[late]') && '["late"]' || '["early","late"]') }}
     env:
       GENESIS_REFERENCE: "1"
       GENESIS_PART: ${{ matrix.part }}
