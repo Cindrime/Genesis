@@ -27,6 +27,19 @@ Le versioni nel ramo di sviluppo indicano il contenuto della build. L’esito de
 | 20 | [4e46f3d](https://github.com/Cindrime/Genesis/actions/runs/50958196807) | Compilazione per simulatore e iPhoneOS riuscita. Test macOS 288 Debug e 284 Release superati. [Traversata su CPU](https://github.com/Cindrime/Genesis/actions/runs/50958196807/job/157313956704) riuscita. Gesti XCUITest riusciti ma verifica delle immagini fallita per il colore della membrana |
 | 20 | [3d18c45](https://github.com/Cindrime/Genesis/actions/runs/50962216613) | [Traversata](../Media/Awakening/README.md), [gesti e immagine](../Media/Awakening/Journey/README.md) superati nel simulatore con il renderer Swift su CPU |
 | 20 | [40aae6a](https://github.com/Cindrime/Genesis/actions/runs/50963522089) | [288 test SwiftPM](SIMULATOR_TESTS.csv) su iOS Simulator, 54 suite, nessun errore |
+| 20 | [104f2cb](https://github.com/Cindrime/Genesis/actions/runs/50966921401) | [Corrente gratuita, acquisto locale di Aurora, riavvio e revoca](../Media/Vivaio/Corrente/README.md) superati. La prova ordinaria su macos-latest è stata annullata da GitHub. Le annotazioni del job 157342691854 segnalano indisponibilità di runner macOS arm64 |
+| 20 | [0871c82](https://github.com/Cindrime/Genesis/actions/runs/50967771853) | Compilazione iPhoneOS e simulatore riuscita. In modalità CPU 48 verifiche nella prima parte, poi errore della procedura in 1.2. La seconda parte supera 34 verifiche. Ispezione visiva, bordo dell’uovo e indicatore della branchia parzialmente coperti |
+| 20 | [1d94b45](https://github.com/Cindrime/Genesis/actions/runs/50968033603) | 288 Debug e 284 Release su macOS, iPhoneOS arm64 senza firma e simulatore compilati. Autorizzazione simulata, dosi e riavvio superati. Messaggio della scheda precedente visibile su quella successiva |
+| 20 | [e0af0a6](https://github.com/Cindrime/Genesis/actions/runs/50970605743) | Ripetizione dei capitoli iniziali dopo l’isolamento dei controlli |
+| 20 | [fe33be2](https://github.com/Cindrime/Genesis/actions/runs/50971337897) | Inquadrature aggiornate, nuova regressione del nido e ripetizione dei capitoli finali |
+| 20 | [8ae50c7](https://github.com/Cindrime/Genesis/actions/runs/50973060025) | Ripetizione dell’autorizzazione con isolamento delle schede |
+
+## Difetti individuati con le acquisizioni
+
+- Nella [prima esecuzione dei capitoli iniziali](https://github.com/Cindrime/Genesis/actions/runs/50967771853/job/157345471873), il vortice oceanico superava il controllo sull’energia ma attivava una seconda verifica per il Leviatano. Il nome era condiviso. Prima della correzione, cinque immagini del capitolo 1.2 mancavano. Il comando ora esegue solo le verifiche e le transizioni del percorso selezionato.
+- Nel [primo gruppo finale](https://github.com/Cindrime/Genesis/actions/runs/50967771853/job/157345472293) il centro della branchia era dentro l’immagine, parte dell’anello era fuori. Il controllo successivo esige un margine intorno al centro proiettato. La distanza della telecamera diagnostica di nuoto con un titano è passata da 10,6 a 12,6. La telecamera di nuoto RealityKit utilizza già una distanza variabile.
+- La prima camera dell’albero lasciava il bordo dell’uovo sinistro sotto l’area dei sensori. Ora la geometria BroodMesh condivide la stessa proiezione verticale di 49° fra le due viste. Il test percorre 36 angoli, quattro rapporti d’aspetto e gli estremi del movimento di tutte e tre le uova. Il contatore delle uova in acqua viene azzerato passando alla galleria.
+- Nel [test delle cure](https://github.com/Cindrime/Genesis/actions/runs/50968033603/job/157346353940) la conferma di Azzurra rimaneva leggibile passando a Corallina. Il messaggio di acquisto è ora associato al relativo ID del catalogo. I messaggi di ripristino rimangono generali.
 
 ## Diagnosi su Intel
 

@@ -1,6 +1,12 @@
 # Verifiche di Living Abyss
 
-## Esito finale delle verifiche disponibili · 2.0, build 20
+## Prove supplementari e ritest
+
+[Corrente e Aurora](Media/Vivaio/Corrente/README.md) superati in Release sul simulatore iOS con grafica diagnostica. Il test della creatura ferita ha superato le verifiche di autorizzazione, salute, energia, riparazione e persistenza. Il primo collaudo dei capitoli in modalità CPU ha superato 82 verifiche su 87 previste prima delle correzioni. Il gruppo 1.2 si è fermato all’omonimia fra i due vortici. Dettagli nel [registro Apple](Docs/APPLE_CHECKS.md). La prova del simulatore grafico ordinario non è partita per indisponibilità di macOS arm64.
+
+Dopo la modifica alla camera del nido sono passati 289 test Debug e 285 Release su Linux. Lo script di orchestrazione ha superato sei prove con un simulatore fittizio. Il registratore ne ha superate cinque. Questi controlli degli script non producono evidenze visive del gioco.
+
+## Prima serie delle verifiche disponibili · 2.0, build 20
 
 | Ambito | Esito | Evidenza |
 |---|---|---|

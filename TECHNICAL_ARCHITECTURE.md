@@ -2,7 +2,7 @@
 
 ## Diagnostica dei capitoli e dose assimilata
 
-Su iOS Simulator con GENESIS_REFERENCE, ReferenceView produce un’immagine da 640 × 296. Ogni capitolo mantiene la stessa preparazione di gioco della prova RealityKit. Le asserzioni di scena dipendono dal renderer. La diagnosi Swift legge i vertici di Anatomy, le traiettorie, le posizioni degli organi e le transizioni degli schermi. Le prove ordinarie continuano a verificare ModelEntity, materiali e uniformi. Il confronto delle immagini non sostituisce il controllo GPU.
+Su iOS Simulator con GENESIS_REFERENCE, ReferenceView produce un’immagine da 640 × 296. Ogni capitolo mantiene la stessa preparazione di gioco della prova RealityKit. Le asserzioni di scena dipendono dal renderer. La camera del nido usa BroodMesh.gallery e un campo visivo verticale di 49°. La diagnosi Swift legge i vertici di Anatomy, le traiettorie, le posizioni degli organi e le transizioni degli schermi. Le prove ordinarie continuano a verificare ModelEntity, materiali e uniformi. Il confronto delle immagini non sostituisce il controllo GPU.
 
 In App/Reference, Family usa slot negativi per distinguere le anteprime di genitori ed embrioni dagli animali nella partita. Conditions legge correnti, lanterne e stato delle colonie senza modificare il mondo. Il sistema di mira legge gli stessi HuntSignal che informano l’attacco. Il campo si allarga in presenza del titano. Nei report il prefisso renderer=SwiftCPU distingue il percorso diagnostico.
 

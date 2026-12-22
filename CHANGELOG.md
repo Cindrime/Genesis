@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## Correzioni dopo i primi test del simulatore
+
+Allargata l’inquadratura dell’albero genealogico sui due renderer. Il controllo dell’orbita verifica che le uova stiano al di fuori dell’area dei sensori e del pannello. Nel renderer di riferimento, la prova dei titani ora include il margine attorno all’organo vulnerabile. Separati i due scenari denominati vortex. La richiesta di autorizzazione e la conferma d’acquisto si riferiscono soltanto alla scheda del prodotto interessato.
+
 ## Vivaio e scene diagnostiche della candidata 2.0
 
 - Il riepilogo della dose indica energia, salute e riparazione per lato. L’anteprima successiva tiene conto delle cure appena ricevute.

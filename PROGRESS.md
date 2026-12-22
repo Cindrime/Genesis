@@ -1,6 +1,12 @@
 # Stato di ripresa · Genesis
 
-## Verifiche in corso · candidata 2.0
+## Stato delle prove · candidata 2.0
+
+Ultimo intervento, messaggi di acquisto associati alla scheda corretta. Confermate la [vittoria gratuita](Media/Vivaio/Corrente/README.md), la livrea e le cure con il catalogo locale. La verifica su Linux ha superato 289 test Debug e 285 Release. Corrette le inquadrature del nido e della branchia dopo il primo controllo delle schermate del simulatore.
+
+Prossima attività, esaminare le ripetizioni di e0af0a6, fe33be2 e 8ae50c7, confrontare immagini e report e aggiornare la galleria. Il [registro Apple](Docs/APPLE_CHECKS.md) conserva gli esiti parziali. La configurazione RealityKit resta da eseguire su un Mac compatibile. GitHub ha annullato anche la richiesta macos-latest per capacità insufficiente.
+
+## Prima serie supplementare · candidata 2.0
 
 Ultimo intervento, riepilogo delle dosi dopo il salvataggio. Aggiunte le prove di [partita gratuita e Aurora](https://github.com/Cindrime/Genesis/actions/runs/50966921401), dei [capitoli precedenti su simulatore Intel](https://github.com/Cindrime/Genesis/actions/runs/50967771853) e di [recupero e autorizzazione locale](https://github.com/Cindrime/Genesis/actions/runs/50968033603). In locale superati i nove test di CultureTests, sei scenari di orchestrazione e cinque di registrazione. In un banco di prova Linux, il centro della branchia di fireGills era sotto l’immagine. Correzione con distanza 10,6 nella vista diagnostica del titano.
 
