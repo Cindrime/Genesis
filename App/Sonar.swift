@@ -49,6 +49,10 @@ struct Sonar: View {
           }
         }
       }
+      if let nest = world.family?.nest, world.ocean.depth < 10 {
+        mark(nest, .mint, 4)
+        mark(nest, .indigo, 2.2)
+      }
       var heading = Path()
       heading.move(to: origin)
       let course = -world.player.yaw

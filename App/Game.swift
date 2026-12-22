@@ -3,7 +3,7 @@ import RealityKit
 import SwiftUI
 import UIKit
 
-enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
+enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family }
 
 @MainActor final class Game: NSObject, ObservableObject {
   let store = NurseryStore()
@@ -41,6 +41,8 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
       if oldValue == .photo && screen != .photo { cancelCapture() }
     }
   }
+  @Published var familyDepth = 0
+  @Published var eggIndex = 0
   @Published var generation = 0 {
     didSet { if screen == .lineage { illustration = world.ancestor(generation) } }
   }
@@ -120,6 +122,9 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
       error = failure.localizedDescription
       loadFailure = failure
       return
+    case .familyEnd(let run, let recovered):
+      world = run
+      if recovered { error = "Nido recuperato dalla copia di sicurezza." }
     case .ready(let run): world = run
     case .recovered(let run):
       world = run
@@ -173,7 +178,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
   private func write(_ run: World, fresh: Bool) -> Bool {
     do {
       let mirrored = try slot.save(run, fresh: fresh)
-      saved = !run.dead
+      saved = !run.dead || run.closedNest
       loadFailure = nil
       acknowledge(mirrored)
       return true
@@ -187,6 +192,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
     nextSave = world.tick + (write(world, fresh: false) ? 600 : 120)
   }
   func start(fresh: Bool) {
+    if !fresh && world.dead { openFamily(); return }
     synth.resumeByUser()
     if fresh {
       var candidate = World(seed: UInt64.random(in: 1...UInt64.max))
@@ -356,6 +362,13 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
     }
     do {
       renderer?.aurora = store.glow
+      if screen == .family {
+        renderer?.familyDepth = familyDepth
+        renderer?.eggIndex = eggIndex
+        if let bounds = view?.bounds, bounds.height > 0 {
+          renderer?.familyAspect = Float(bounds.width / bounds.height)
+        }
+      }
       try renderer?.draw(
         illustration ?? world, mode: screen == .lineage ? .genes : screen, high: effectiveHigh, dt: stepTime, orbit: orbit,
         magnification: magnification, guidance: guidance
@@ -371,6 +384,58 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
       suspendControls()
       link?.invalidate()
     }
+  }
+}
+
+extension Game {
+  func openFamily() {
+    guard screen == .pause || (world.closedNest && (screen == .menu || screen == .lost)) else { return }
+    suspendControls()
+    screen = .family
+    selectFamily(0)
+  }
+
+  func selectFamily(_ offset: Int) {
+    guard screen == .family, let branch = world.familyBranch(offset) else { return }
+    familyDepth = offset
+    eggIndex = branch.chosen ?? branch.eggs.firstIndex(where: \.ripe) ?? 0
+    orbit = 0
+  }
+
+  func dismissFamily() {
+    guard screen == .family else { return }
+    orbit = 0
+    if world.dead {
+      screen = .menu
+    } else {
+      screen = .pause
+      // The pause panel has no frame loop. Restore the actual ocean behind it.
+      do {
+        try renderer?.draw(world, mode: .swim, high: effectiveHigh, dt: 0, orbit: 0, guidance: guidance)
+      } catch {
+        self.error = error.localizedDescription
+      }
+    }
+  }
+
+  func payForBrood() {
+    guard screen == .family, familyDepth == 0, loadFailure == nil else { return }
+    var next = world
+    guard next.tendNest(), write(next, fresh: false) else { return }
+    world = next
+    eggIndex = max(0, (next.family?.eggs.count ?? 0) - 1)
+    synth.play(.feed, audio: audio, haptic: haptics)
+  }
+
+  func hatchSelected() {
+    guard screen == .family, familyDepth == 0, loadFailure == nil,
+      let next = world.hatch(eggIndex), write(next, fresh: true)
+    else { return }
+    cadence = Cadence()
+    world = next
+    mutation = nil
+    start(fresh: false)
+    synth.play(.molt, audio: audio, haptic: haptics)
   }
 }
 

@@ -230,13 +230,22 @@ struct DiveJournal: View {
           row((active ? "✓ " : "") + combination.name, components + " · " + combination.effect)
         }
       }
+      Button(action: game.openFamily) {
+        HStack {
+          Label("Nido", systemImage: "leaf.fill")
+          Spacer()
+          Text(w.family.map { "Generazione \($0.generation) · \($0.ripeCount) mature" } ?? "Fonda una famiglia")
+            .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+          Image(systemName: "chevron.forward")
+        }
+      }.buttonStyle(Glass()).accessibilityIdentifier("journal-nest")
       heading("Il tuo ciclo")
       row("Rotta · Ritorno alla Culla", w.objective)
       if let finish = w.homecoming {
         Text("Ritorno in \(finish.tick / 60) s · \(finish.kills) prede · \(Int(finish.depth)) m")
           .font(.caption.monospacedDigit()).foregroundStyle(Color.tissue)
       }
-      Text("\(Int(w.clock)) s   ·   \(w.kills) prede   ·   \(Int(w.ocean.deepest)) m di profondità")
+      Text("\(w.currentLifeSeconds) s   ·   \(w.kills) prede   ·   \(Int(w.ocean.deepest)) m di profondità")
         .font(.subheadline.monospacedDigit())
       Text("Profondità sicura fino a \(Int(w.safeDepth)) m").font(.footnote)
       if !dna.synergies.isEmpty {

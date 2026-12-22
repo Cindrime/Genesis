@@ -63,6 +63,7 @@ struct DiveHUD: View {
     if w.player.injury > 0 { return "Pinna ferita" }
     if w.ocean.temperature < 9 { return "Freddo · Consumo elevato" }
     if let news = w.foodWebNotice { return news }
+    if let hint = w.nestHint { return hint }
     if w.kills < w.requiredKills { return "Caccia · \(w.kills) / \(w.requiredKills)" }
     if dna.total == 0 {
       return w.mass < 4 ? "Segui i semi verdi · \(w.mass) / 4" : "Sviluppa il primo organo"

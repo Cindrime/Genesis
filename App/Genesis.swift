@@ -47,6 +47,7 @@ struct Console: View {
         case .menu: menu
         case .swim: DiveHUD(game: game)
         case .pause: DiveJournal(game: game)
+        case .family: FamilyGallery(game: game)
         case .lineage: LineageGallery(game: game)
         case .genes: GeneLab(game: game)
         case .photo: PhotoConsole(game: game)
@@ -57,7 +58,7 @@ struct Console: View {
             Text(dna.title.uppercased()).font(.caption.bold()).tracking(4).foregroundStyle(
               Color.tissue)
             Text(
-              dna.lastTrait?.name ?? (game.mutation == .fin && dna[.fin] == 2
+              w.hatching ? "Schiusa · Generazione \(w.family?.generation ?? 1)" : dna.lastTrait?.name ?? (game.mutation == .fin && dna[.fin] == 2
                 ? "Pinne · " + (dna.finPath ?? .jet).rawValue
                 : game.mutation?.name ?? "Prima pulsazione")
             ).font(.title2.weight(.light))
@@ -109,7 +110,7 @@ struct Console: View {
         case .ready:
           if game.saved {
             Button(
-              w.player.transforming
+              w.closedNest ? (w.succession ? "Scegli un erede" : "Archivio del nido") : w.player.transforming
                 ? "Riprendi la muta · \(Int(w.player.progress * 100))%"
                 : "Continua  ·  " + dna.title
             ) { game.start(fresh: false) }.buttonStyle(
@@ -151,7 +152,7 @@ struct Console: View {
       Text(w.homecoming == nil ? "FINE DEL CICLO" : "CICLO COMPIUTO").font(.caption.bold())
         .tracking(4).foregroundStyle(Color.tissue)
       Text(dna.title).font(.title)
-      Text("\(w.kills) prede · \(dna.total) mutazioni · \(Int(w.clock)) s").monospacedDigit()
+      Text("\(w.kills) prede · \(dna.total) mutazioni · \(w.currentLifeSeconds) s").monospacedDigit()
       Text("\(w.discoveries.count) specie osservate · \(w.ocean.encounters.count) titani").font(
         .footnote)
       if let defeat = w.defeat {
@@ -160,7 +161,11 @@ struct Console: View {
           Text(defeat.advice).font(.footnote).multilineTextAlignment(.center)
         }.frame(maxWidth: 340)
       }
-      Button("Rinasci") { game.start(fresh: true) }.buttonStyle(Glass(active: true))
+      if w.closedNest {
+        Button(w.succession ? "Scegli un erede" : "Archivio del nido", action: game.openFamily).buttonStyle(Glass(active: true))
+      } else {
+        Button("Rinasci") { game.start(fresh: true) }.buttonStyle(Glass(active: true))
+      }
     }.padding(24).lagoonPanel()
   }
 }

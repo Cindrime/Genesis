@@ -1,5 +1,9 @@
 # Architettura
 
+## Il nido · 1.6.0
+
+La partita conserva il mondo alla successione. Il registro conserva otto generazioni precedenti e la galleria costruisce gli esemplari dal patrimonio ereditato. Il recupero dopo la morte è incluso nel controllo del salvataggio.
+
 ## Rete trofica · 1.5.0
 
 FoodWeb registra pressione di selezione, disponibilità e cause di perdita. Il prefisso activeFood è condiviso da ricerca, consumo, sonar e rendering. FoodWebSurvey prepara il censimento per l’interfaccia.

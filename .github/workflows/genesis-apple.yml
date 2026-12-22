@@ -38,7 +38,7 @@ jobs:
         with:
           persist-credentials: false
       - timeout-minutes: 20
-        run: ./Tools/simulator.sh ${{ contains(github.event.head_commit.message, '[chapter]') && '--chapter-15' || contains(github.event.head_commit.message, '[performance]') && '--performance' || contains(github.event.head_commit.message, '[guide]') && '--guide' || contains(github.event.head_commit.message, '[presentation]') && '--presentation' || contains(github.event.head_commit.message, '[titans]') && '--titans' || contains(github.event.head_commit.message, '[contact]') && '--contact' || contains(github.event.head_commit.message, '[fins]') && '--fins' || contains(github.event.head_commit.message, '[restart]') && '--restart' || contains(github.event.head_commit.message, '[deep]') && '--deep' || '' }}
+        run: ./Tools/simulator.sh ${{ contains(github.event.head_commit.message, '[chapter]') && '--chapter-16' || contains(github.event.head_commit.message, '[performance]') && '--performance' || contains(github.event.head_commit.message, '[guide]') && '--guide' || contains(github.event.head_commit.message, '[presentation]') && '--presentation' || contains(github.event.head_commit.message, '[titans]') && '--titans' || contains(github.event.head_commit.message, '[contact]') && '--contact' || contains(github.event.head_commit.message, '[fins]') && '--fins' || contains(github.event.head_commit.message, '[restart]') && '--restart' || contains(github.event.head_commit.message, '[deep]') && '--deep' || '' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         timeout-minutes: 3

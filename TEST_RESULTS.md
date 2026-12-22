@@ -1,5 +1,9 @@
 # Verifiche di Living Abyss
 
+## 1.6.0 · build 16
+
+231 XCTest Debug e 230 Release superati su Linux. Parsing dei sorgenti Swift con destinazione simulatore Intel riuscito. Resta da controllare la prova Apple del capitolo 16.
+
 ## 1.5.0 · build 15
 
 220 XCTest Debug e 219 Release superati su Linux. Parsing dei sorgenti Swift con destinazione simulatore Intel riuscito. Resta da controllare la prova Apple del capitolo 15.

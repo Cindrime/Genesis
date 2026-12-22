@@ -6,6 +6,7 @@ struct SaveSlot {
   enum Load {
     case missing, ended
     case ready(World)
+    case familyEnd(World, recovered: Bool)
     case recovered(World)
     case blocked(Failure)
   }
@@ -87,9 +88,14 @@ struct SaveSlot {
   private func state(_ main: Copy, _ spare: Copy) -> Load {
     // Don't silently downgrade newer data or treat a protection error as absence.
     if case .problem(let error) = main, error != .corrupt { return .blocked(error) }
-    if case .valid(let world, _) = main { return world.dead ? .ended : .ready(world) }
+    if case .valid(let world, _) = main {
+      if world.closedNest { return .familyEnd(world, recovered: false) }
+      return world.dead ? .ended : .ready(world)
+    }
     switch spare {
-    case .valid(let world, _): return world.dead ? .ended : .recovered(world)
+    case .valid(let world, _):
+      if world.closedNest { return .familyEnd(world, recovered: true) }
+      return world.dead ? .ended : .recovered(world)
     case .problem(let error): return .blocked(error)
     case .absent:
       if case .absent = main { return .missing }
@@ -121,6 +127,7 @@ struct SaveSlot {
     switch state(main, spare) {
     case .blocked(let error) where !(fresh && error.canStartNewLife): throw error
     case .ended where !fresh && !world.dead: throw Failure.ended
+    case .familyEnd where !fresh && !world.dead: throw Failure.ended
     default: break
     }
     if case .problem(let error) = spare, error != .corrupt { throw error }

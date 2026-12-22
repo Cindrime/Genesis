@@ -37,6 +37,7 @@ extension World {
       guard i > 0, animals.indices.contains(i), animals[i].dna[.tendril] > 0,
         animals[i].hp > 0, !dead, (player.wounds?.tether ?? 0) > 0 else { return false }
     }
+    if let family, !family.valid(in: self) { return false }
     if let i = heldPrey?.index {
       guard i > 0, animals.indices.contains(i), player.dna[.tendril] > 0,
         (animals[i].wounds?.tether ?? 0) > 0

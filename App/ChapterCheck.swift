@@ -25,6 +25,7 @@
       if args.contains("--chapter-13") { return GeneTreeCheck.self }
       if args.contains("--chapter-14") { return HuntCheck.self }
       if args.contains("--chapter-15") { return FoodWebCheck.self }
+      if args.contains("--chapter-16") { return BroodCheck.self }
       return nil
     }
   }

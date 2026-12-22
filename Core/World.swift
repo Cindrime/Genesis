@@ -9,6 +9,7 @@ struct Input {
   var charge = false
 }
 struct World: Codable {
+  var family: FamilyBook?
   var cultures: CultureRecord?
   var defeat: Defeat?
   var homecoming: Homecoming?
@@ -32,7 +33,8 @@ struct World: Codable {
   var dead: Bool { player.hp <= 0 }
   // A short-lived chemical trail around the hatchling. The first molt disperses it.
   var sheltered: Bool {
-    tick < 600 && player.dna.total == 0 && (player.pos - V(0, -3)).length < 8
+    if guardingHatchling { return true }
+    return tick < 600 && player.dna.total == 0 && (player.pos - V(0, -3)).length < 8
       && ocean.depth < 10 && player.cooldown <= 0
   }
   static let germinalSeeds: [V] = [[0, -1.3], [0, -2.7], [0, -4], [0, -5.2]]
@@ -195,6 +197,7 @@ struct World: Codable {
       }
     }
     if !dead { separateMantles(protectingLarva: shelter) }
+    incubate(dt, &events)
     if recordReturn() { events.append(.molt) }
     if nearby && !threats { events.append(.danger) }
     threats = nearby

@@ -1,5 +1,9 @@
 # Identità biologica
 
+## Il nido · 1.6.0
+
+In acque basse apri Stirpe in pausa, costruisci il nido e deponi fino a tre uova. Nutriti per accelerare la schiusa. Alla morte puoi continuare con un erede maturo e riguardare le generazioni nell’albero tridimensionale. [Guida alla stirpe](Docs/BROOD.md).
+
 ## Rete trofica · 1.5.0
 
 Apri l’Atlante in pausa per seguire le diete e i ritorni dei migranti. L’abbondanza di erbivori riduce la scorta di semi. Le popolazioni sottoposte agli stessi attacchi favoriscono difese adatte. [Guida alla rete trofica](Docs/FOOD_WEB.md).

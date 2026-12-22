@@ -121,6 +121,10 @@ final class OceanRenderer {
     skinMaterials[pigment] = material
     return material
   }
+  let familyStage = FamilyStage()
+  var familyDepth = 0
+  var eggIndex = 0
+  var familyAspect: Float = 2.16
   let camera = PerspectiveCamera()
   let library: MTLLibrary
   private let uploads: MTLCommandQueue?
@@ -246,7 +250,7 @@ final class OceanRenderer {
       geometryModifier: .init(named: modifier, in: library), lightingModel: .unlit)
     m.faceCulling = .none
     m.custom.value = ink
-    if name == "chrysalis" { m.blending = .transparent(opacity: 1.0) }
+    if name == "chrysalis" || name == "eggFilm" { m.blending = .transparent(opacity: 1.0) }
     return ModelEntity(mesh: try MeshResource.generate(from: [desc]), materials: [m])
   }
   func tint(_ node: ModelEntity, _ ink: SIMD4<Float>) {
@@ -302,11 +306,20 @@ final class OceanRenderer {
     let oldZoom = zoom
     if !photo { time += dt }
     frame += 1
+    if mode == .family {
+      let batch = PoseBatch(uploads)
+      defer { batch.finish() }
+      try familyStage.exhibit(world, self, offset: familyDepth, choice: eggIndex,
+                              orbit: orbit, aspect: familyAspect, high: high, batch: batch)
+      return
+    }
+    familyStage.leave()
     let hero = world.player
     let resuming = mode == .menu && hero.transforming
     let changing = mode == .molt || resuming
     let show = mode == .menu || mode == .genes || mode == .molt
     habitat.isEnabled = !show
+    try familyStage.swim(world, self, active: !show)
     let center = V3(hero.pos.x, 0, hero.pos.y)
     let look = center + V3(hero.vel.x, 0, hero.vel.y) * 0.18
     let sea = world.ocean
@@ -401,7 +414,8 @@ final class OceanRenderer {
       let node = skin.model
       if !node.isEnabled { node.isEnabled = true }
       node.position = [a.pos.x, 0.09 * sin(time * 2 + Float(i)), a.pos.y]
-      node.scale = V3(repeating: i == 0 ? a.moltSize : a.size)
+      let hatchScale: Float = i == 0 && world.hatching ? 0.21 + 0.79 * sqrt(a.progress) : 1
+      node.scale = V3(repeating: (i == 0 ? a.moltSize : a.size) * hatchScale)
       let drift = sin(time * 0.68) * 0.41
       let yaw =
         changing
