@@ -103,6 +103,22 @@ struct Console: View {
     .buttonStyle(Glass())
     .task {
       if storeTest {
+        #if targetEnvironment(simulator)
+          // First launch only. A relaunch must read the actual saved treatment.
+          if ProcessInfo.processInfo.arguments.contains("--recovery-fixture"),
+            !game.saved, game.loadFailure == nil
+          {
+            var patient = World(seed: 71)
+            patient.mass = 100
+            _ = patient.evolve(.tendril)
+            patient.mass = 0
+            patient.animals[0].play(.idle, 0.1)
+            patient.animals[0].energy = 68
+            patient.animals[0].hp = 87
+            patient.animals[0].physiology = Physiology(leftLoss: 0.5, rightLoss: 0.125)
+            game.world = patient
+          }
+        #endif
         game.screen = .pause
         game.nursery = true
       } else {

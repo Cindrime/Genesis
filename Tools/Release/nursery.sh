@@ -18,6 +18,8 @@ settings=(COMPILER_INDEX_STORE_ENABLE=NO)
 if [[ "${1:-}" == --free-journey ]]; then
   testClass=FreeJourney
   settings+=("SWIFT_ACTIVE_COMPILATION_CONDITIONS=GENESIS_REFERENCE")
+elif [[ "${1:-}" == --recovery ]]; then
+  testClass=RecoveryJourney
 fi
 xcodebuild -project Genesis.xcodeproj -scheme GenesisJourney -configuration Release "-only-testing:GenesisUITests/$testClass" \
   -destination "id=$phone" -derivedDataPath "$work/build" -parallel-testing-enabled NO \

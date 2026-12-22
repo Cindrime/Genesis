@@ -10,6 +10,7 @@ struct Nursery: View {
   @State private var trial: Incubator?
   @State private var aurora = false
   @State private var harvest = ""
+  @State private var recovered = ""
   @State private var confirm: String?
   @Environment(\.accessibilityReduceMotion) private var still
   private let glyphs = ["drop.fill", "moon.fill", "sparkle", "leaf.fill"]
@@ -46,6 +47,7 @@ struct Nursery: View {
                 aurora = false
                 store.preview = false
                 harvest = ""
+                recovered = ""
               } label: {
                 Label(c.name, systemImage: ["sun.max.fill", "bolt.fill", "heart.fill"][c.rawValue])
                   .frame(width: 118, alignment: .leading)
@@ -131,6 +133,10 @@ struct Nursery: View {
   private var preview: String {
     let r = choice.recovery(for: game.world.player)
     if r.empty { return "Ora otterrai solo massa. Il recupero è già completo." }
+    return "Ora recuperi anche " + recoveryText(r)
+  }
+
+  private func recoveryText(_ r: Culture.Recovery) -> String {
     func amount(_ value: Float) -> String {
       if value < 0.1 { return "meno di 0,1" }
       return value.formatted(.number.precision(.fractionLength(0...1)))
@@ -140,7 +146,7 @@ struct Nursery: View {
     if r.health > 0 { parts.append("salute +" + amount(r.health)) }
     if r.left > 0 { parts.append("arto sinistro +" + amount(100 * r.left) + "%") }
     if r.right > 0 { parts.append("arto destro +" + amount(100 * r.right) + "%") }
-    return "Ora recuperi anche " + parts.joined(separator: " · ")
+    return parts.joined(separator: " · ")
   }
 
   private var crop: some View {
@@ -149,13 +155,19 @@ struct Nursery: View {
         CultureArt(tint: hue, kind: choice, still: still).frame(width: 60, height: 60)
         VStack(alignment: .leading, spacing: 3) {
           Text("Biomassa " + choice.name).font(.title3.bold()).foregroundStyle(hue)
-          Text("+\(choice.yields(boosted: owned)) massa" + choice.extra).font(.subheadline)
+          Text("Per vittoria · +\(choice.yields(boosted: owned)) massa" + choice.extra).font(.subheadline)
+        }
+      }
+      if !harvest.isEmpty {
+        Text(harvest).font(.subheadline.bold()).foregroundStyle(Color.tissue)
+        if !recovered.isEmpty {
+          Text("Recupero · " + recovered).font(.footnote.bold()).foregroundStyle(Color.tissue)
+            .accessibilityIdentifier("recovery-receipt")
         }
       }
       if diving && choice != .amber && !game.world.player.transforming {
         Text(preview).font(.footnote.weight(.medium)).accessibilityIdentifier("recovery-preview")
       }
-      if !harvest.isEmpty { Text(harvest).font(.subheadline.bold()).foregroundStyle(Color.tissue) }
       if diving {
         if game.world.player.transforming {
           Text("Termina la muta per assimilare.").font(.footnote)
@@ -195,11 +207,14 @@ struct Nursery: View {
 
   private func start(_ mode: Incubator.Mode) {
     harvest = ""
+    recovered = ""
     trial = Incubator(mode, choice, seed: UInt64.random(in: .min ... .max))
   }
   private func claim() {
+    let recovery = choice.recovery(for: game.world.player)
     var copy = trial
     if let amount = game.harvest(choice, puzzle: &copy) {
+      recovered = recoveryText(recovery)
       harvest = "Assimilata · +\(amount) massa"
       trial = nil
     }

@@ -89,7 +89,7 @@ jobs:
         with:
           persist-credentials: false
       - timeout-minutes: 35
-        run: ./Tools/Release/nursery.sh ${{ contains(github.event.head_commit.message, '[free]') && '--free-journey' || '' }}
+        run: ./Tools/Release/nursery.sh ${{ contains(github.event.head_commit.message, '[recovery]') && '--recovery' || contains(github.event.head_commit.message, '[free]') && '--free-journey' || '' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         timeout-minutes: 3
