@@ -93,7 +93,8 @@ struct DiveHUD: View {
       ZStack(alignment: .top) {
         VStack(spacing: 4) {
           if let giant = w.ocean.giant {
-            TitanReadout(giant: giant, player: w.player.pos)
+            if !giant.released { TitanReadout(giant: giant, player: w.player.pos) }
+            CovenantReadout(world: w, giant: giant)
           }
           if let message = warning {
             Text(message).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.75)

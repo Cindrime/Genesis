@@ -29,7 +29,9 @@ struct Sonar: View {
       for a in world.animals.dropFirst() where a.hp > 0 {
         mark(a.pos, a.rank >= 2 ? .orange : .cyan, 2.4)
       }
-      if let titan = world.ocean.giant {
+      if let titan = world.ocean.giant, !titan.released {
+        if let target = titan.target { mark(target, .mint, 2.8) }
+        if let markPoint = titan.rite.response { mark(markPoint, .red, 2.1) }
         // Clip the projected field to the sonar even if the titan itself
         // is outside its range. Use the same radius and phase as the water.
         let delta = titan.pos - world.player.pos

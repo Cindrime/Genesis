@@ -122,7 +122,7 @@ struct World: Codable {
           animals[j].cooldown = max(0.65, animals[j].cooldown)
         }
       }
-      animals[0].rest = traits.dashDelay
+      animals[0].rest = traits.dashDelay * (trophies.contains(.ancient) ? 0.68 : 1)
       animals[0].play(.dash, 0.36)
       events.append(.dash)
     }
@@ -136,7 +136,13 @@ struct World: Codable {
     let field = pelagic
     exchangePlankton(field, dt: dt)
     if player.energy == 0 { hurt(0, dt * 3, .zero, cause: .exhaustion) }
+    let beforeCombat = kills
+    let organs = abyss?.giant?.rite.opened ?? 0
     if !dead { prepareCombat(input, dt, &events) }
+    if let g = abyss?.giant, g.rite.opened > organs {
+      events.append(g.released ? .molt : .danger)
+    }
+    graftMetabolism(dt: dt, previousKills: beforeCombat)
     if !dead { drawFood(dt) }
     let shelter = sheltered
     var nearby = oceanHazard || field.storm(at: player.pos) > 0.25

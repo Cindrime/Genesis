@@ -150,6 +150,7 @@ final class OceanRenderer {
   var wake = Wake()
   let waterColumn = PelagicStage()
   let reef = ReefStage()
+  let regalia = RegaliaStage()
   var oceanFloor = ModelEntity()
   var shell = ModelEntity()
   var threat = ModelEntity()
@@ -341,6 +342,7 @@ final class OceanRenderer {
       let speedPull = min(1.05, hero.vel.length * 0.09)
       let danger: Float = sea.giant.map { 1.1 + 0.38 * $0.radius } ?? 0
       desired = 7.7 + hero.dna[.antenna] * 1.3 + hero.size + speedPull + danger
+        - 1.65 * sin(Float.pi * (sea.giant?.retreat ?? 0))
     }
     zoom += (desired - zoom) * (1 - exp(-dt * 5.7))
     let shift: Float = mode == .genes ? 0.53 : mode == .menu ? -0.5 : 0
@@ -441,6 +443,7 @@ final class OceanRenderer {
         skin.update(pose, time + Float(i), batch)
       }
     }
+    try regalia.draw(self, world, mode: mode)
     shell.isEnabled = changing && hero.progress < 0.9
     if shell.isEnabled {
       shell.position = center

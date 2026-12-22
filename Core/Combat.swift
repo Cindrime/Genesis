@@ -129,6 +129,9 @@ extension World {
   )] {
     let a = animals[i]
     let aim = i == 0 && charge > 0 ? biteAxis : a.attackAxis
+    if i == 0 && a.voltage == 0 && abyss?.giant?.accepts(a, charge: charge, aim: aim) == true {
+      return []
+    }
     var candidates = [(id: Int, distance: Float)]()
     for j in animals.indices where j != i && animals[j].hp > 0 {
       let b = animals[j]
@@ -164,6 +167,7 @@ extension World {
     animals[i].cooldown = i == 0 ? traits.cooldown + charge * 0.36 : 1.4
     animals[i].play(.bite, 0.34)
     if charge > 0 { animals[i].vel += aim * (charge * 5) }
+    if i == 0 && strikeTitan(a, charge: charge, aim: aim) && volt == 0 { return }
     var struck = Set<Int>()
     for candidate in candidates {
       let j = candidate.id

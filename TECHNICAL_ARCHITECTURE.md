@@ -1,5 +1,9 @@
 # Architettura
 
+## I patti dei titani · 1.7.0
+
+L’incontro conserva le finestre di vulnerabilità e la ricompensa per specie. CovenantCheck controlla i segnali di pericolo, la zona sicura e l’applicazione degli innesti.
+
 ## Il nido · 1.6.0
 
 La partita conserva il mondo alla successione. Il registro conserva otto generazioni precedenti e la galleria costruisce gli esemplari dal patrimonio ereditato. Il recupero dopo la morte è incluso nel controllo del salvataggio.

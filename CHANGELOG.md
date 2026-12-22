@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## 1.7.0 · build 17 · I patti dei titani
+
+Individua gli organi vulnerabili e interpreta la risposta dei quattro titani. La Madre richiede vicinanza. Gli altri reagiscono ai colpi. Ogni patto conferisce un innesto visibile. [Guida agli incontri](Docs/COVENANT.md).
+
 ## 1.6.0 · build 16 · Il nido
 
 In acque basse apri Stirpe in pausa, costruisci il nido e deponi fino a tre uova. Nutriti per accelerare la schiusa. Alla morte puoi continuare con un erede maturo e riguardare le generazioni nell’albero tridimensionale. [Guida alla stirpe](Docs/BROOD.md).

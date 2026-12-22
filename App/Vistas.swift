@@ -49,7 +49,7 @@ extension OceanRenderer {
     let polarity: Float = preparation == nil ? 1 : -1
     let ink = SIMD4(palette[g.kind.rawValue], polarity * (Float(g.kind.rawValue * 2) + radiance))
     if titans[g.kind] == nil {
-      let titan = try sculpture(Seascape.giant(g.kind), "titanSkin", "titanMotion", ink)
+      let titan = try sculpture(Seascape.monument(g.kind), "titanSkin", "titanMotion", ink)
       titans[g.kind] = titan
       habitat.addChild(titan)
     }
@@ -61,8 +61,21 @@ extension OceanRenderer {
     titan.position = [g.pos.x, -3.6 + height * 1.95, g.pos.y]
     titan.orientation = simd_quatf(angle: g.yaw, axis: [0, 1, 0])
     titan.scale = [g.radius, g.radius * 0.36, g.radius]
-    tint(titan, ink)
-    threat.isEnabled = true
+    var glow = ink
+    if g.released {
+      let u = g.retreat
+      let scattering = 1 - u * u
+      titan.position.y -= 2.7 * u
+      titan.scale *= 1 - u * 0.26
+      let gold = palette[g.kind.rawValue] + g.kind.emission * (0.75 * sin(Float.pi * u))
+      glow = SIMD4(gold * scattering, Float(g.kind.rawValue * 2) + scattering)
+    } else if g.rite.response != nil {
+      let surge = sin(g.rite.progress * Float.pi)
+      glow.x += 0.33 * surge
+      glow.z += 0.18 * surge
+    }
+    tint(titan, glow)
+    threat.isEnabled = !g.released
     tint(threat, g.fieldColor)
     threat.position = [g.pos.x, 0, g.pos.y]
     threat.scale = V3(repeating: g.fieldRadius)
@@ -101,7 +114,8 @@ extension OceanRenderer {
         let shift = 0.11 * sin(Float(i) * 0.68 + time * 5)
         surf?.add([p.x + shift, -0.19, p.y], speed * fade * 0.27)
       }
-      if let g = sea.giant, g.kind == .mother {
+      if let g = sea.giant, g.released { offering(g, to: hero.pos, high: high) }
+      if let g = sea.giant, g.kind == .mother && !g.released {
         for i in 0..<27 {
           let k = Float(i) * 2.39
           let r = (0.6 + 0.41 * cos(k + time)) * g.radius

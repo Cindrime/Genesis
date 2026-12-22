@@ -24,6 +24,7 @@ extension Colossus {
 
   /// Countdown to the start of the field, not to the maximum of the impulse.
   var warningTime: Float? {
+    if released { return nil }
     switch kind {
     case .devourer:
       return windingUp ? max(0, Self.lungeAt - age) : nil
@@ -42,6 +43,7 @@ extension Colossus {
   }
 
   var signal: TitanSignal {
+    if released { return .rest }
     if kind == .mother { return .nurture }
     if warningTime != nil { return .warning }
     return pulse > 0 ? .strike : .rest
@@ -72,6 +74,7 @@ extension Colossus {
   }
 
   var trailDuration: Float {
+    if released { return 0 }
     switch kind {
     case .devourer: return max(0, kind.duration * 0.7 - age)
     case .leviathan: return min(2, kind.duration - age)

@@ -295,10 +295,15 @@ struct DiveJournal: View {
             + " stirpi", species.fieldNote)
       }
       Divider()
+      row("Tre organi per titano",
+          "Segui la freccia e mordi il nucleo turchese. Schiva il disco rosso, poi la fascia rossa. Con la Madre resta nella spora verde. Gli innesti durano una vita.")
       heading("Titani · \(w.ocean.encounters.count) / \(Titan.allCases.count)")
       ForEach(Biome.allCases, id: \.self) { biome in
         if let titan = biome.guardian {
           row(biome.name, w.ocean.encounters.contains(titan) ? titan.name : "Presenza sconosciuta")
+          if w.trophies.contains(titan) {
+            row("Innesto · " + titan.graft, titan.boon)
+          }
         }
       }
     }

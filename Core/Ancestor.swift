@@ -24,6 +24,9 @@ extension World {
     if genome[.fin] == 2 { genome.finPath = hero.dna.finPath }
 
     var exhibit = self
+    // Historical genomes do not store the time of a titan encounter.
+    exhibit.abyss?.symbionts = nil
+    exhibit.abyss?.giant = nil
     exhibit.mutations = Array(history.prefix(step))
     exhibit.animals[0] = Animal(.genesis, hero.pos)
     exhibit.animals[0].dna = genome

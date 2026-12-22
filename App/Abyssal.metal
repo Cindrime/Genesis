@@ -89,6 +89,12 @@ using namespace metal;
             delta.y += lag*fold*1.35;
         }
     }
+    float2 organ = p.geometry().uv0();
+    if (organ.x > 1.5 && organ.x < 3.5) {
+        float fringe = sin(2.3*t - 3.7*organ.y + 2.9*q.x + 2.1*q.z);
+        delta.y += fringe * organ.y * 0.76;
+        delta.x += 0.37 * organ.y * fringe * sign(q.x);
+    }
     p.geometry().set_model_position_offset(delta*amp);
 }
 [[visible]] void titanSkin(realitykit::surface_parameters p) {
@@ -108,6 +114,18 @@ using namespace metal;
         float vein = pow(saturate(cos(uv.y*34.0 - ink.w*22.0)), 6.0);
         ink.xyz = mix(ink.xyz, float3(1.,0.46,0.06), 0.60*charge);
         light += (0.03+0.40*charge)*vein*(0.33+rim);
+    }
+    if (uv.x > 1.5) {
+        float edge = pow(saturate(cos(6.28318 * uv.x)), 5.0);
+        float thread = pow(saturate(cos(12.566 * uv.y - t * 3.0)), 4.0);
+        float crest = edge * (0.19 + 0.78 * thread);
+        if (uv.x > 3.5) {
+            crest += 0.34 * pow(uv.y, 3.0);
+            ink.xyz = mix(ink.xyz, float3(0.38,0.87,0.95), 0.36);
+        } else {
+            ink.xyz = mix(ink.xyz, float3(0.39,0.37,0.66), 0.21);
+        }
+        light += crest;
     }
     p.surface().set_emissive_color(half3(ink.xyz*light+float3(0.006,0.021,0.039)));
 }

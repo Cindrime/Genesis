@@ -48,6 +48,7 @@ struct Colossus: Codable {
   let center: V
   let yaw: Float
   var age: Float = 0
+  var bond: Covenant?
 
   var radius: Float { [3.15, 2.45, 2.65, 4.65][kind.rawValue] }
   var progress: Float { min(1, max(0, age / kind.duration)) }
@@ -90,6 +91,7 @@ struct Abyss: Codable {
   static let maximumDepth: Float = 200
   var depth: Float = 0
   var giant: Colossus?
+  var symbionts: [Titan]?
   var temperature: Float = 24
   var pressure: Float { 1 + depth * 0.1 }
   var biome: Biome { Biome(depth: depth) }
@@ -97,8 +99,12 @@ struct Abyss: Codable {
   var visibility: Float { [1, 0.88, 0.8, 0.53, 0.68][biome.rawValue] }
   var deepest: Float = 0
   fileprivate var ledger = [Titan]()
+  mutating func recordEncounter(_ titan: Titan) {
+    if !ledger.contains(titan) { ledger.append(titan) }
+  }
   var encounters: Set<Titan> { Set(ledger) }
   var valid: Bool {
+    guard soundCovenant else { return false }
     guard (0...Self.maximumDepth).contains(depth), (depth...Self.maximumDepth).contains(deepest),
       (0...46).contains(temperature), (0...34).contains(wait), (0...1.15).contains(spray),
       (0..<4096).contains(sporeIndex), ledger.count == encounters.count
@@ -138,6 +144,7 @@ extension World {
   var oceanHazard: Bool {
     guard let layer = abyss else { return false }
     if layer.depth > safeDepth || layer.temperature > 39 { return true }
+    if layer.giant?.rite.covers(player.pos) == true { return true }
     guard let titan = layer.giant, titan.kind.hostile, titan.signal != .rest else { return false }
     return (titan.pos - player.pos).length < titan.radius * 2.35
   }
@@ -152,7 +159,7 @@ extension World {
       events.append(.tide)
     }
     let compression = max(0, layer.depth - safeDepth)
-    let heat = max(0, layer.temperature - 39) * player.dna.phenotype.safeHeat
+    let heat = max(0, layer.temperature - 39) * (trophies.contains(.leviathan) ? 0.5 : 1) * player.dna.phenotype.safeHeat
     let frost = max(0, 9 - layer.temperature)
     if compression + heat > 0 {
       hurt(
@@ -185,13 +192,23 @@ extension World {
       guard layer.wait <= 0 else { return }
       // Reading the seed leaves the simulation's respawn sequence untouched.
       let yaw = Float(seed >> 40) / 16_777_216 * 2 * Float.pi
-      let intercept = (player.pos + player.vel.limited(2) * 0.8).limited(20.5)
+      let intercept = (player.pos + player.vel.limited(2) * 0.8).limited(kind == .ancient ? 17.5 : 20.5)
       layer.giant = Colossus(kind: kind, center: intercept, yaw: yaw)
-      if !layer.ledger.contains(kind) { layer.ledger.append(kind) }
+      layer.recordEncounter(kind)
       layer.spray = 0
       events.append(kind.hostile ? .danger : .tide)
     }
     guard var giant = layer.giant else { return }
+    if giant.released {
+      advanceRite(&giant, dt, &layer, &events)
+      if giant.rite.remaining <= 0 {
+        layer.giant = nil
+        layer.wait = 34
+      } else {
+        layer.giant = giant
+      }
+      return
+    }
     let previousAge = giant.age
     giant.age += dt
     guard giant.progress < 1 else {
@@ -199,7 +216,9 @@ extension World {
       layer.wait = 34
       return
     }
+    advanceRite(&giant, dt, &layer, &events)
     layer.giant = giant
+    if giant.released { return }
     if let cue = giant.warningCue(previousAge: previousAge) { events.append(cue) }
     let pos = giant.pos
     let pulse = giant.pulse
