@@ -22,7 +22,7 @@ extension World {
   /// Only test the straight segment at the current instant. Keep a margin
   /// for the swimmer's inertia. An alert takes precedence over foraging.
   var seedGuide: SeedGuide? {
-    guard !dead, player.energy < SeedGuide.threshold, incoming == nil, ventAlert == nil else {
+    guard !dead, (player.energy < SeedGuide.threshold || player.needsSeed), incoming == nil, springing == nil, ventAlert == nil else {
       return nil
     }
     let start = player.pos
@@ -43,6 +43,10 @@ extension World {
       }
       // A conservative capsule around any locked attack, including the cone's lip.
       if animals.dropFirst().contains(where: { hunter in
+        if let rush = hunter.ambush, hunter.hp > 0 {
+          let end = hunter.pos + rush.axis * rush.reach(hunter, player)
+          return Spine.touches(start, seed, hunter.pos, end, clearance: 0.75)
+        }
         guard let pulse = hunter.discharge, hunter.hp > 0 else { return false }
         let reach = hunter.reachAgainst(player)
         let end = hunter.pos + pulse.axis * reach

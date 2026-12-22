@@ -21,7 +21,7 @@ concurrency:
 jobs:
   verify:
     if: github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -30,7 +30,7 @@ jobs:
       - run: xcodebuild -version && ./Tools/check.sh
   simulator:
     if: contains(github.event.head_commit.message, '[simulator]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
-    runs-on: macos-15
+    runs-on: macos-15-intel
     # Leave room to collect intermediate screens when CoreSimulator stalls.
     timeout-minutes: 24
     steps:
@@ -38,7 +38,7 @@ jobs:
         with:
           persist-credentials: false
       - timeout-minutes: 20
-        run: ./Tools/simulator.sh ${{ contains(github.event.head_commit.message, '[chapter]') && '--chapter-13' || contains(github.event.head_commit.message, '[performance]') && '--performance' || contains(github.event.head_commit.message, '[guide]') && '--guide' || contains(github.event.head_commit.message, '[presentation]') && '--presentation' || contains(github.event.head_commit.message, '[titans]') && '--titans' || contains(github.event.head_commit.message, '[contact]') && '--contact' || contains(github.event.head_commit.message, '[fins]') && '--fins' || contains(github.event.head_commit.message, '[restart]') && '--restart' || contains(github.event.head_commit.message, '[deep]') && '--deep' || '' }}
+        run: ./Tools/simulator.sh ${{ contains(github.event.head_commit.message, '[chapter]') && '--chapter-14' || contains(github.event.head_commit.message, '[performance]') && '--performance' || contains(github.event.head_commit.message, '[guide]') && '--guide' || contains(github.event.head_commit.message, '[presentation]') && '--presentation' || contains(github.event.head_commit.message, '[titans]') && '--titans' || contains(github.event.head_commit.message, '[contact]') && '--contact' || contains(github.event.head_commit.message, '[fins]') && '--fins' || contains(github.event.head_commit.message, '[restart]') && '--restart' || contains(github.event.head_commit.message, '[deep]') && '--deep' || '' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         timeout-minutes: 3
@@ -49,7 +49,7 @@ jobs:
           if-no-files-found: warn
   journey:
     if: contains(github.event.head_commit.message, '[journey]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -67,7 +67,7 @@ jobs:
           if-no-files-found: warn
   nursery:
     if: contains(github.event.head_commit.message, '[shop]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -81,5 +81,29 @@ jobs:
         with:
           name: Genesis-Vivaio
           path: DerivedData/Checks/Vivaio
+          retention-days: 1
+          if-no-files-found: warn
+  recheck:
+    if: contains(github.event.head_commit.message, '[recheck]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        chapter: [11, 12, 13]
+    runs-on: macos-15-intel
+    # Leave room to collect intermediate screens when CoreSimulator stalls.
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - timeout-minutes: 20
+        run: ./Tools/simulator.sh --chapter-${{ matrix.chapter }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        timeout-minutes: 3
+        with:
+          name: Genesis-Regression-${{ matrix.chapter }}
+          path: DerivedData/Checks/*
           retention-days: 1
           if-no-files-found: warn

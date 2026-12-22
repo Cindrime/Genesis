@@ -313,11 +313,12 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
     cadence.sample(
       display.timestamp, high: effectiveHigh, active: screen == .swim || screen == .molt)
     guard screen != .pause && screen != .lost else { return }
+    let stepTime = screen == .swim ? dt * world.combatScale : dt
     if screen == .swim {
       #if DEBUG && targetEnvironment(simulator)
-        if check?.staticSwim != true { accumulator += dt }
+        if check?.staticSwim != true { accumulator += stepTime }
       #else
-        accumulator += dt
+        accumulator += stepTime
       #endif
       while accumulator >= 1 / 60 {
         #if DEBUG && targetEnvironment(simulator)
@@ -356,7 +357,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
     do {
       renderer?.aurora = store.glow
       try renderer?.draw(
-        illustration ?? world, mode: screen == .lineage ? .genes : screen, high: effectiveHigh, dt: dt, orbit: orbit,
+        illustration ?? world, mode: screen == .lineage ? .genes : screen, high: effectiveHigh, dt: stepTime, orbit: orbit,
         magnification: magnification, guidance: guidance
       )
       if screen == .menu, launch == .warming, let view {

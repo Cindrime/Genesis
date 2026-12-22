@@ -25,6 +25,8 @@ struct Animal: Codable {
   var temperament: Temperament?
   var wounds: Wounds?
   var physiology: Physiology?
+  var ambush: Ambush?
+  var trauma: Trauma?
   let kind: Species
   var dna: DNA
   var pos, home: V
@@ -60,6 +62,7 @@ struct Animal: Codable {
     let speed = swimSpeed
     let target = intent * speed * (boost > 0 ? dna.phenotype.dashSpeed : 1)
     vel += (target - vel) * min(1, dt * dna.agility)
+    if let ambush, action != .escape, (wounds?.stun ?? 0) <= 0 { commitAmbush(ambush, dt) }
     pos = (pos + (vel + flow) * dt).limited(22)
     var turn: Float = 0
     if vel.length > 0.12 {

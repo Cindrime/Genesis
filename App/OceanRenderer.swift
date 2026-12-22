@@ -152,6 +152,8 @@ final class OceanRenderer {
   var barbs = ModelEntity()
   private var beacon = ModelEntity()
   private var signals = [ModelEntity]()
+  var huntMarks = [HuntSignal]()
+  var huntPlanes = [ModelEntity]()
   var titans = [Titan: ModelEntity]()
   var gardens = [Biome: Entity]()
   var activeZone: Biome?
@@ -347,6 +349,7 @@ final class OceanRenderer {
     }
     try scenery(sea, high: high)
     try signalsAround(world, active: mode == .swim, sight: sight)
+    try showHunt(world, active: mode == .swim)
     if mode == .swim, let id = world.counterTarget {
       let target = world.animals[id]
       barbs.position = [target.pos.x, 0.025, target.pos.y]
@@ -410,11 +413,14 @@ final class OceanRenderer {
         var pose = a
         if show && !a.transforming { pose.action = .idle }
         if i == 0 {
-          skin.surface.grasp = show ? nil : world.grasp(at: time)
           skin.surface.gatheringTarget = show ? nil : world.gatheringTarget
           skin.surface.cloaked = !show && !photo && a.cloaked
         }
         skin.surface.physiology = a.physiology ?? Physiology()
+        skin.surface.grasp = show ? nil : world.grasp(by: i, at: time)
+        skin.surface.trauma = a.trauma
+        skin.surface.poisoned = (a.wounds?.poison ?? 0) > 0
+        skin.surface.finSide = a.wounds?.finSide ?? -1
         if a.dna[.tendril] > 0 {
           skin.surface.armContact.prepare(world: world, index: i, time: time, isolated: show)
         }

@@ -7,8 +7,8 @@ app = Path(sys.argv[1])
 info = plistlib.loads((app / 'Info.plist').read_bytes())
 for key, expected in {
     'CFBundleIdentifier': 'it.cindrime.genesis',
-    'CFBundleShortVersionString': '1.3.0',
-    'CFBundleVersion': '13',
+    'CFBundleShortVersionString': '1.4.0',
+    'CFBundleVersion': '14',
     'CFBundlePackageType': 'APPL',
     'UIDeviceFamily': [1],
     'MinimumOSVersion': '18.0',

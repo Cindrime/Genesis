@@ -14,6 +14,9 @@ struct World: Codable {
   var homecoming: Homecoming?
   var storedCharge: Float?
   var heldPrey: GripLock?
+  var predatorGrip: GripLock?
+  var lockedAim: V?
+  var focusLeft: Float?
   var seen: [Species]?
   var mutations: [Gene]?
   var ecology: Ecology?
@@ -59,12 +62,16 @@ struct World: Codable {
       guard player.immunity <= 0 else { return }
       animals[0].immunity = 1.1
     }
-    let damage = animals[i].modifyDamage(amount * animals[i].dna.armor, cause: cause)
+    let damage = animals[i].modifyDamage(amount * animals[i].dna.armor * animals[i].breach(contact ?? -impulse), cause: cause)
     if impulse.length > 0 {
       animals[i].registerImpact(damage, source: contact ?? -impulse)
+      animals[i].fracture(damage, source: contact ?? -impulse)
     }
     if impulse.length > 0 && damage >= 7 && animals[i].dna[.fin] > 0 {
       var wounds = animals[i].wounds ?? Wounds()
+      let source = contact ?? -impulse
+      let yaw = animals[i].yaw
+      wounds.finSide = cos(yaw) * source.x - sin(yaw) * source.y < 0 ? -1 : 1
       wounds.fin = min(1, wounds.fin + damage / 25)
       animals[i].wounds = wounds
     }
@@ -74,6 +81,9 @@ struct World: Codable {
     if animals[i].hp <= 0 {
       if i == 0 { defeat = cause }
       animals[i].discharge = nil
+      animals[i].ambush = nil
+      if i == 0 || predatorGrip?.index == i { releaseGrip() }
+      if i == 0 || heldPrey?.index == i { heldPrey = nil }
       animals[i].play(.death, 1)
     } else if impulse.length > 0 {
       animals[i].play(.hit, 0.29)
@@ -93,17 +103,13 @@ struct World: Codable {
     if dead { return events + [.hit] }
     updateEcology(dt)
     for i in animals.indices { recover(i, dt) }
-    if let i = heldPrey?.index,
-      !animals.indices.contains(i) || animals[i].hp <= 0
-        || (animals[i].wounds?.tether ?? 0) <= 0
-    {
-      heldPrey = nil
-    }
+    huntTimers(dt)
     if dead { return events + [.hit] }
     if tick % 480 == 0 { events.append(.tide) }
     animals[0].intent = input.move.limited(1)
     let cost = before.dna.dashPrice
     if input.dash && before.rest <= 0 && before.energy >= cost {
+      evade(input.move)
       animals[0].energy -= cost
       animals[0].boost = (before.dna.pair(.fin, .volt) ? 0.45 : 0.34) + traits.dashSpan
       animals[0].immunity = max(player.immunity, traits.dashSafety)
@@ -176,6 +182,7 @@ struct World: Codable {
         food[f] = spot
         animals[i].energy = min(100, animals[i].energy + (i == 0 ? traits.seedPower : 18))
         animals[i].ingest()
+        animals[i].cleanse()
         animals[i].play(.feed, 0.31)
         if i == 0 {
           animals[0].hp = min(100, player.hp + traits.seedHealth)

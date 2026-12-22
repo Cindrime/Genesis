@@ -25,6 +25,11 @@ struct DiveHUD: View {
   private var dna: DNA { w.player.dna }
   private var warning: String? {
     if let alert = w.ventAlert, alert.inside { return alert.message }
+    if w.combatScale < 1 { return "Schivata perfetta · Contrattacca" }
+    if w.predatorGrip != nil {
+      return w.canSlip ? "Presa · Scatta per liberarti" : "Presa · Colpisci il predatore"
+    }
+    if w.springing != nil { return "Agguato · Scatta di lato" }
     if w.incoming != nil { return "Scarica · Schiva di lato" }
     if let alert = w.ventAlert { return alert.message }
     if w.ocean.depth > w.safeDepth { return "Pressione critica · Risali" }
@@ -32,12 +37,17 @@ struct DiveHUD: View {
     if w.player.energy < 15 {
       return game.guidance && w.seedGuide != nil ? "Energia critica · Segui la freccia" : "Energia critica · Cerca i semi"
     }
+    if (w.player.wounds?.poison ?? 0) > 0 { return "Veleno · Cerca un seme" }
+    if w.player.fever > 0 { return "Febbre di marea · Cerca un seme" }
     if w.chargeLevel > 0 {
       if w.player.cooldown > 0 { return "Attendi il recupero" }
       if w.player.energy < w.attackCost(w.chargeLevel) { return "Energia insufficiente" }
-      return w.chargeLevel >= 1 ? "Rilascia per colpire" : "Carica · \(Int(w.chargeLevel * 100))%"
+      return w.chargeLevel >= 1 ? "Rilascia per colpire" : "Mira con la levetta · \(Int(w.chargeLevel * 100))%"
     }
     if w.counterTarget != nil { return "Spine · Evita i fianchi" }
+    if let symptom = w.player.trauma?.ailment {
+      return w.player.energy <= 22 ? "Recupero sospeso · Cerca semi" : symptom
+    }
     if let finish = w.homecoming, w.tick - finish.tick < 360 {
       return "Ritorno alla Culla · Ciclo compiuto"
     }
@@ -61,6 +71,9 @@ struct DiveHUD: View {
   }
   private var warningTint: Color {
     if w.ventAlert?.inside == true { return .orange }
+    if w.combatScale < 1 { return .cyan }
+    if w.predatorGrip != nil || w.springing != nil { return .orange }
+    if w.player.needsSeed { return .mint }
     if w.incoming != nil { return Color(red: 1, green: 0.67, blue: 1) }
     if w.ocean.depth > w.safeDepth || w.ventAlert != nil || w.counterTarget != nil
       || w.ocean.temperature > 39 || w.player.energy < 15 { return .orange }
@@ -99,7 +112,10 @@ struct DiveHUD: View {
       controls
     }.padding(.horizontal, 8).padding(.vertical, 10)
       .overlay {
-        if w.player.hp < 32 || w.player.action == .hit {
+        if w.combatScale < 1 {
+          RoundedRectangle(cornerRadius: 34).stroke(Color.cyan.opacity(0.52), lineWidth: 22)
+            .blur(radius: 21).ignoresSafeArea().allowsHitTesting(false)
+        } else if w.player.hp < 32 || w.player.action == .hit {
           RoundedRectangle(cornerRadius: 34).stroke(Color.red.opacity(0.52), lineWidth: 16)
             .blur(radius: 17).ignoresSafeArea().allowsHitTesting(false)
         }
@@ -200,16 +216,16 @@ struct DiveHUD: View {
         Button {
           if acceptingGestures { game.input.dash = true }
         } label: {
-          Image(systemName: "forward.fill").font(.title3).frame(width: 56, height: 56).background(
+          Image(systemName: w.predatorGrip == nil ? "forward.fill" : "link").font(.title3).frame(width: 56, height: 56).background(
             Color.lagoonInk.opacity(0.65), in: Circle()
           ).overlay(Circle().stroke(.white.opacity(0.3)))
         }.buttonStyle(.plain).padding(.top, 9).opacity(
           w.player.rest > 0 || w.player.energy < dna.dashPrice ? 0.42 : 1
-        ).accessibilityLabel("Scatto").accessibilityIdentifier("swim-dash")
+        ).accessibilityLabel(w.predatorGrip == nil ? "Scatto" : "Scatta per liberarti").accessibilityIdentifier("swim-dash")
       }
       HoldControl(
-        icon: dna[.volt] > 0 ? "bolt.fill" : "scope",
-        name: (dna[.volt] > 0 ? "Scarica" : "Morso")
+        icon: w.player.voltage > 0 ? "bolt.fill" : "scope",
+        name: (w.player.voltage > 0 ? "Scarica" : "Morso")
           + (w.counterTarget == nil ? "" : ", rischio di spine"),
         size: 86
       ) {

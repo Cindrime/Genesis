@@ -7,6 +7,7 @@ enum FinPath: String, Codable, CaseIterable {
 
 struct Wounds: Codable {
   var fin: Float = 0
+  var finSide: Float?
   var poison: Float = 0
   var stun: Float = 0
   var tether: Float = 0
@@ -47,19 +48,29 @@ extension DNA {
 
 extension World {
   var chargeLevel: Float { storedCharge ?? 0 }
+  var canSlip: Bool {
+    player.rest <= 0 && player.energy >= 14 + 3 * player.dna[.fin] + player.dna.phenotype.dashCost
+  }
   var discoveries: [Species] { seen ?? [] }
   // Old saves lack temporal order. Never fabricate a timeline for those upgrades.
   var history: [Gene] { mutations ?? [] }
-  mutating func cancelCharge() { storedCharge = nil }
+  mutating func cancelCharge() {
+    storedCharge = nil
+    lockedAim = nil
+  }
 
   mutating func prepareCombat(_ input: Input, _ dt: Float, _ sounds: inout [Sound]) {
     if input.charge {
+      if input.move.length > 0.1 { lockedAim = input.move.unit }
+      else if lockedAim == nil { lockedAim = player.attackAxis }
       storedCharge = min(1, chargeLevel + dt / player.dna.phenotype.chargeTime)
       animals[0].intent *= 0.58
     } else if chargeLevel > 0 {
       let amount = chargeLevel
-      cancelCharge()
-      if player.cooldown <= 0 && player.energy >= attackCost(amount) {
+      if input.move.length > 0.1 { lockedAim = input.move.unit }
+      defer { cancelCharge() }
+      if player.cooldown <= 0 && player.energy >= attackCost(amount)
+        && (player.wounds?.stun ?? 0) <= 0 {
         attack(0, charge: amount)
         sounds.append(.bite)
       }
@@ -69,10 +80,11 @@ extension World {
     }
   }
 
-  func attackCost(_ power: Float) -> Float { 3 + player.dna[.volt] * 6 + 8 * power + player.dna.phenotype.biteCost }
+  func attackCost(_ power: Float) -> Float { 3 + player.voltage * 6 + 8 * power + player.dna.phenotype.biteCost }
 
   mutating func recover(_ i: Int, _ dt: Float) {
     animals[i].metabolize(dt)
+    animals[i].mendTrauma(dt)
     guard var state = animals[i].wounds, animals[i].hp > 0 else { return }
     let a = animals[i]
     if state.poison > 0 { hurt(i, 3 * min(dt, state.poison), .zero, cause: .poison) }
@@ -97,7 +109,7 @@ extension World {
     }
     if a.injury > 0 {
       thrust *= 1 - 0.43 * a.injury
-      thrust += V(-thrust.y, thrust.x) * (a.injury * 0.52)
+      thrust += V(-thrust.y, thrust.x) * (a.injury * -0.52 * (a.wounds?.finSide ?? -1))
     }
     if let wounds = a.wounds {
       if wounds.tether > 0 { thrust *= 0.2 }
@@ -105,6 +117,10 @@ extension World {
     }
     animals[i].intent = thrust
     animals[i].advance(dt, flow)
+    if i == 0, let axis = lockedAim {
+      let delta = atan2(-axis.x, -axis.y) - animals[i].yaw
+      animals[i].yaw += atan2(sin(delta), cos(delta)) * min(1, dt * 13)
+    }
     animals[i].intent = a.intent
   }
 
@@ -112,33 +128,37 @@ extension World {
     id: Int, distance: Float
   )] {
     let a = animals[i]
-    let aim = a.attackAxis
+    let aim = i == 0 && charge > 0 ? biteAxis : a.attackAxis
     var candidates = [(id: Int, distance: Float)]()
     for j in animals.indices where j != i && animals[j].hp > 0 {
       let b = animals[j]
       let d = b.pos - a.pos
       if d.length >= a.reachAgainst(b, charge: charge) { continue }
-      if let sector, !sector.covers(d) { continue }
-      if charge > 0 && d.length > 0.01 && (d.unit * aim).sum() < 0.48 { continue }
+      if let sector {
+        if a.kind == .stalker {
+          if !Ambush.covers(d, axis: sector.axis) { continue }
+        } else if !sector.covers(d) { continue }
+      }
+      if charge > 0 && d.length > 0.01 && (d.unit * aim).sum() < Self.cone(charge) { continue }
       if b.concealed(from: a) { continue }
       if i != 0 && (a.rank < 2 || a.rank < b.rank || (j != 0 && a.rank == b.rank)) { continue }
       candidates.append((j, d.length))
     }
-    candidates.sort { $0.distance < $1.distance }
+    prioritize(&candidates, from: a.pos, aim: aim, charge: charge)
     return candidates
   }
 
   mutating func attack(_ i: Int, charge: Float = 0, sector: Discharge? = nil) {
     let a = animals[i]
     guard a.hp > 0, a.cooldown <= 0, (a.wounds?.stun ?? 0) == 0 else { return }
-    let volt = a.dna[.volt]
+    let volt = a.voltage
     let traits = a.dna.phenotype
     if i == 0 {
       let cost = attackCost(charge)
       guard a.energy >= cost else { return }
       animals[0].energy -= cost
     }
-    let aim = a.attackAxis
+    let aim = i == 0 && charge > 0 ? biteAxis : a.attackAxis
     let candidates = attackTargets(i, charge: charge, sector: sector)
     if candidates.isEmpty && i != 0 { return }
     animals[i].cooldown = i == 0 ? traits.cooldown + charge * 0.36 : 1.4
@@ -152,14 +172,17 @@ extension World {
       let d = b.pos - a.pos
       var power = i == 0 ? a.dna.power : Float(3 + a.rank * 2)
       if i == 0 && a.dna.pair(.veil, .antenna) && !threats { power *= 1.35 }
+      power *= a.biteForce
       witnessAttack(j, by: i)
       let canGrip = a.workingTendrils >= 0.16
+      let direction = d.length > 0.001 ? d.unit : aim
       let impulse: Float = canGrip ? traits.attraction : 3
-      let blast = (volt * 5 + traits.discharge) * b.shockFactor
+      let blast = (volt * 5 + traits.discharge * a.conduction) * b.shockFactor
       let strike = power * (1 + charge * 1.1) + blast + a.bonusImpact(b, charge: charge)
       hurt(
-        j, strike, d.unit * impulse,
-        cause: .attack(a.kind), contact: -d)
+        j, strike, direction * impulse,
+        cause: .attack(a.kind), contact: -direction)
+      if animals[j].hp < b.hp { onContact(i, j, offset: d, charge: charge) }
       struck.insert(j)
       if animals[j].hp <= 0 {
         if i == 0 {
@@ -183,8 +206,8 @@ extension World {
         let multiplier: Float = b.dna[.shell] > 0 && b.hp < 50 ? 1.45 : 1
         let defense = b.dna.phenotype
         let reflected: Float = 6 * b.dna[.thorn] * multiplier * defense.counter
-        hurt(i, reflected, -d.unit * defense.recoilSpike, cause: .counter(b.kind))
-        if defense.toxic && animals[i].hp > 0 {
+        hurt(i, reflected, -direction * defense.recoilSpike, cause: .counter(b.kind))
+        if defense.toxic && animals[i].hp > 0 && animals[i].hp < a.hp {
           var wound = animals[i].wounds ?? Wounds()
           wound.poison = max(2, wound.poison)
           animals[i].wounds = wound
@@ -201,7 +224,7 @@ extension World {
         (animals[j].pos - p).length < traits.arcRange
       {
         witnessAttack(j, by: 0)
-        hurt(j, (volt * 12 + traits.arcPower) * animals[j].shockFactor, (animals[j].pos - p).unit)
+        hurt(j, (volt * 12 + traits.arcPower * a.conduction) * animals[j].shockFactor, (animals[j].pos - p).unit)
         if animals[j].hp <= 0 {
           kills += 1
           animals[0].ingest()

@@ -90,7 +90,7 @@ extension World {
   var pelagic: PelagicWeather { PelagicWeather(clock: clock, depth: ocean.depth) }
 
   func pelagicSight(for a: Animal) -> Float {
-    pelagic.sight(ocean.sight(for: a.dna), at: a.pos, antenna: a.dna[.antenna])
+    pelagic.sight(ocean.sight(for: a.dna), at: a.pos, antenna: a.dna[.antenna]) * a.sightFactor
   }
 
   var pelagicNotice: String? {

@@ -29,7 +29,7 @@ enum Defeat: Codable, Equatable {
     case .heat: return "Attraversa le Fosse quando la temperatura scende."
     case .pressure: return "Sviluppa il carapace prima di tornare in profondità."
     case .vent: return "Evita l’anello rosso anche durante lo scatto."
-    case .poison: return "Allontanati dai tentacoli dopo il primo contatto."
+    case .poison: return "Cerca un seme verde per neutralizzare il veleno del Guardiano."
     }
   }
 }
@@ -69,7 +69,7 @@ extension World {
     let charge = chargeLevel
     for target in attackTargets(0, charge: charge) {
       if animals[target.id].counters(player, charge: charge) { return target.id }
-      if player.dna[.volt] == 0 { break }
+      if player.voltage == 0 { break }
     }
     return nil
   }

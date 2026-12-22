@@ -77,10 +77,10 @@ extension Species {
     case .genesis: "La tua stirpe. La sua forma cambia con ogni mutazione."
     case .grazer: "Segue le sorgenti di cibo. Intercettalo vicino ai semi verdi."
     case .dart: "Nuota veloce grazie alle pinne. Tagliagli la strada con uno scatto."
-    case .stalker: "I tentacoli lo aiutano a catturare prede distanti. Evita la presa."
-    case .warden: "Difende il territorio con spine e corazza. Allontanati dal suo rifugio."
-    case .frenzy: "Insegue le prede con accelerazioni e scariche. Conserva energia per la fuga."
-    case .siphon: "I sensori individuano la preda da lontano. Evita il raggio della scarica."
+    case .stalker: "Si ferma prima di balzare. Scatta di lato o spezza la presa con uno scatto."
+    case .warden: "Il suo morso avvelena. Cerca un seme verde e aggira le spine."
+    case .frenzy: "Schiva di lato appena prima della scarica per contrattaccare al rallentatore."
+    case .siphon: "La sua scarica diffonde la febbre di marea. Cerca semi e resta lontano dal branco."
     }
   }
 }

@@ -19,7 +19,7 @@ struct Discharge: Codable, Equatable {
 
 extension Animal {
   func reachAgainst(_ target: Animal, charge: Float = 0) -> Float {
-    physicalRange(charge) + dna[.volt] * 0.81 + dna.phenotype.sparkRange + target.size * 0.65
+    physicalRange(charge) + voltage * 0.81 + dna.phenotype.sparkRange * conduction + target.size * 0.65
   }
 }
 
@@ -27,6 +27,7 @@ extension World {
   /// Start decisions stay staggered at 10 Hz. A pending attack updates every simulation step.
   mutating func predate(_ index: Int, dt: Float) {
     let a = animals[index]
+    if stageAmbush(index, dt) { return }
     if var pending = a.discharge {
       if a.action == .escape || (a.wounds?.stun ?? 0) > 0 {
         animals[index].discharge = nil
@@ -51,7 +52,7 @@ extension World {
     guard (tick + index) % 6 == 0, a.action != .escape, a.cooldown <= 0,
       (a.wounds?.stun ?? 0) == 0
     else { return }
-    guard a.kind == .frenzy else {
+    guard a.kind == .frenzy && a.voltage > 0 else {
       attack(index)
       return
     }

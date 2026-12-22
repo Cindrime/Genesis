@@ -101,6 +101,9 @@ struct Anatomy {
   var budding = Set<Int>()
   var injury: Float = 0
   var physiology: Physiology?
+  var trauma: Trauma?
+  var poisoned = false
+  var finSide: Float = -1
   var armContact = ArmContact()
   private var exertion: Float = 0
   var grasp: Grasp?
@@ -233,12 +236,14 @@ struct Anatomy {
           action == .molt && budding.contains(k) ? max(0.012, u * u * (3 - 2 * u)) : 1
         let scar = min(1, max(0, injury))
         let loss: Float = o.organ == .tendril ? (physiology?.loss(side: side) ?? 0) : 0
-        let growth: Float
-        if o.organ == .fin && side < 0 && o.origin.x < -0.1 {
+        var growth: Float
+        if o.organ == .fin && side == finSide && abs(o.origin.x) > 0.1 {
           growth = bud * (1 - 0.74 * scar)
         } else {
           growth = bud * (1 - 0.83 * loss)
         }
+        let damage = trauma?.loss(o, side: side) ?? 0
+        growth *= 1 - damage * 0.78
         let flexible =
           o.organ == .tendril || o.organ == .sensory || o.organ == .flagellum
           || o.organ == .streamer
@@ -402,6 +407,12 @@ struct Anatomy {
             default: break
             }
           }
+          // Whole sweeps share a signal range so interpolation never crosses bands.
+          if damage > 0 { signal.y = -4 - damage }
+          if o.organ == .heart {
+            if (trauma?.fever ?? 0) > 0 { signal.y = -6 - contraction }
+            if poisoned { signal.y = -8 - contraction }
+          }
           if o.organ == .heart { radius *= 1 + 0.22 * contraction }
           if o.organ == .mantle || o.organ == .keel {
             radius *= breath + 0.035 * sin(3 * time - 7 * t) + 0.28 * gulp * (1 - t)
@@ -420,7 +431,7 @@ struct Anatomy {
             let i = shape.base + r * shape.sides + l
             let sample = sections[i] * radius
             var point = centre + lateral * sample.x + vertical * sample.y
-            if o.organ == .mantle && point.x < 0 && scar > 0 {
+            if o.organ == .mantle && point.x * finSide > 0 && scar > 0 {
               let notch = max(0, 1 - abs(t - 0.43) * 7)
               point.x *= 1 - 0.21 * scar * notch
             }

@@ -31,6 +31,12 @@ extension World {
       ecology?.valid ?? true, abyss?.valid ?? true, animals.allSatisfy({ $0.isPlausible })
     else { return false }
     guard player.dna.validTraits(history: history) else { return false }
+    if let axis = lockedAim, chargeLevel <= 0 || abs(axis.length - 1) > 0.001 { return false }
+    if let left = focusLeft, !(left > 0 && left <= Self.focusSpan) { return false }
+    if let i = predatorGrip?.index {
+      guard i > 0, animals.indices.contains(i), animals[i].dna[.tendril] > 0,
+        animals[i].hp > 0, !dead, (player.wounds?.tether ?? 0) > 0 else { return false }
+    }
     if let i = heldPrey?.index {
       guard i > 0, animals.indices.contains(i), player.dna[.tendril] > 0,
         (animals[i].wounds?.tether ?? 0) > 0
@@ -56,6 +62,10 @@ extension Animal {
       pos.length <= 22.01, vel.length < 500, intent.length < 10, home.length < 50,
       (0...1).contains(injury), (-1.01...1.01).contains(bend),
       discharge == nil || (kind == .frenzy && hp > 0 && discharge?.valid == true),
+      trauma?.valid ?? true,
+      ambush == nil || (kind == .stalker && hp > 0 && ambush?.valid == true),
+      abs(wounds?.finSide ?? 1) == 1, (0...2.4).contains(wounds?.poison ?? 0),
+      (0...1).contains(wounds?.stun ?? 0), (0...1).contains(wounds?.tether ?? 0),
       physiology?.valid ?? true, temperament?.valid ?? true, (0...1).contains(shockFactor),
       (0...100_000_000).contains(temperament?.generation ?? 0)
     else { return false }

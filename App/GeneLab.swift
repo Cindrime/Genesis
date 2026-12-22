@@ -307,7 +307,19 @@ struct DiveJournal: View {
         "Tieni premuto il mirino per mordere. Con gli elettrociti, il fulmine attiva la scarica.")
       row(
         "Affondo",
-        "Tieni premuto ↗ per caricare, mira con il disco e rilascia ↗. Lo scatto » aiuta a schivare."
+        "Tieni premuto ↗ per caricare, mira con il disco e rilascia ↗. Il ventaglio mostra la direzione e l’anello il bersaglio."
+      )
+      row(
+        "Schivata perfetta",
+        "Attendi la fine dell’avviso arancione o viola e scatta di lato. Il tempo rallenta e puoi contrattaccare subito. Lo scatto libera anche dalla presa."
+      )
+      row(
+        "Organi vulnerabili",
+        "Davanti puoi spezzare la mandibola, in diagonale colpire un occhio, di lato aprire il guscio e da dietro interrompere la scarica. Conserva più di 22 di energia per rigenerare gli organi."
+      )
+      row(
+        "Veleno e febbre",
+        "Il morso del Guardiano consuma salute. La febbre del Sifone toglie energia e passa a chi si avvicina. Raccogli un seme per curarti."
       )
       row(
         "Assalitore",
@@ -334,7 +346,7 @@ struct DiveJournal: View {
   private var preferences: some View {
     VStack(alignment: .leading, spacing: 12) {
       Toggle("Guida ai semi", isOn: $game.guidance)
-      Text("Indica un seme nel raggio sensoriale quando resta poca energia. Controlla la corrente e i predatori.").font(.caption)
+      Text("Indica un seme nel raggio sensoriale in caso di poca energia, veleno o febbre. Controlla la corrente e i predatori.").font(.caption)
       Toggle("Dettagli elevati", isOn: $game.high)
       Text(game.effectiveHigh ? "Obiettivo · 60 fotogrammi/s" : "Obiettivo · 30 fotogrammi/s")
         .font(.caption).foregroundStyle(Color.tissue)

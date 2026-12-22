@@ -27,7 +27,9 @@ extension World {
     exhibit.mutations = Array(history.prefix(step))
     exhibit.animals[0] = Animal(.genesis, hero.pos)
     exhibit.animals[0].dna = genome
-    exhibit.storedCharge = nil
+    exhibit.cancelCharge()
+    exhibit.predatorGrip = nil
+    exhibit.focusLeft = nil
     exhibit.heldPrey = nil
     exhibit.defeat = nil
     exhibit.homecoming = nil

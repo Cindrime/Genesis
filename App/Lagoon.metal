@@ -77,6 +77,8 @@ using namespace metal;
     // The mantle carries two mutually exclusive fields. The meal shines
     // through the ventral tract and an old scar takes precedence on its rim.
     float bio = max(0.0, abs(g.uv1().y - 0.5) - 0.5);
+    float wound = bio;
+    if (bio >= 3.5) bio = 0.0;
     float scar = 0.0;
     float window = 0.0;
     if (organ == 0 && bio > 0.0) {
@@ -94,6 +96,18 @@ using namespace metal;
     if (organ == 1) glow += bio * float3(0.95, 0.31, 0.15);
     if (organ == 2) glow = mix(glow, float3(1.0, 0.42, 0.17), saturate(bio * 2.2));
     if (organ == 7) glow += bio * float3(1.14, 1.00, 0.16);
+    if (wound >= 5.5) {
+        // Bright green for poison, pink for tide fever. Pulse with the heart.
+        float3 tint = wound >= 7.5 ? float3(0.62,1.0,0.06) : float3(1.0,0.06,0.40);
+        float beat = saturate(wound - (wound >= 7.5 ? 8.0 : 6.0));
+        glow = tint * (0.78 + 0.62 * beat + 0.48 * rim);
+    } else if (wound >= 3.5) {
+        float loss = saturate(wound - 4.0);
+        float split = abs(t - 0.59 - 0.09 * sin(16.0 * axis + 0.8));
+        float ember = exp(-24.0 * split) * (0.74 + 0.22 * sin(6.7 * time));
+        float3 lesion = float3(0.24,0.045,0.09) + float3(1.0,0.49,0.16) * (ember + 0.63 * rim);
+        glow = mix(glow, lesion, sqrt(loss));
+    }
     // Submerge colonies below the swimming plane in blue scattering.
     float depth = smoothstep(0.35,3.8,-g.world_position().y);
     float3 fog = float3(0.008,0.058,0.093);
@@ -202,4 +216,54 @@ using namespace metal;
     float glow = 0.36 * exp(-12.0 * ridge) * smoothstep(0.55, 0.98, petal);
     p.surface().set_emissive_color(half3(0.60, 1.0, 0.17));
     p.surface().set_opacity(half(saturate(blade + inner + glow)));
+}
+
+// A fan aligned with the actual charged bite, teeth marking a stalker's
+// locked path and a short double wave at the moment of a perfect escape.
+[[visible]] void huntLens(realitykit::surface_parameters p) {
+    float4 ink = p.uniforms().custom_parameter();
+    float2 offset = p.geometry().world_position().xz - ink.xy;
+    float2 axis = float2(cos(ink.z), sin(ink.z));
+    float heading = dot(offset, axis) / max(length(offset), 0.0001);
+    float d = length(p.geometry().uv0() - 0.5) * 2.2;
+    float edge = 1.0 - smoothstep(0.98, 1.01, d);
+    float phase = p.uniforms().time();
+    float progress = fmod(ink.w, 2.0);
+    float pulse = 0.8 + 0.2 * sin(phase * 7.0);
+    float alpha = 0.0;
+    float3 color = float3(0.20, 1.00, 0.88);
+    if (ink.w < 1.5) {
+        float aperture = heading - (0.48 + 0.30 * progress);
+        float sector = smoothstep(-0.02, 0.02, aperture);
+        float boundary = exp(-84.0 * abs(aperture)) * edge;
+        float band = exp(-78.0 * abs(d - 1.0)) * sector;
+        float crest = exp(-29.0 * abs(d - 0.21 - 0.76 * progress)) * sector;
+        float ray = pow(saturate(heading), 550.0) * edge;
+        color = mix(color, float3(1.0, 0.94, 0.42), progress * progress);
+        alpha = (boundary + band + crest * 0.54 + ray * 0.73 + sector * edge * 0.08)
+                * smoothstep(0.23, 0.46, d);
+    } else if (ink.w < 3.5) {
+        float along = dot(offset, axis);
+        float side = abs(dot(offset, float2(-axis.y, axis.x)));
+        float rail = exp(-46.0 * abs(side - 0.72));
+        float barbs = abs(fract(1.42 * along + side - 3.0 * progress) - 0.5);
+        float blade = (1.0 - smoothstep(0.01, 0.085, barbs)) * smoothstep(0.16, 0.55, side);
+        float path = 1.0 - smoothstep(0.68, 0.73, side);
+        color = mix(float3(1.0, 0.58, 0.14), float3(1.0, 0.08, 0.21), progress);
+        alpha = (rail + path * (blade * 0.79 + 0.13 + 0.14 * progress))
+                * smoothstep(0.18, 0.68, along) * edge;
+    } else if (ink.w < 5.5) {
+        float r = d - (0.28 + progress * 0.70);
+        color = float3(0.65, 0.90, 1.0);
+        alpha = (exp(-42.0 * abs(r)) + 0.57 * exp(-28.0 * abs(r + 0.07)))
+                * (1.0 - smoothstep(0.4, 1.0, progress));
+    } else {
+        float bearing = atan2(offset.y, offset.x) - ink.z;
+        float petals = smoothstep(0.12, 0.58, cos(4.0 * bearing + phase * 1.3));
+        float circle = exp(-49.0 * abs(d - (0.91 - 0.09 * progress)));
+        if (ink.w > 7.5) color = float3(1.0, 0.34, 0.12);
+        alpha = circle * petals + exp(-29.0 * abs(d - 0.97)) * 0.19;
+    }
+    p.surface().set_emissive_color(half3(color * (0.96 + 0.27 * pulse)));
+    p.surface().set_opacity(half(saturate(alpha * pulse)));
 }
