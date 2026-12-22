@@ -1,5 +1,11 @@
 # Stato di ripresa · Genesis
 
+## 1.4.0 · build 14 · Caccia e lesioni
+
+210 XCTest Debug e 209 Release superati su Linux. La differenza è la matrice di sedici scene inclusa solo in Debug. Primo [tentativo Apple 1.1](https://github.com/Cindrime/Genesis/actions/runs/50942243380) annullato per capacità ARM dopo 15 minuti. [Nuova prova integrata](https://github.com/Cindrime/Genesis/actions/runs/50944848942) su Mac Intel richiesta per le scene 11–14, il Vivaio e il percorso di prima immersione.
+
+Controllare le correzioni necessarie sulla piattaforma Apple. Integrare la rete trofica.
+
 ## 1.3.0 · build 13 · Albero dei tratti
 
 199 XCTest Linux superati in Debug e Release, inclusi i 15 nuovi test di genetica. [Prova Apple](https://github.com/Cindrime/Genesis/actions/runs/50944567633) richiesta per otto scene e la verifica dei 48 innesti.

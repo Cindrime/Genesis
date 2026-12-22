@@ -1,5 +1,9 @@
 # Architettura
 
+## Caccia e lesioni · 1.4.0
+
+Hunt, Trauma e HuntSignals separano presa, lesioni, strategie di attacco e segnali visivi. HuntTrial è compilato solo in Debug per condividere tra XCTest e simulatore sedici scenari di gioco.
+
 ## Albero dei tratti · 1.3.0
 
 Genome ricostruisce da una sequenza di innesti validata i tratti attivi, le statistiche e le cinque sinergie. GeneticShapes genera tessuti distinti. La proiezione conserva la partita e la linea ancestrale segue l’ordine degli innesti.

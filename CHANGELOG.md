@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## 1.4.0 · build 14 · Caccia e lesioni
+
+Conserva la mira mentre carichi il morso. Distingui il bersaglio dal cono e schiva di lato per uscire dal corridoio d’imboscata. Le lesioni interessano occhi, mandibole, pinne e difese. I semi aiutano a trattare veleno e febbre. [Guida alla caccia](Docs/Hunt.md).
+
 ## 1.3.0 · build 13 · Albero dei tratti
 
 Ogni famiglia di base apre due rami alternativi da tre tratti. Scegli un ramo per famiglia. I livelli richiedono uno, tre e cinque gradi di base. Il terzo richiede anche il secondo grado della famiglia. Specializza elettricità e tentacoli per le fruste, carapace e spine per la corazza a risonanza, velo e antenne per il predatore invisibile, riparazione e tentacoli per la raccolta autonoma, pinne ed elettricità per lo scatto potenziato.
