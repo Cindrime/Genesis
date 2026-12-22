@@ -64,6 +64,40 @@ final class CultureTests: XCTestCase {
       }
     }
   }
+  func testRevocationAtSettlementAndReacquisitionCannotDuplicateStarter() throws {
+    var w = World(seed: 41)
+    XCTAssertEqual(w.firstDose(.azure, owned: [.azure]), 4)
+    var attempt = win(.azure)
+    // The verified entitlement disappeared while the puzzle was open.
+    XCTAssertEqual(attempt.settle(&w, owned: []), 4)
+    XCTAssertEqual(w.mass, 8)
+    w = try XCTUnwrap(Archive.restore(Archive.pack(w)))
+    XCTAssertNil(w.firstDose(.azure, owned: [.azure]))
+    w.tick += 1500
+    var next = win(.azure)
+    XCTAssertEqual(next.settle(&w, owned: [.azure]), 6)
+    XCTAssertEqual(w.mass, 14)
+  }
+
+  func testBlockedHarvestDoesNotSpendStarterOrPuzzle() throws {
+    var w = World(seed: 41)
+    let all = Set(Culture.allCases)
+    var p = win(.amber)
+    w.mass = 99_999_998
+    XCTAssertNil(w.firstDose(.coral, owned: all))
+    XCTAssertNil(p.settle(&w, owned: all))
+    XCTAssertEqual(p.phase, .won)
+    XCTAssertNil(w.cultures)
+    w.mass = 0
+    w.animals[0].play(.molt, 1)
+    XCTAssertNil(w.firstDose(.coral, owned: all))
+    XCTAssertNil(p.settle(&w, owned: all))
+    XCTAssertNil(w.cultures)
+    w.animals[0].play(.idle, 1)
+    XCTAssertEqual(w.firstDose(.coral, owned: all), 4)
+    XCTAssertEqual(p.settle(&w, owned: all), 9)
+  }
+
   func testStarterPerCultureAndSwimAcrossSave() throws {
     var w = World(seed: 77)
     let all = Set(Culture.allCases)

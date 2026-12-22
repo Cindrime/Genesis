@@ -38,6 +38,26 @@ final class ShoreTests: XCTestCase {
     return w
   }
 
+  func testCulturesTravelButCannotBypassLandMilestones() throws {
+    var w = try coast()
+    w.mass = 0
+    let all = Set(Culture.allCases)
+    for c in Culture.allCases { XCTAssertNotNil(w.firstDose(c, owned: all)) }
+    var p = Incubator(.echo, .amber, seed: 33)
+    p.begin()
+    for symbol in p.sequence { p.tap(symbol) }
+    XCTAssertEqual(p.settle(&w, owned: all), 9)
+    XCTAssertEqual(w.mass, 23)
+    XCTAssertFalse(w.adapt())
+    XCTAssertTrue(w.submerge())
+    w = try XCTUnwrap(Archive.restore(Archive.pack(w)))
+    XCTAssertEqual(w.incubationWait, 25)
+    XCTAssertTrue(w.emerge())
+    XCTAssertEqual(w.mass, 23)
+    for c in Culture.allCases { XCTAssertNil(w.firstDose(c, owned: all)) }
+    XCTAssertFalse(w.adapt())
+  }
+
   func testCrossingGateAndLegacyFields() throws {
     var w = World(seed: 9)
     XCTAssertFalse(w.emerge())

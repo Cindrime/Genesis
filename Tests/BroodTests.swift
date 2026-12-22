@@ -35,6 +35,21 @@ final class BroodTests: XCTestCase {
     return w
   }
 
+  func testOffspringCannotFarmStarterDoses() throws {
+    var w = brood()
+    incubate(&w)
+    XCTAssertEqual(w.firstDose(.amber, owned: [.amber]), 6)
+    w.hurt(0, 1000, .zero, cause: .exhaustion)
+    var child = try XCTUnwrap(w.hatch(0))
+    child.animals[0].play(.idle, 0.1)
+    child = try XCTUnwrap(Archive.restore(Archive.pack(child)))
+    XCTAssertEqual(child.mass, 0)
+    XCTAssertNil(child.firstDose(.amber, owned: [.amber]))
+    XCTAssertEqual(child.firstDose(.azure, owned: [.azure]), 4)
+    var fresh = World(seed: 99)
+    XCTAssertEqual(fresh.firstDose(.amber, owned: [.amber]), 6)
+  }
+
   func testNestGuardrailsAndPayments() {
     var infant = World(seed: 31)
     infant.mass = 10
