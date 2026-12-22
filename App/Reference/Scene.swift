@@ -1,6 +1,9 @@
+#if GENESIS_REPLAY || (GENESIS_REFERENCE && targetEnvironment(simulator))
 import Foundation
 
+#if GENESIS_REPLAY
 @testable import GenesisCore
+#endif
 
 enum SetPiece {
   case shelf, garden, gate, pilgrim, titan, offering, cyst, nerve, sand, flora, basalt, pod, nest
@@ -21,8 +24,9 @@ struct Shot {
   }
 }
 
-final class Scene {
-  let image: Frame
+final class ReferenceScene {
+  var aurora = false
+  let image: ReferenceFrame
   let ground = Seascape.shorePlateau(high: true)
   let cliffs = Seascape.basaltCoast(high: true)
   let flowers = Seascape.shoreFlora(high: true)
@@ -44,10 +48,10 @@ final class Scene {
   let titanColors: [RGB] = [[1, 0.29, 0.06], [0.46, 0.23, 1], [0.13, 0.38, 1], [1, 0.59, 0.13]]
   var bodies: [Int: Anatomy] = [:]
   var genes: [Int: DNA] = [:]
-  var points = [Sample]()
+  var points = [ReferenceSample]()
   var path = [V]()
   var lastClock: Float = -1
-  init(_ width: Int, _ height: Int) { image = Frame(width, height) }
+  init(_ width: Int, _ height: Int) { image = ReferenceFrame(width, height) }
   func reset() {
     stages.removeAll()
     bodies.removeAll()
@@ -56,7 +60,7 @@ final class Scene {
     lastClock = -1
   }
   func reserve(_ n: Int) {
-    if points.count < n { points += Array(repeating: Sample(), count: n - points.count) }
+    if points.count < n { points += Array(repeating: ReferenceSample(), count: n - points.count) }
   }
 
   func piece(
@@ -67,7 +71,7 @@ final class Scene {
     let c = cos(yaw)
     let s = sin(yaw)
     let lens = image.lens
-    var m = Material(ink: tint, t: time)
+    var m = ReferenceMaterial(ink: tint, t: time)
     if shape == .titan { m.surface = .valves }
     if shape == .sand { m.surface = .sand }
     let shadow = Trench.portal(hero: hero, camera: lens.eye)
@@ -216,7 +220,7 @@ final class Scene {
         ink += V3(1.44, 1.12, 0.34) * p4(sat(n.y))
       }
       let q = pos + rotate(p * scale, c, s)
-      points[i] = Sample(
+      points[i] = ReferenceSample(
         p: lens.screen(q), n: n, tint: ink, uv: shape == .sand ? V(p.x, p.z) : uv, alpha: a)
     }
     image.triangles(points, mesh.indices, m)
@@ -261,16 +265,18 @@ final class Scene {
     let center = v3(a.pos, height)
     let c = cos(yaw)
     let s = sin(yaw)
-    let pigment = hero ? (w.imprint?.pigment ?? species[0]) : species[a.kind.rawValue]
+    let ordinary = hero ? (w.imprint?.pigment ?? species[0]) : species[a.kind.rawValue]
+    let pigment = hero && aurora
+      ? mix([1, 0.43, 0.06], [0.51, 0.15, 1], 0.5 + 0.47 * sin(2 * time)) : ordinary
     reserve(mesh.vertices.count)
     for (index, v) in mesh.vertices.enumerated() {
       let q = center + rotate(v.p, c, s) * size
-      points[index] = Sample(
+      points[index] = ReferenceSample(
         p: image.lens.screen(q), n: rotate(v.n, c, s), uv: v.uv, pulse: v.light)
     }
     image.triangles(
       points, mesh.indices,
-      Material(surface: .skin, ink: pigment, intensity: hero ? 1 : 0.66, hero: hero, t: time))
+      ReferenceMaterial(surface: .skin, ink: pigment, intensity: hero ? 1 : 0.66, hero: hero, t: time))
     bodies[i] = mesh
     if hero {
       for titan in w.trophies {
@@ -424,7 +430,7 @@ final class Scene {
 
   func render(_ w: World, _ shot: Shot, _ time: Float) {
     let focus = shot.focus ?? v3(w.player.pos, w.onLand ? w.bodyY(0, at: time) : 0)
-    image.lens = Lens(
+    image.lens = ReferenceLens(
       image.w, image.h, focus, shot.distance, shot.pitch, shot.orbit, shift: shot.shift)
     if w.onLand {
       dry(w, shot, time)
@@ -435,3 +441,4 @@ final class Scene {
     image.finish(time: time, fade: shot.fade)
   }
 }
+#endif

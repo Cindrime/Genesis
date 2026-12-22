@@ -16,12 +16,16 @@
     static func probe() {
       report("SwiftUI")
       guard requested else { return }
+      #if GENESIS_REFERENCE
+        report("Simulator reference build")
+      #else
       if let device = MTLCreateSystemDefaultDevice() {
         report("Metal available")
         if device.makeDefaultLibrary() == nil { fail("Missing default Metal library") }
       } else {
         fail("No Metal device in this simulator")
       }
+      #endif
     }
     static func fail(_ message: String) {
       guard requested else { return }

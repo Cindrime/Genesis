@@ -32,8 +32,13 @@ finish_simulation() {
 }
 trap finish_simulation EXIT
 xcrun simctl boot "$phone"
+extra=(COMPILER_INDEX_STORE_ENABLE=NO)
+if [[ "${GENESIS_REFERENCE:-0}" == 1 ]]; then
+  [[ "${1:-}" == --chapter-20 ]] || exit 2
+  extra+=("SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG GENESIS_REFERENCE" SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule)
+fi
 xcodebuild -project Genesis.xcodeproj -scheme Genesis -configuration Debug \
-  COMPILER_INDEX_STORE_ENABLE=NO -destination "id=$phone" -derivedDataPath "$PWD/DerivedData" CODE_SIGNING_ALLOWED=NO build
+  "${extra[@]}" -destination "id=$phone" -derivedDataPath "$PWD/DerivedData" CODE_SIGNING_ALLOWED=NO build
 xcrun simctl bootstatus "$phone" -b
 app=it.cindrime.genesis
 # Every run is scoped to the freshly created GenesisQA device above.

@@ -35,6 +35,8 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/GenesisDebug" \
             ARCHS="$(uname -m)" COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO build
   simulator:
+    env:
+      GENESIS_REFERENCE: ${{ contains(github.event.head_commit.message, '[cpu]') && '1' || '0' }}
     if: (contains(github.event.head_commit.message, '[simulator]') || contains(github.event.head_commit.message, '[all-scenes]') || contains(github.event.head_commit.message, '[second-half]')) && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
     runs-on: ${{ contains(github.event.head_commit.message, '[intel-sim]') && 'macos-15-intel' || 'macos-15' }}
     strategy:
@@ -54,11 +56,13 @@ jobs:
         if: always()
         timeout-minutes: 3
         with:
-          name: ${{ matrix.chapter != 0 && format('Genesis-Regression-{0}', matrix.chapter) || 'Genesis-Simulator' }}
+          name: ${{ contains(github.event.head_commit.message, '[cpu]') && 'Genesis-Simulator-CPU' || matrix.chapter != 0 && format('Genesis-Regression-{0}', matrix.chapter) || 'Genesis-Simulator' }}
           path: DerivedData/Checks/*
           retention-days: 1
           if-no-files-found: warn
   journey:
+    env:
+      GENESIS_REFERENCE: ${{ contains(github.event.head_commit.message, '[cpu]') && '1' || '0' }}
     if: contains(github.event.head_commit.message, '[journey]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
     runs-on: ${{ contains(github.event.head_commit.message, '[intel-sim]') && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 40
@@ -72,7 +76,7 @@ jobs:
         if: always()
         timeout-minutes: 3
         with:
-          name: Genesis-Journey
+          name: ${{ contains(github.event.head_commit.message, '[cpu]') && 'Genesis-Journey-CPU' || 'Genesis-Journey' }}
           path: DerivedData/Checks/Journey
           retention-days: 1
           if-no-files-found: warn

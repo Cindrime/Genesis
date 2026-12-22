@@ -53,7 +53,11 @@ struct Console: View {
     ZStack {
       Color.black.ignoresSafeArea()
       if mountOcean {
-        OceanView(game: game).ignoresSafeArea().allowsHitTesting(false)
+        #if GENESIS_REFERENCE && targetEnvironment(simulator)
+          ReferenceView(game: game).ignoresSafeArea().allowsHitTesting(false)
+        #else
+          OceanView(game: game).ignoresSafeArea().allowsHitTesting(false)
+        #endif
       }
       if game.nursery {
         Nursery(game: game, store: game.store)

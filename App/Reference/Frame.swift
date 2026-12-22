@@ -1,6 +1,9 @@
+#if GENESIS_REPLAY || (GENESIS_REFERENCE && targetEnvironment(simulator))
 import Foundation
 
+#if GENESIS_REPLAY
 @testable import GenesisCore
+#endif
 
 extension SIMD3 where Scalar == Float { var length3: Float { sqrt((self * self).sum()) } }
 typealias RGB = SIMD3<Float>
@@ -20,7 +23,7 @@ typealias RGB = SIMD3<Float>
   V3(c * p.x + s * p.z, p.y, c * p.z - s * p.x)
 }
 
-struct Lens {
+struct ReferenceLens {
   let eye, right, down, dir: V3
   let cx, cy, focal, distance: Float
   init(
@@ -50,7 +53,7 @@ struct Lens {
   }
 }
 
-struct Sample {
+struct ReferenceSample {
   var p: V3 = .zero
   var n: V3 = .zero
   var tint: RGB = .zero
@@ -58,9 +61,9 @@ struct Sample {
   var pulse: V = .zero
   var alpha: Float = 1
 }
-enum Surface { case matte, valves, skin, vault, film, sand }
-struct Material {
-  var surface = Surface.matte
+enum ReferenceSurface { case matte, valves, skin, vault, film, sand }
+struct ReferenceMaterial {
+  var surface = ReferenceSurface.matte
   var ink: RGB = [1, 1, 1]
   var intensity: Float = 1
   var hero = false
@@ -68,7 +71,7 @@ struct Material {
   var t: Float = 0
 }
 
-final class Frame {
+final class ReferenceFrame {
   let w, h: Int
   private let stone: [Float] = (0..<65536).map { k in
     let x = Float(k & 255) * 0.024543693
@@ -79,7 +82,7 @@ final class Frame {
     let line = p8(sat(sin(3 * strata - 0.34 * sin(x * 13))))
     return dust + line * 0.52
   }
-  var lens: Lens
+  var lens: ReferenceLens
   var rgb: [RGB]
   var depth: [Float]
   var glow: [RGB]
@@ -87,7 +90,7 @@ final class Frame {
   var light = V3(-0.41, 0.88, 0.26)
   init(_ width: Int, _ height: Int) {
     (w, h) = (width, height)
-    lens = Lens(w, h, .zero, 7, 0.94, 0)
+    lens = ReferenceLens(w, h, .zero, 7, 0.94, 0)
     rgb = Array(repeating: .zero, count: w * h)
     depth = Array(repeating: 0, count: w * h)
     glow = Array(repeating: .zero, count: (w / 8) * (h / 8))
@@ -119,7 +122,7 @@ final class Frame {
 
   /// Perspective-correct screen-space barycentric interpolation. Depth
   /// is reciprocal camera distance and shared by all opaque meshes.
-  func triangles(_ v: [Sample], _ ix: [UInt32], _ mat: Material) {
+  func triangles(_ v: [ReferenceSample], _ ix: [UInt32], _ mat: ReferenceMaterial) {
     let shader = mat.surface
     for i in stride(from: 0, to: ix.count, by: 3) {
       let a = v[Int(ix[i])]
@@ -203,7 +206,7 @@ final class Frame {
 
   @inline(__always)
   private func tissue(
-    _ uv: V, _ pulse: V, _ n: V3, _ rim: Float, _ m: Material, _ alpha: inout Float
+    _ uv: V, _ pulse: V, _ n: V3, _ rim: Float, _ m: ReferenceMaterial, _ alpha: inout Float
   ) -> RGB {
     let x = uv.x
     let t = uv.y
@@ -291,3 +294,4 @@ final class Frame {
     return col
   }
 }
+#endif

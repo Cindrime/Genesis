@@ -132,6 +132,28 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
   #if DEBUG && targetEnvironment(simulator)
     var hydrophoneForCheck: (AcousticMix, Int, Int) { synth.hydrophoneForCheck }
   #endif
+  #if GENESIS_REFERENCE && targetEnvironment(simulator)
+    let reference = ReferenceOutput()
+    func connectReference(_ image: UIImageView) {
+      reference.view = image
+      previous = 0
+      link?.invalidate()
+      let display = CADisplayLink(target: self, selector: #selector(frame(_:)))
+      display.preferredFramesPerSecond = 30
+      display.add(to: .main, forMode: .common)
+      link = display
+      #if DEBUG
+        LaunchTrace.report("Swift CPU reference renderer")
+      #endif
+    }
+    func disconnectReference(_ image: UIImageView) {
+      guard reference.view === image else { return }
+      link?.invalidate()
+      link = nil
+      reference.view = nil
+      activeSynth?.stop()
+    }
+  #endif
   private weak var view: ARView?
   private var renderer: OceanRenderer?
   private var link: CADisplayLink?
@@ -305,6 +327,14 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
     if capturing { shot.cancel() }
   }
   func capture() {
+    #if GENESIS_REFERENCE && targetEnvironment(simulator)
+      guard screen == .photo, plate == nil, let image = reference.view?.image,
+        let data = image.jpegData(compressionQuality: 0.96), let token = shot.begin()
+      else { return }
+      defer { _ = shot.finish(token) }
+      do { exposure = try photoVault.store(data, token: token) }
+      catch { self.error = error.localizedDescription }
+    #else
     guard screen == .photo, plate == nil, let view, let ticket = shot.begin() else { return }
     DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
       guard let self, self.capturing, self.shot.finish(ticket) else { return }
@@ -322,6 +352,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
         } catch { self.error = error.localizedDescription }
       }
     }
+    #endif
   }
   func specialize(_ trait: Trait) {
     guard screen == .genes, world.specialize(trait) else { return }
@@ -410,6 +441,13 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
     if screen == .swim || screen == .molt {
       synth.update(world, dt: dt, audio: audio, haptic: haptics, volume: scoreVolume)
     }
+    #if GENESIS_REFERENCE && targetEnvironment(simulator)
+      if reference.draw(illustration ?? world, self, dt: stepTime) {
+        if screen == .menu && launch == .warming { launch = .ready }
+      } else {
+        error = "Immagine di riferimento non disponibile."
+      }
+    #else
     do {
       renderer?.aurora = store.glow
       if screen == .family {
@@ -446,6 +484,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
       suspendControls()
       link?.invalidate()
     }
+    #endif
   }
 }
 

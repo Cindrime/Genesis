@@ -1,8 +1,11 @@
+#if GENESIS_REPLAY || (GENESIS_REFERENCE && targetEnvironment(simulator))
 import Foundation
 
+#if GENESIS_REPLAY
 @testable import GenesisCore
+#endif
 
-extension Frame {
+extension ReferenceFrame {
   /// Gaussian light sprites in projected units. Tiny plankton has a pixel
   /// floor so the far plane does not sparkle in and out between camera steps.
   func beam(_ q: V3, _ radius: Float, _ colour: RGB, hard: Float = 0, onTop: Bool = false) {
@@ -155,3 +158,4 @@ extension Frame {
     }
   }
 }
+#endif

@@ -1,8 +1,11 @@
+#if GENESIS_REPLAY || (GENESIS_REFERENCE && targetEnvironment(simulator))
 import Foundation
 
+#if GENESIS_REPLAY
 @testable import GenesisCore
+#endif
 
-extension Frame {
+extension ReferenceFrame {
   /// Horizon and twin moons follow the same directions as Shore.metal.
   func dawn(_ t: Float) {
     let sun = unit([0.16, 0.046, -1])
@@ -70,7 +73,7 @@ extension Frame {
   }
 }
 
-extension Scene {
+extension ReferenceScene {
   func dry(_ w: World, _ shot: Shot, _ time: Float) {
     guard let land = w.shore else { return }
     let hero = w.player
@@ -142,3 +145,4 @@ extension Scene {
     image.finish(time: time, fade: shot.fade, shafts: [0.18, 0.076, 0.046], land: true)
   }
 }
+#endif

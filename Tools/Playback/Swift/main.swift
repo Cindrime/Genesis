@@ -12,7 +12,7 @@ log(route.timeline)
 let width = Int(ProcessInfo.processInfo.environment["FILM_WIDTH"] ?? "1280") ?? 1280
 let height = width * 9 / 16
 precondition(width > 0 && width % 128 == 0, "FILM_WIDTH must be a positive multiple of 128")
-let renderer = Scene(width, height)
+let renderer = ReferenceScene(width, height)
 let cuts = route.shots
 if mode == "render" {
   let index = Int(args[1])!

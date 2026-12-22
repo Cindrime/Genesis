@@ -21,7 +21,7 @@ if [[ "$(uname -s)" == Darwin ]]; then ext=dylib; fi
 swiftc -D DEBUG -O -whole-module-optimization -enable-testing -j 3 -emit-module -emit-library \
   -module-name GenesisCore "$root"/Core/*.swift -o "lib/libGenesisCore.$ext" \
   -emit-module-path lib/GenesisCore.swiftmodule
-swiftc -O -whole-module-optimization -j 3 -I lib -L lib -lGenesisCore "$tool"/Swift/*.swift -o render
+swiftc -O -whole-module-optimization -j 3 -I lib -L lib -lGenesisCore -D GENESIS_REPLAY "$root"/App/Reference/*.swift "$tool"/Swift/*.swift -o render
 ./render mix
 if [[ "${INSPECT:-0}" == 1 ]]; then
   ./render inspect

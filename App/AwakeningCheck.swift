@@ -69,8 +69,16 @@
     }
     static func verify(_ stage: String, _ game: Game) throws -> String {
       let w = game.world
+      #if GENESIS_REFERENCE
+        guard !w.dead, game.reference.hasBody else { throw Failure.life }
+        let visibleShore = game.reference.land
+        let backend = "SwiftCPU"
+      #else
       guard !w.dead, let renderer = game.sceneForCheck, renderer.skins[0]?.model.isEnabled == true
       else { throw Failure.life }
+        let visibleShore = renderer.shoreStage.active
+        let backend = "RealityKit"
+      #endif
       switch stage {
       case "spawn20": guard w.tick == 0 else { throw Failure.spawn }
       case "forage20", "lab20": guard w.mass >= 4 else { throw Failure.seed }
@@ -78,7 +86,7 @@
       case "strike20": guard w.tick > start + 100 else { throw Failure.bite }
       case "passage20": guard w.canEmerge else { throw Failure.gate }
       default:
-        guard let s = w.shore, w.onLand, renderer.shoreStage.active else { throw Failure.land }
+        guard let s = w.shore, w.onLand, visibleShore else { throw Failure.land }
         let required = [
           "land20": 0, "fruit20": 0, "lungs20": 1, "legs20": 2, "bone20": 3, "roots20": 3,
         ]
@@ -89,7 +97,7 @@
         else { throw Failure.save }
       }
       return
-        "tick=\(w.tick) stage=\(w.player.dna.stage) mass=\(w.mass) kills=\(w.kills) hp=\(w.player.hp) adaptation=\(w.shore?.adaptation ?? -1) fruit=\(w.shore?.fruits ?? 0) alpha=\(w.shore?.alphaDefeated ?? false)"
+        "renderer=\(backend) tick=\(w.tick) stage=\(w.player.dna.stage) mass=\(w.mass) kills=\(w.kills) hp=\(w.player.hp) adaptation=\(w.shore?.adaptation ?? -1) fruit=\(w.shore?.fruits ?? 0) alpha=\(w.shore?.alphaDefeated ?? false)"
     }
   }
 #endif
