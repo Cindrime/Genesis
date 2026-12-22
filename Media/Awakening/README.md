@@ -1,5 +1,11 @@
 # Awakening · una vita intera
 
+[Guarda il gameplay in RealityKit e Metal](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Native.mp4) · [Le dodici tappe e i limiti della registrazione](RealityKit/README.md)
+
+[![La riva sotto le due lune](Native.jpg)](RealityKit/README.md)
+
+Simulatore iPhone 14 Pro Max con iOS 18.6, vista 3D a risoluzione ridotta. Montaggio di 54 secondi senza audio da scenari pilotati, dalla nascita alla sfida con l’Alfa.
+
 [Nove mutazioni in RealityKit e Metal · 22 secondi](Portrait/README.md)
 
 [![Il primo mattino](FullCycle.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/FullCycle.mp4)

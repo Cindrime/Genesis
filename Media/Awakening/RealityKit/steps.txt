@@ -1,0 +1,12 @@
+spawn20 renderer=RealityKit tick=0 stage=0 mass=0 kills=0 hp=100.0 adaptation=-1 fruit=0 alpha=false
+forage20 renderer=RealityKit tick=76 stage=0 mass=4 kills=0 hp=100.0 adaptation=-1 fruit=0 alpha=false
+lab20 renderer=RealityKit tick=76 stage=0 mass=4 kills=0 hp=100.0 adaptation=-1 fruit=0 alpha=false
+fin20 renderer=RealityKit tick=118 stage=1 mass=0 kills=0 hp=100.0 adaptation=-1 fruit=0 alpha=false
+strike20 renderer=RealityKit tick=718 stage=1 mass=8 kills=2 hp=100.0 adaptation=-1 fruit=0 alpha=false
+passage20 renderer=RealityKit tick=4800 stage=3 mass=99 kills=8 hp=100.0 adaptation=-1 fruit=0 alpha=false
+land20 renderer=RealityKit tick=4864 stage=3 mass=100 kills=8 hp=100.0 adaptation=0 fruit=1 alpha=false
+fruit20 renderer=RealityKit tick=4965 stage=3 mass=102 kills=8 hp=100.0 adaptation=0 fruit=3 alpha=false
+lungs20 renderer=RealityKit tick=5230 stage=3 mass=110 kills=10 hp=100.0 adaptation=1 fruit=7 alpha=false
+legs20 renderer=RealityKit tick=5483 stage=3 mass=110 kills=10 hp=100.0 adaptation=2 fruit=11 alpha=false
+bone20 renderer=RealityKit tick=5531 stage=3 mass=105 kills=10 hp=100.0 adaptation=3 fruit=11 alpha=false
+roots20 renderer=RealityKit tick=6007 stage=3 mass=122 kills=13 hp=94.07643 adaptation=3 fruit=14 alpha=true

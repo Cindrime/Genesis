@@ -1,5 +1,11 @@
 # Genesis — Awakening
 
+[Guarda il gameplay in RealityKit e Metal](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Native.mp4) · [Le dodici tappe e i limiti della registrazione](Media/Awakening/RealityKit/README.md)
+
+[![La riva sotto le due lune](Media/Awakening/Native.jpg)](Media/Awakening/RealityKit/README.md)
+
+Simulatore iPhone 14 Pro Max con iOS 18.6, vista 3D a risoluzione ridotta. Montaggio di 54 secondi senza audio da scenari pilotati, dalla nascita alla sfida con l’Alfa.
+
 **2.0.0 · build 20** · iPhone in orizzontale · iOS 18+ · offline
 
 [Guarda la partita completa in 63 secondi](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/FullCycle.mp4) · [Indice del filmato e metodo di ripresa](Media/Awakening/README.md)
