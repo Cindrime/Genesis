@@ -1,0 +1,5 @@
+SwiftUI
+Metal available
+ARView ready
+Scene built
+First pose submitted

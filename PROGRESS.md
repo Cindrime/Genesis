@@ -1,6 +1,12 @@
 # Stato di ripresa · Genesis
 
-## Stato di ripresa · 2.0.0 candidata, build 20
+## Diagnosi grafica · 2.0.0 candidata, build 20
+
+Ultimo intervento, verifica separata del materiale Metal sul simulatore iOS 18.5. Superati [30 campioni](Docs/Metal/README.md). La vista RealityKit si apre su questo runtime. La scena si arresta in CoreRE dopo l’invio della prima posa. I test della build e la lettura delle immagini nel portale restano superati. L’ultimo tentativo macOS ARM è stato annullato da GitHub per mancanza di capacità.
+
+Prossimo compito, esaminare [i controlli indipendenti su 18.5 e 18.6](https://github.com/Cindrime/Genesis/actions/runs/50981080553). Controllare separatamente vista vuota, materiali Apple, shader del fondale, corpo animabile e modalità con meno effetti. Nessuna verifica sul telefono è richiesta in questa fase.
+
+## Sessioni del Vivaio · 2.0.0 candidata, build 20
 
 **Ultimo intervento completato.** Corretti e collaudati i messaggi del Vivaio in 8ae50c7. [Prova di cura, acquisto in attesa e riavvio](Media/Vivaio/Recupero/README.md). Le tre varietà e i due minigiochi sono disponibili gratuitamente. Vendite reali disattivate.
 

@@ -1,0 +1,18 @@
+Exception EXC_BAD_ACCESS SIGSEGV
+Termination SIGNAL 11
+libsystem_platform.dylib memmove_sse_np 13802
+CoreRE re::ConstantTableCollection::fill(void const*, unsigned long, re::Slice<re::FillCommand> const&, re::Slice<re::FillCommand> const&) const 12370500
+CoreRE re::fillConstantBuffer(re::PerFrameAllocFn, re::MeshStats&, re::CachedConstantBuffers&, re::CameraLateLatch*, re::ConstantTableCollection const&, re::DrawCall const&, re::ConstantR 11598702
+CoreRE re::encodeDrawCalls(re::EncodeDrawContext&, re::EncodeDrawCallArgs const&, re::DrawCallRecorderGroup*) 11582419
+CoreRE re::RenderGraphContext::encodeDrawCalls(re::EncodeDrawCallDataStoreArgs const&, re::ContextDrawCallArgs const&) 11433627
+CoreRE re::RenderGraphMeshNodeBase::sortAndDrawMeshPartsInternal(re::RenderGraphContext&, re::Slice<re::FilteredMeshPass>, re::FilterFlags, re::ViewportData const*, re::CameraMatrices con 14088034
+CoreRE re::RenderGraphMultiPassMeshNode::execute(re::RenderGraphContext&) 14431956
+CoreRE re::RenderGraphExecutable::execute(re::RenderGraphContext&) 11072945
+CoreRE re::RenderFrame::execute(re::FrameContext&) 10991134
+CoreRE re::DrawingManager::executeFrameInternal(re::RenderFrameWorkload*) 11719948
+CoreRE std::__1::__function::__func<re::RenderThread::doRender(re::WorkloadCommitMode, re::RenderFrameWorkload*, re::FrameCount)::$_0, std::__1::allocator<re::RenderThread::doRender(re::W 12465023
+CoreRE re::runInLocalAutoreleasePool(std::__1::function<void ()> const&) 5031777
+CoreRE re::RenderThread::threadFuncStatic(void*) 12461993
+CoreRE void* std::__1::__thread_proxy[abi:nn190102]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, void (*)(void*),  12464402
+libsystem_pthread.dylib _pthread_start 24069
+libsystem_pthread.dylib thread_start 6231

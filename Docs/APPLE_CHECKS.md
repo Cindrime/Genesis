@@ -33,6 +33,8 @@ Le versioni nel ramo di sviluppo indicano il contenuto della build. L’esito de
 | 20 | [e0af0a6](https://github.com/Cindrime/Genesis/actions/runs/50970605743) | [Capitoli iniziali](https://github.com/Cindrime/Genesis/actions/runs/50970605743/job/157354785886) superati, 53 tappe su 53 dopo la correzione del vortice |
 | 20 | [fe33be2](https://github.com/Cindrime/Genesis/actions/runs/50971337897) | [289 test](SIMULATOR_TESTS.csv) su [iOS Simulator](https://github.com/Cindrime/Genesis/actions/runs/50971337897/job/157357213371) superati, 54 suite. Anche 289 Debug e 285 Release su macOS. Compilate le due configurazioni. [Capitoli finali](https://github.com/Cindrime/Genesis/actions/runs/50971337897/job/157357213341) superati, 34 tappe su 34. [Confronto delle inquadrature](../Media/Awakening/Chapters/README.md) |
 | 20 | [8ae50c7](https://github.com/Cindrime/Genesis/actions/runs/50973060025) | [Autorizzazione e isolamento delle schede](../Media/Vivaio/Recupero/README.md) superati con le due dosi e riavvio. Compilato il codice finale per simulatore e iPhoneOS arm64 senza firma. macOS 289 Debug e 285 Release superati |
+| 20 | [4ad4273](https://github.com/Cindrime/Genesis/actions/runs/50977569131) | [30 campioni Metal](Metal/README.md) superati. iOS 18.5 arriva alla prima posa, poi SIGSEGV in CoreRE. Nessun runner ARM assegnato. macOS e Linux, 289 test Debug e 285 Release superati. Xcode ha compilato entrambe le piattaforme |
+| 20 | [90414a9](https://github.com/Cindrime/Genesis/actions/runs/50981080553) | Confronto separato su iOS 18.5 e 18.6 |
 
 ## Difetti individuati con le acquisizioni
 
