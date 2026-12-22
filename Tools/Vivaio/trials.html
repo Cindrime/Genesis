@@ -1,0 +1,97 @@
+<style>
+#prove {--t:#ffc773;scroll-margin-top:12px;margin:26px 0 34px;padding:clamp(14px,4vw,25px);border:1px solid #286273;border-radius:22px;background:radial-gradient(ellipse at 75% 100%,#11455680,transparent 65%),#0a1e2c}
+#prove h2 {margin:5px 0;font-weight:550;font-size:26px}
+#prove small {color:#b0d1db;font-size:13px;letter-spacing:.02em}
+#prove p {font-size:15px;line-height:1.35;margin:11px 0;color:#d8e6e9}
+#prove button {min-height:44px;touch-action:manipulation}
+#prove .pick {display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
+#prove .pick button {flex:1;padding:8px;font-size:14px}
+#prove [aria-pressed=true], #prove button.primary {background:var(--t);color:#082132;font-weight:650}
+#prove .playfield {text-align:center;background:#04141e90;border-radius:16px;padding:12px;min-height:160px}
+#prove .board {display:grid;max-width:330px;margin:14px auto;grid-template-columns:repeat(3,1fr);gap:10px}
+#prove .board.echo {grid-template-columns:repeat(4,1fr)}
+#prove .board.study {grid-template-columns:repeat(5,1fr);gap:2px}
+#prove .board>* {display:grid;place-items:center;min-height:48px;color:var(--t);font-size:24px;padding:0;border-radius:17px}
+#prove .board button[aria-pressed=true] {background:radial-gradient(circle,#fff 2%,var(--t) 15%,#063744 50%);border-color:var(--t);box-shadow:0 0 12px #00ffe41a}
+#prove .board button[aria-pressed=false] {color:#809ba5}
+#prove .hint {color:var(--t);font-weight:550}
+#prove .actions {display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+#prove .actions button {padding:8px 12px}
+#prove .actions button:disabled {opacity:.55}
+#prove .actions button:active, #prove .board button:active {transform:scale(.94)}
+</style>
+<section id="prove">
+<small>GENESIS &nbsp; / &nbsp; VIVAIO</small>
+<h2>Coltiva la tua biomassa</h2>
+<p>Scegli una varietà e una prova. Qui puoi riprovare subito. La partita su iPhone resta separata e gli acquisti sono disattivati.</p>
+<div class="pick" aria-label="Campione"></div>
+<div class="playfield">
+<div class="hint" aria-live="polite"></div><p class="task"></p>
+<div class="board"></div><div class="actions"></div>
+</div>
+</section>
+<script>
+(()=>{
+const deck=__SWIFT_GRAPH__;
+const root=document.querySelector('#prove'),pick=root.querySelector('.pick'),board=root.querySelector('.board'),actions=root.querySelector('.actions')
+const glyphs=['◈','☾','✦','❧'], names=['Cristallo','Luna','Luce','Foglia']
+let variety=0,mode='',cursor=0
+function button(parent,label,click){
+  const button=document.createElement('button')
+  button.type='button';button.textContent=label;button.onclick=click;parent.append(button);return button
+}
+function frame(title,task,classes=''){
+  root.querySelector('.hint').textContent=title
+  root.querySelector('.task').textContent=task
+  board.replaceChildren();board.className='board '+classes
+  actions.replaceChildren()
+  for(const [i,b] of [...pick.children].entries()){
+    b.disabled=!!mode;b.setAttribute('aria-pressed',String(i===variety))
+  }
+}
+function select(i){
+  mode='';variety=i;root.style.setProperty('--t',['#ffc773','#75e7ff','#ffa5ae'][i])
+  const dose=deck.doses[i]
+  frame(dose.name+' · +'+dose.basic+' massa'+dose.effects,'Eco mette alla prova la memoria. In Corrente devi accendere tutte le cellule.')
+  button(actions,'Eco',study).className='primary'
+  button(actions,'Corrente',()=>{mode='current';cursor=choose(deck.starts);draw()}).className='primary'
+}
+function choose(list){return list[Math.floor(Math.random()*list.length)]}
+function cancel(){button(actions,'Esci',()=>select(variety))}
+function study(){
+  const index=choose(deck.codes.map((_,i)=>i))
+  mode='echo';cursor=deck.echoes[index]
+  frame('Eco · Memoria','Ricorda i cinque simboli da sinistra a destra.','study')
+  for(const token of deck.codes[index]){
+    const cell=document.createElement('span')
+    cell.textContent=glyphs[token];cell.setAttribute('role','img');cell.setAttribute('aria-label',names[token]);board.append(cell)
+  }
+  button(actions,'Nascondi e ripeti',draw).className='primary';cancel()
+}
+function draw(){
+  const state=deck.nodes[cursor],echo=mode==='echo'
+  if(state.result!=='play'){
+    const dose=deck.doses[variety],win=state.result==='won'
+    mode=''
+    frame(win?'Biomassa '+dose.name+' pronta':'Coltura interrotta',win?
+      'Gratis +'+dose.basic+' massa · Con coltura +'+dose.improved+' massa'+dose.effects+'.':'Nessuna risorsa persa. Puoi provare ancora.')
+    button(actions,'Gioca ancora',()=>select(variety)).className='primary'
+    return
+  }
+  frame(echo?'Eco · '+state.step+' / 5':'Corrente · '+(8-state.step)+' tocchi rimasti',echo?'Ripeti i cinque simboli.':'Accendi tutte le cellule. Ogni tocco inverte anche le vicine in orizzontale e verticale.',echo?'echo':'')
+  state.next.forEach((next,i)=>{
+    const on=!!(state.board&(1<<i))
+    const b=button(board,echo?glyphs[i]:on?'':'◌',()=>{
+      const focus=document.activeElement===b
+      cursor=next;draw()
+      if(focus)(board.children[i]||actions.firstElementChild).focus({preventScroll:true})
+    })
+    b.setAttribute('aria-label',echo?names[i]:'Cellula '+(i+1))
+    if(!echo)b.setAttribute('aria-pressed',String(on))
+  })
+  cancel()
+}
+deck.doses.forEach((d,i)=>button(pick,d.name,()=>select(i)))
+select(0)
+})()
+</script>
