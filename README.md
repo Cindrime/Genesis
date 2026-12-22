@@ -6,6 +6,10 @@
 
 Replay della simulazione Swift con grafica diagnostica su CPU e audio procedurale.
 
+[Emersione nel simulatore iOS](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Awakening.mp4) · [Prima mutazione nel simulatore](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Metamorfosi.mp4) · [Shop e minigiochi](Media/Vivaio/README.md)
+
+Due registrazioni accelerate senza audio, con interfaccia SwiftUI, rendering diagnostico su CPU e comandi automatici. Il capitolo terrestre comincia da un salvataggio di prova all’Apice.
+
 ## Come giocare
 
 1. Nuota verso i quattro semi iniziali. Scegli un organo in Evolvi e apri Rami per specializzarlo. [I 48 tratti e le 5 fusioni](Docs/GENOME.md).

@@ -20,3 +20,15 @@ La partita parte dal seed 2026 con un organismo appena nato. Un pilota invia gli
 | 00:52 | Sfida del nido |
 
 La versione aggiornata applica alla membrana il segnale di digestione corretto, mantenendo lo stesso percorso. Il rapporto del pilota è in [route.txt](route.txt). La cadenza impostata per l’esportazione video non misura le prestazioni dell’app.
+
+## L’app su iOS Simulator
+
+[![Emersione](Awakening.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Awakening.mp4)
+
+[Emersione e sfida dell’Alfa · 26,5 secondi](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Awakening.mp4) · [Prima muta · 14,2 secondi](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Metamorfosi.mp4)
+
+Sono riprese dell’app nel simulatore iPhone 14 Pro Max con SwiftUI e rendering Swift su CPU. La [prova](https://github.com/Cindrime/Genesis/actions/runs/50962216613/job/157327150278) usa comandi pilotati e registra con simctl. La prima mutazione parte da una nuova vita, poi un incontro preparato permette di osservare il combattimento. La traversata inizia da un salvataggio di prova all’Apice. Il pilota completa l’emersione, ottiene i tre adattamenti, sconfigge l’Alfa e protegge il nido.
+
+Le registrazioni sono senza audio, ruotate in orizzontale e ridotte a 1560 × 720. Tutti i 265 e 142 fotogrammi acquisiti sono stati mantenuti nell’ordine originale, a 10 fotogrammi al secondo per la visione accelerata. I tempi di registrazione originali erano rispettivamente 75,48 e 34,84 secondi. I video non misurano le prestazioni del telefono né mostrano la resa di RealityKit.
+
+[Rapporti delle dodici tappe](Simulator/steps.txt) · [Schermate](Simulator/) · [Negozio e prove di crescita](../Vivaio/README.md)
