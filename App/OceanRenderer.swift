@@ -62,6 +62,7 @@ final class PoseBatch {
 
 @MainActor
 final class Skin {
+  var province: Province?
   let dna: DNA
   let imprint: Gene?
   let detailed: Bool
@@ -149,6 +150,7 @@ final class OceanRenderer {
   var surf: Plume?
   var wake = Wake()
   let waterColumn = PelagicStage()
+  let provinceStage = ProvinceStage()
   let reef = ReefStage()
   let regalia = RegaliaStage()
   var oceanFloor = ModelEntity()
@@ -378,6 +380,7 @@ final class OceanRenderer {
     defer { batch.finish() }
     if habitat.isEnabled {
       try waterColumn.draw(in: self, world: world, high: high, batch: batch)
+      try provinceStage.draw(self, in: world)
     }
     while windows.count > world.animals.count {
       windows.removeLast()
@@ -395,14 +398,15 @@ final class OceanRenderer {
         continue
       }
       let imprint = i == 0 ? world.imprint : nil
-      let rebuild = (i == 0 && aurora != previousAurora) || skins[i]?.dna != a.dna || skins[i]?.detailed != detailed || skins[i]?.imprint != imprint
+      let rebuild = (i == 0 && aurora != previousAurora) || skins[i]?.dna != a.dna || skins[i]?.detailed != detailed || skins[i]?.imprint != imprint || skins[i]?.province != a.province
       if rebuild {
-        let pigment = imprint?.pigment ?? colors[a.kind.rawValue]
+        let pigment = imprint?.pigment ?? a.province?.pigment ?? colors[a.kind.rawValue]
         var material = try skinMaterial(pigment)
         if i == 0 && aurora { material.custom.value = SIMD4(pigment, 1) }
         let skin = try Skin(a.dna, detailed, material, imprint)
         if i == 0 { previousAurora = aurora }
         // Install the new topology before detaching its predecessor.
+        skin.province = a.province
         root.addChild(skin.model)
         skins[i]?.model.removeFromParent()
         skins[i] = skin

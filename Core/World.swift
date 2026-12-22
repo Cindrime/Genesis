@@ -9,6 +9,7 @@ struct Input {
   var charge = false
 }
 struct World: Codable {
+  var regions: ProvinceLedger?
   var family: FamilyBook?
   var cultures: CultureRecord?
   var defeat: Defeat?
@@ -87,6 +88,7 @@ struct World: Codable {
       if i == 0 || predatorGrip?.index == i { releaseGrip() }
       if i == 0 || heldPrey?.index == i { heldPrey = nil }
       animals[i].play(.death, 1)
+      if i > 0 { mournNative(i, cause) }
       if i > 0 { recordLoss(of: animals[i].kind, cause: cause) }
     } else if impulse.length > 0 {
       animals[i].play(.hit, 0.29)
@@ -105,6 +107,7 @@ struct World: Codable {
     updateAbyss(input.dive, dt, &events)
     if dead { return events + [.hit] }
     updateEcology(dt)
+    tendCoast(dt)
     for i in animals.indices { recover(i, dt) }
     huntTimers(dt)
     if dead { return events + [.hit] }
@@ -151,7 +154,7 @@ struct World: Codable {
       if animals[i].hp <= 0 {
         if i != 0 {
           animals[i].remaining = max(0, animals[i].remaining - dt)
-          if animals[i].remaining <= 0 && mayRepopulate(animals[i].kind) {
+          if animals[i].remaining <= 0 && mayRepopulate(animals[i].kind) && maySettle(i) {
             let spot = point(minimum: 13)
             if (spot - player.pos).length > 7 { reproduce(i, at: spot) }
           }

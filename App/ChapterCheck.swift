@@ -21,6 +21,7 @@
     static func selected() -> (any ChapterCheck.Type)? {
       let args = ProcessInfo.processInfo.arguments
       if args.contains("--chapter-17") { return CovenantCheck.self }
+      if args.contains("--chapter-18") { return ProvinceCheck.self }
       if args.contains("--chapter-11") { return TissueCheck.self }
       if args.contains("--chapter-12") { return OceanCheck.self }
       if args.contains("--chapter-13") { return GeneTreeCheck.self }

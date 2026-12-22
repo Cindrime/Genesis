@@ -136,6 +136,7 @@ struct GeneLab: View {
 enum JournalPage: String, CaseIterable {
   case life = "Stirpe"
   case atlas = "Atlante"
+  case provinces = "Zone"
   case controls = "Comandi"
   case settings = "Opzioni"
 }
@@ -165,6 +166,7 @@ struct DiveJournal: View {
             switch game.journalPage {
             case .life: lineage
             case .atlas: atlas
+            case .provinces: ProvinceMap(world: w)
             case .controls: manual
             case .settings: preferences
             }

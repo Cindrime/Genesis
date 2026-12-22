@@ -143,6 +143,7 @@ extension World {
         } else if !sector.covers(d) { continue }
       }
       if charge > 0 && d.length > 0.01 && (d.unit * aim).sum() < Self.cone(charge) { continue }
+      if i != 0 && shelteredInAmber(b) { continue }
       if b.concealed(from: a) { continue }
       if i != 0 && (a.rank < 2 || a.rank < b.rank || (j != 0 && a.rank == b.rank)) { continue }
       candidates.append((j, d.length))

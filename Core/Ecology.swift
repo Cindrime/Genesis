@@ -189,6 +189,8 @@ extension World {
   // A vacant population slot is occupied by a descendant of a fit survivor of
   // its species. If all are lost or exhausted, a new founder migrates in.
   mutating func reproduce(_ i: Int, at spot: V) {
+    guard maySettle(i) else { return }
+    let birthplace = districtForBirth(i)
     if ecology == nil { ecology = Ecology(seed: seed) }
     let kind = animals[i].kind
     let biome = ocean.biome
@@ -201,7 +203,7 @@ extension World {
     let baseline = kind.genome
     for j in animals.indices where j != i {
       let a = animals[j]
-      guard a.kind == kind, a.hp > 0, a.energy >= 30, let traits = a.temperament, traits.age >= 5
+      guard a.kind == kind, a.hp > 0, a.province == birthplace, a.energy >= 30, let traits = a.temperament, traits.age >= 5
       else { continue }
       let family = frequency[traits.lineage] ?? 1
       // Negative frequency dependence: relatives compete for the same resources.
@@ -216,7 +218,11 @@ extension World {
     }
     if let parent { animals[parent].energy -= 12 }
     let donor = parent.map { animals[$0] }
-    if let newborn = ecology?.offspring(kind: kind, at: spot, parent: donor, biome: biome) {
+    if var newborn = ecology?.offspring(kind: kind, at: spot, parent: donor, biome: biome) {
+      if let birthplace {
+        newborn.settle(birthplace, site: birthplace.nest(i), move: true)
+        regions?[birthplace].births += 1
+      }
       animals[i] = newborn
       ecology?.web?.arrive(newborn, residents: animals)
     }

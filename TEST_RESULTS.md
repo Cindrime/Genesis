@@ -14,7 +14,7 @@
 
 ## 1.4.0 · build 14
 
-210 XCTest Debug e 209 Release superati su Linux. La differenza è la matrice di sedici scene inclusa solo in Debug. Primo [tentativo Apple 1.1](https://github.com/Cindrime/Genesis/actions/runs/50942243380) annullato per capacità ARM dopo 15 minuti. [Nuova prova integrata](https://github.com/Cindrime/Genesis/actions/runs/50944848942) su Mac Intel richiesta per le scene 11–14, il Vivaio e il percorso di prima immersione.
+210 XCTest Debug e 209 Release superati su Linux. La differenza è la matrice di sedici scene inclusa solo in Debug. Primo [tentativo Apple 1.1](https://github.com/Cindrime/Genesis/actions/runs/50942243380) annullato per capacità ARM dopo 15 minuti. [Nuova prova integrata](https://github.com/Cindrime/Genesis/actions/runs/50944848942) su Mac Intel richiesta per le scene 11–14, il Vivaio e il percorso di prima immersione. Su macOS con Xcode 16.4 al commit fc07e4d sono passati gli stessi 210 test Debug e 209 Release. La build iPhoneOS generica senza firma è riuscita. Verificati arm64, versione minima iOS 18, icona, shader e privacy.
 
 ## 1.3.0 · build 13
 

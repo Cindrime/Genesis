@@ -21,6 +21,7 @@ enum Species: Int, Codable, CaseIterable {
   }
 }
 struct Animal: Codable {
+  var province: Province?
   var discharge: Discharge?
   var temperament: Temperament?
   var wounds: Wounds?
@@ -76,6 +77,10 @@ struct Animal: Codable {
 extension World {
   mutating func think(_ i: Int) {
     let a = animals[i]
+    if shelteredInAmber(a) {
+      animals[i].intent = filterPath(i)
+      return
+    }
     var fear: V?
     var hunt: V?
     let nerve = a.temperament?.boldness ?? 0.5
@@ -94,6 +99,7 @@ extension World {
     let reach = pelagicSight(for: a) * (0.9 + nerve * 0.2)
     for j in animals.indices where j != i && animals[j].hp > 0 {
       let b = animals[j]
+      if i != 0 && shelteredInAmber(b) { continue }
       if b.concealed(from: a) { continue }
       let d = b.pos - a.pos
       let dist = d.length * (1 + 0.52 * b.dna[.veil] + (b.dna.genome?.effects.disguise ?? 0))
@@ -121,6 +127,8 @@ extension World {
     {
       animals[i].intent = (a.pos - memory.dangerSite).unit
       animals[i].play(.escape, 0.25)
+    } else if let zone = a.province, (a.pos - zone.center).length > Province.radius - 0.6 {
+      animals[i].intent = (a.home - a.pos).unit
     } else if let hunt, !hungry || hunt.length < 2 || a.kind == .frenzy {
       animals[i].intent = hunt.unit
     } else {
