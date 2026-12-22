@@ -10,7 +10,7 @@ Dopo la modifica alla camera del nido sono passati 289 test Debug e 285 Release 
 
 | Ambito | Esito | Evidenza |
 |---|---|---|
-| Simulatore iOS, logica | 288 test Debug superati in 54 suite, zero errori | [Job](https://github.com/Cindrime/Genesis/actions/runs/50963522089/job/157331508013) e [singoli risultati](Docs/SIMULATOR_TESTS.csv) |
+| Simulatore iOS, logica | 288 test Debug superati in 54 suite, zero errori | [Job](https://github.com/Cindrime/Genesis/actions/runs/50963522089/job/157331508013) e [singoli risultati](Docs/SIMULATOR_TESTS_40aae6a.csv) |
 | App Release, comandi | XCUITest superato. Salvataggio e copia identici dopo la riapertura al passo 479. Sette regioni su sette sopra soglia | [Dieci immagini e misure](Media/Awakening/Journey/README.md) |
 | App Debug, percorso 2.0 | Segnale iniziale e dodici tappe superate. 14 frutti, tre adattamenti, Alfa sconfitto e nido protetto | [Rapporti](Media/Awakening/Simulator/steps.txt) e [filmati](Media/Awakening/README.md) |
 | StoreKitTest locale | Tre colture, ripristino, revoca e 23 di massa confermati in Release | [Dieci schermate](Media/Vivaio/README.md) |
