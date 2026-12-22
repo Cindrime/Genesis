@@ -1,5 +1,11 @@
 # Stato di ripresa · Genesis
 
+## Verifiche Apple · build 20
+
+- Il ramo dedicato contiene il filmato e i documenti. Gli interventi d52b9d9 e fb4019c aggiungono diagnostica e separano l’avvio grafico dalla prova StoreKit. La [tabella delle esecuzioni](Docs/APPLE_CHECKS.md) riporta i collegamenti ai controlli richiesti. Verificare per primo il commit fb4019c.
+- Sul simulatore Intel la build 14 torna alla Home prima dei comandi. La prima verifica dello shop fallisce anch’essa prima di raggiungere il pulsante. L’ultima modifica è passata al controllo sintattico dei sorgenti e alle prove degli strumenti di acquisizione. Il funzionamento nativo resta aperto.
+- Prossimo intervento, leggere gli esiti di Xcode, controllare le tracce di avvio, correggere e ritestare sul simulatore. Il test sul telefono resta rinviato.
+
 ## Replay 2.0 e regressione
 
 La [partita Swift](Media/Awakening/README.md) è riproducibile con Tools/Playback. Superati i controlli estesi su Linux. Le verifiche iOS sono in corso. L’avvio della build 14 su simulatore Intel si interrompe prima dei comandi. Prossimo intervento, aggiungere diagnostica di avvio e riprovare il percorso nativo. Il ramo principale resta invariato.
@@ -89,7 +95,7 @@ Prossimo passo su feature/living-abyss, esaminare le nove pose e integrare la Fa
 8. Il lettore locale 2dbbcb4 ha superato i sedici scenari sintetici. Le esportazioni reali di cadenza rimangono da raccogliere.
 9. La [prova nativa su 4607b38](https://github.com/Cindrime/Genesis/actions/runs/50759912545) ha superato i tre controlli Apple. Sette campioni su sette della prima installazione superano la verifica visiva per la terza volta consecutiva. Il test di recupero ha mantenuto tutte le sedici mutazioni. Nessun fotogramma sotto la soglia nella registrazione integrale di 3.367 immagini e nell’[estratto di 9,6 secondi](Media/Candidate/README.md). I risultati sono riferiti al simulatore.
 
-## Prossimo intervento · Collaudo della candidata
+## Archivio 1.0 · Collaudo della candidata
 
 Ripartire dalla revisione applicativa indicata nei [risultati](TEST_RESULTS.md). Collegare un iPhone 14 Pro Max a un Mac con Xcode e firma locale autorizzata. Selezionare GenesisDevice e il telefono come destinazione. Eseguire il [protocollo fisico](Docs/DEVICE.md). Registrare tempi e difetti, ripetere la regressione e valutare il primo intervento della 1.1 soltanto dopo la convalida della 1.0.
 

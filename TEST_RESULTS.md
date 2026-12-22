@@ -1,8 +1,12 @@
 # Verifiche di Living Abyss
 
+## Avvio e shop
+
+La [tabella delle esecuzioni](Docs/APPLE_CHECKS.md) distingue le verifiche di compilazione da quelle interattive. Nella build 14 il test StoreKitTest è arrivato all’avvio dell’app, che si è chiusa prima del pulsante di accesso allo shop. Acquisto, consegna, ripristino e revoca non sono stati verificati con questo tentativo. Le correzioni di avvio hanno superato la verifica sintattica, cinque scenari di avvio e arresto del registratore e un controllo sintetico di estrazione dei soli dati di arresto.
+
 ## Prove di regressione e video · 2.0
 
-- La regressione estesa di 054ada6 su Linux ha superato le verifiche di apertura, spedizioni, continuità a dieci minuti, geometria e innesti. Il campione comprende 128 aperture e 108 percorsi con tre strategie. I risultati attestano gli invarianti del test. Non implicano che ogni partita sia vinta.
+- La regressione estesa di 054ada6 su Linux ha superato le verifiche di apertura, spedizioni, continuità a dieci minuti, geometria e innesti. Il campione comprende 128 aperture e 108 percorsi con tre strategie. 36 percorsi su 36 hanno raggiunto Apice, 35 su 36 sono tornati alla Culla e 34 su 36 sono sopravvissuti per dieci minuti. Gli ultimi due confronti sono esperimenti separati. I risultati attestano gli invarianti del test. Non implicano che ogni partita sia vinta.
 - [Replay Core](Media/Awakening/README.md) dal seed 2026 con 9 gradi, 4 innesti e 20 catture. Confermati 1.896 fotogrammi, H.264 yuv420p 1280 × 720, 63,2 secondi, traccia AAC stereo e indice MP4 in testa. Decodifica completa senza errori, picco −2,6 dB, nessun intervallo nero sopra 150 ms. Controllati riproduzione, ricerca temporale, link MP4, documenti e calcolatore con Chromium a 430 × 932, 932 × 430 e 375 × 667.
 - Prova 50944848942 su Intel, build 14. La compilazione Debug del simulatore ha avuto successo. I capitoli 11, 12 e 14 non hanno prodotto il primo segnale. La registrazione di XCUITest mostra il ritorno alla schermata Home e manca menu-new. Prova di avvio fallita. La causa non è identificata dalla sola registrazione. Nessuna di queste immagini è stata usata per il filmato Core.
 
