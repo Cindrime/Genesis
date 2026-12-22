@@ -13,7 +13,7 @@
       guard let index = args.firstIndex(of: "--native-control"), args.indices.contains(index + 1)
       else { return nil }
       let value = args[index + 1]
-      let cases = ["empty", "basic", "unlit", "custom", "skin", "lean", "drift", "flat",
+      let cases = ["portrait", "empty", "basic", "unlit", "custom", "skin", "lean", "drift", "flat",
                    "spring", "plume", "paired", "menu", "sea", "noBlit", "noDrift", "both"]
       return cases.contains(value) ? value : nil
     }
@@ -31,6 +31,15 @@
       record("view")
       view.environment.background = .color(UIColor(red: 0.01, green: 0.05, blue: 0.12, alpha: 1))
       if mode != "basic" { view.renderOptions.insert(.disableMotionBlur) }
+      if mode == "portrait" {
+        Task { @MainActor in
+          do {
+            try await NativePortrait.capture(view)
+            record("finished")
+          } catch { record("error \(error)") }
+        }
+        return view
+      }
       if mode == "lean" {
         view.renderOptions.insert(.disableHDR)
         view.renderOptions.insert(.disableDepthOfField)

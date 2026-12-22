@@ -39,6 +39,10 @@ fi
 xcodebuild -project Genesis.xcodeproj -scheme Genesis -configuration Debug \
   "${extra[@]}" -destination "id=$phone" -derivedDataPath "$PWD/DerivedData" CODE_SIGNING_ALLOWED=NO build
 xcrun simctl bootstatus "$phone" -b
+if [[ "${1:-}" == --portrait ]]; then
+  bash Tools/Release/portrait.sh "$phone"
+  exit 0
+fi
 # A Metal test gets its own process. Even an unavailable device or a
 # failure before readback must not suppress the normal ARView attempt.
 if [[ "${GENESIS_METAL_CHECK:-0}" == 1 ]]; then
