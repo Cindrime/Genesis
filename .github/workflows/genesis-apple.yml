@@ -181,8 +181,9 @@ jobs:
     if: contains(github.event.head_commit.message, '[compact]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
-        part: ${{ fromJSON(contains(github.event.head_commit.message, '[chapter]') && '["awakening"]' || contains(github.event.head_commit.message, '[early]') && '["early"]' || contains(github.event.head_commit.message, '[late]') && '["late"]' || '["early","late","awakening"]') }}
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[isolate]') && '["14","19","12","13","15","18"]' || contains(github.event.head_commit.message, '[chapter]') && '["awakening"]' || contains(github.event.head_commit.message, '[early]') && '["early"]' || contains(github.event.head_commit.message, '[late]') && '["late"]' || '["early","late","awakening"]') }}
     env:
       GENESIS_COMPACT: "1"
       GENESIS_RUNTIME: "18.6"
@@ -194,7 +195,12 @@ jobs:
         with:
           persist-credentials: false
       - timeout-minutes: 60
-        run: bash Tools/simulator.sh ${{ matrix.part == 'awakening' && '--chapter-20' || '--suite' }}
+        run: |
+          case "$GENESIS_PART" in
+            1[1-9]) bash Tools/simulator.sh "--chapter-$GENESIS_PART" ;;
+            awakening) bash Tools/simulator.sh --chapter-20 ;;
+            *) bash Tools/simulator.sh --suite ;;
+          esac
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         timeout-minutes: 10
