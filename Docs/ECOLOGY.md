@@ -1,5 +1,7 @@
 # Ecologia e discendenza
 
+Dalla versione 1.5, [Rete trofica](FOOD_WEB.md) aggiorna i tempi di ripopolamento, i legami tra specie e le risposte adattative della versione 0.5 descritta qui sotto.
+
 Il numero di posti nell'habitat rimane fisso per limitare il carico di simulazione. Dopo una morte, quando il corpo scompare e il punto di rientro è lontano dal giocatore, nasce un discendente della stessa specie. In assenza di un genitore idoneo arriva un nuovo fondatore. Una specie può quindi perdere una stirpe locale, mentre il relativo archetipo rimane presente.
 
 ## Comportamento

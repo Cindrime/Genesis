@@ -273,6 +273,8 @@ struct DiveJournal: View {
   }
   private var atlas: some View {
     VStack(alignment: .leading, spacing: 12) {
+      FoodWebPanel(survey: w.foodWebSurvey)
+      Divider()
       PopulationPanel(snapshot: Census(w))
       Divider()
       heading("Fauna osservata · \(w.discoveries.count) / \(Species.allCases.count-1)")

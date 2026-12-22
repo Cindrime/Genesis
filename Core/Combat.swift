@@ -173,7 +173,7 @@ extension World {
       var power = i == 0 ? a.dna.power : Float(3 + a.rank * 2)
       if i == 0 && a.dna.pair(.veil, .antenna) && !threats { power *= 1.35 }
       power *= a.biteForce
-      witnessAttack(j, by: i)
+      witnessAttack(j, by: i, charge: charge)
       let canGrip = a.workingTendrils >= 0.16
       let direction = d.length > 0.001 ? d.unit : aim
       let impulse: Float = canGrip ? traits.attraction : 3
@@ -198,7 +198,7 @@ extension World {
           heldPrey = GripLock(index: j, behind: sin(a.yaw) * d.x + cos(a.yaw) * d.y > 0)
         }
         wounds.tether = traits.tether
-        if volt > 0 { wounds.stun = traits.stun }
+        if volt > 0 { wounds.stun = traits.stun * b.shockFactor }
         if a.dna[.thorn] > 0 { wounds.poison = 1.8 }
         animals[j].wounds = wounds
       }
@@ -224,7 +224,8 @@ extension World {
         (animals[j].pos - p).length < traits.arcRange
       {
         witnessAttack(j, by: 0)
-        hurt(j, (volt * 12 + traits.arcPower * a.conduction) * animals[j].shockFactor, (animals[j].pos - p).unit)
+        hurt(j, (volt * 12 + traits.arcPower * a.conduction) * animals[j].shockFactor, (animals[j].pos - p).unit,
+          cause: .attack(.genesis))
         if animals[j].hp <= 0 {
           kills += 1
           animals[0].ingest()

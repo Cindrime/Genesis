@@ -30,7 +30,7 @@ extension World {
     let margin = Self.ventRadius + 0.25
     var best = pelagicSight(for: player)
     var candidate: SeedGuide?
-    for seed in food {
+    for seed in activeFood {
       let offset = seed - start
       let length = offset.length
       guard length < best, length > 0.001 else { continue }

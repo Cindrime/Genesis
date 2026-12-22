@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## 1.5.0 · build 15 · Rete trofica
+
+Apri l’Atlante in pausa per seguire le diete e i ritorni dei migranti. L’abbondanza di erbivori riduce la scorta di semi. Le popolazioni sottoposte agli stessi attacchi favoriscono difese adatte. [Guida alla rete trofica](Docs/FOOD_WEB.md).
+
 ## 1.4.0 · build 14 · Caccia e lesioni
 
 Conserva la mira mentre carichi il morso. Distingui il bersaglio dal cono e schiva di lato per uscire dal corridoio d’imboscata. Le lesioni interessano occhi, mandibole, pinne e difese. I semi aiutano a trattare veleno e febbre. [Guida alla caccia](Docs/Hunt.md).

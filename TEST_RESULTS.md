@@ -1,5 +1,9 @@
 # Verifiche di Living Abyss
 
+## 1.5.0 · build 15
+
+220 XCTest Debug e 219 Release superati su Linux. Parsing dei sorgenti Swift con destinazione simulatore Intel riuscito. Resta da controllare la prova Apple del capitolo 15.
+
 ## 1.4.0 · build 14
 
 210 XCTest Debug e 209 Release superati su Linux. La differenza è la matrice di sedici scene inclusa solo in Debug. Primo [tentativo Apple 1.1](https://github.com/Cindrime/Genesis/actions/runs/50942243380) annullato per capacità ARM dopo 15 minuti. [Nuova prova integrata](https://github.com/Cindrime/Genesis/actions/runs/50944848942) su Mac Intel richiesta per le scene 11–14, il Vivaio e il percorso di prima immersione.

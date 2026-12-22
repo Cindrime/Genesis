@@ -85,6 +85,7 @@ struct World: Codable {
       if i == 0 || predatorGrip?.index == i { releaseGrip() }
       if i == 0 || heldPrey?.index == i { heldPrey = nil }
       animals[i].play(.death, 1)
+      if i > 0 { recordLoss(of: animals[i].kind, cause: cause) }
     } else if impulse.length > 0 {
       animals[i].play(.hit, 0.29)
     }
@@ -142,7 +143,7 @@ struct World: Codable {
       if animals[i].hp <= 0 {
         if i != 0 {
           animals[i].remaining = max(0, animals[i].remaining - dt)
-          if animals[i].remaining <= 0 {
+          if animals[i].remaining <= 0 && mayRepopulate(animals[i].kind) {
             let spot = point(minimum: 13)
             if (spot - player.pos).length > 7 { reproduce(i, at: spot) }
           }
@@ -173,14 +174,14 @@ struct World: Codable {
       }
       guard animals[i].hp > 0 else { continue }
       if i == 0 || (tick + i) % 9 == 0,
-        let f = food.firstIndex(where: {
+        let f = activeFood.firstIndex(where: {
           ($0 - a.pos).length < a.size * 0.78 + 0.26 + (i == 0 ? traits.harvest : 0)
             && (i == 0 || !shelter || !Self.germinalSeeds.contains($0))
         })
       {
         let spot = point()
         food[f] = spot
-        animals[i].energy = min(100, animals[i].energy + (i == 0 ? traits.seedPower : 18))
+        animals[i].energy = min(100, animals[i].energy + (i == 0 ? seedEnergy : ambientSeedEnergy))
         animals[i].ingest()
         animals[i].cleanse()
         animals[i].play(.feed, 0.31)

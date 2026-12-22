@@ -208,14 +208,15 @@ extension World {
       layer.spray = max(0, layer.spray - dt)
       if layer.spray <= 0 && !food.isEmpty {
         // Redistribute remote nutrients only. No food appears under the player.
-        let point = Int(giant.age * 20) % food.count
-        if let source = food.indices.first(where: {
-          (food[($0 + point) % food.count] - player.pos).length > 8
+        let supply = activeFood.count
+        let point = Int(giant.age * 20) % supply
+        if let source = activeFood.indices.first(where: {
+          (food[($0 + point) % supply] - player.pos).length > 8
         }) {
           let theta = Float(layer.sporeIndex) * 2.399963
           let target = (pos + V(cos(theta), sin(theta)) * radius).limited(21.8)
           if (target - player.pos).length > 1 {
-            food[(source + point) % food.count] = target
+            food[(source + point) % supply] = target
           }
           layer.sporeIndex = (layer.sporeIndex + 1) % 4096
         }

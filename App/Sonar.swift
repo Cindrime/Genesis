@@ -22,7 +22,7 @@ struct Sonar: View {
           Path(ellipseIn: CGRect(x: radius - r, y: radius - r, width: 2 * r, height: 2 * r)),
           with: .color(.mint.opacity(0.36)))
       }
-      for p in world.food { mark(p, .green, 1.3) }
+      for p in world.activeFood { mark(p, .green, 1.3) }
       for p in World.vents {
         mark(p, .red.opacity(0.46), radius * CGFloat(World.ventRadius) / CGFloat(reach))
       }

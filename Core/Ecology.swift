@@ -7,6 +7,7 @@ struct Temperament: Codable {
   var boldness: Float
   var curiosity: Float
   var insulation: Float = 0
+  var sidestep: Bool?
   var age: Float = 0
   var dangerSite = V.zero
   var fearRemaining: Float = 0
@@ -37,11 +38,13 @@ struct Ecology: Codable {
   private var stream: UInt64
   private(set) var births = 0
   private(set) var founders = 0
+  var web: FoodWeb?
   var shockPressure: Float = 0
   var chasePressure: Float = 0
 
   var valid: Bool {
     (0...100_000_000).contains(births) && (0...100_000_000).contains(founders)
+      && (web?.valid ?? true)
       && (0...1).contains(shockPressure) && (0...1).contains(chasePressure)
   }
 
@@ -53,6 +56,7 @@ struct Ecology: Codable {
   }
 
   mutating func dissipate(_ dt: Float) {
+    web?.advance(dt)
     shockPressure = max(0, shockPressure - dt * 0.014)
     chasePressure = max(0, chasePressure - dt * 0.014)
   }
@@ -91,10 +95,19 @@ struct Ecology: Codable {
     // A species has two accessory slots. A new adaptation can displace an old one.
     let adaptive: [Gene] = [.fin, .veil, .antenna, .shell]
     let choice: Gene?
-    if shockPressure > 0.35 && draw() < shockPressure {
+    let local = web?[kind].pressure
+    // Until the first new event, earlier saves retain their shared pressure.
+    let shock = local.map { $0.dominant == .pulse ? $0.pulse : 0 } ?? shockPressure
+    let chase = local.map { $0.dominant == .bite ? $0.bite : 0 } ?? chasePressure
+    let feint = local?.lunge ?? 0
+    traits.sidestep = ancestry.sidestep
+    if local?.dominant == .lunge && (feint >= 0.75 || draw() < feint) {
+      choice = .fin
+      traits.sidestep = true
+    } else if shock > 0.35 && (shock >= 0.75 || draw() < shock) {
       choice = .shell
       traits.insulation = min(0.7, traits.insulation + 0.35)
-    } else if chasePressure > 0.35 && draw() < chasePressure {
+    } else if chase > 0.35 && (chase >= 0.75 || draw() < chase) {
       let preferred: Gene = draw() < 0.65 ? .fin : .veil
       choice = child.dna[preferred] < 2 ? preferred : (preferred == .fin ? .veil : .fin)
     } else if let local = biome.favoredTrait, child.dna[local] < 2 && draw() < 0.12 {
@@ -115,6 +128,7 @@ struct Ecology: Codable {
       if child.dna.total < baseline.total + 2 { child.dna.ranks[gene.rawValue] += 1 }
     }
     traits.insulation = min(traits.insulation, child.dna[.shell] * 0.35)
+    if child.dna[.fin] == 0 { traits.sidestep = nil }
     child.temperament = traits
     child.energy = 72
     return child
@@ -145,18 +159,20 @@ extension World {
   mutating func updateEcology(_ dt: Float) {
     if ecology == nil { ecology = Ecology(seed: seed) }
     ecology?.dissipate(dt)
+    ecology?.web?.balance(&food, near: animals[0].pos, dt: dt)
     for i in animals.indices where i > 0 && animals[i].hp > 0 {
       if animals[i].temperament == nil { animals[i].temperament = ecology?.founder() }
       animals[i].temperament?.age += dt
       let remaining = animals[i].temperament?.fearRemaining ?? 0
       if remaining > 0 { animals[i].temperament?.fearRemaining = max(0, remaining - dt) }
-      let metabolism = 1.15 + animals[i].vel.length * 0.44
+      let hunger = ecology?.web?.hunger(of: animals[i].kind) ?? 0
+      let metabolism = 1.15 + animals[i].vel.length * 0.44 + 1.6 * hunger
       animals[i].energy = max(0, animals[i].energy - dt * metabolism)
       if animals[i].energy == 0 { hurt(i, dt * 2, .zero) }
     }
   }
 
-  mutating func witnessAttack(_ victim: Int, by attacker: Int) {
+  mutating func witnessAttack(_ victim: Int, by attacker: Int, charge: Float = 0) {
     guard victim != 0 else { return }
     if ecology == nil { ecology = Ecology(seed: seed) }
     if animals[victim].temperament == nil { animals[victim].temperament = ecology?.founder() }
@@ -165,8 +181,9 @@ extension World {
     animals[victim].temperament?.dangerSite = site
     animals[victim].temperament?.fearRemaining = 2.8 - nerve * 1.6
     guard attacker == 0 else { return }
-    let electric = player.dna[.volt] > 0
+    let electric = player.voltage > 0
     ecology?.observe(electric: electric)
+    recordTactic(charge >= 0.65 ? .lunge : (electric ? .pulse : .bite), against: animals[victim].kind)
   }
 
   // A vacant population slot is occupied by a descendant of a fit survivor of
@@ -190,7 +207,8 @@ extension World {
       // Negative frequency dependence: relatives compete for the same resources.
       let rarity: Float = 0.22 / Float(family)
       let match = biome.favoredTrait.map { (a.dna[$0] - baseline[$0]) * 0.03 } ?? 0
-      let score = a.fitness + rarity + match
+      let adaptation = ecology?.web?[kind].pressure.advantage(a) ?? 0
+      let score = a.fitness + rarity + match + adaptation
       if score > best {
         best = score
         parent = j
@@ -200,6 +218,7 @@ extension World {
     let donor = parent.map { animals[$0] }
     if let newborn = ecology?.offspring(kind: kind, at: spot, parent: donor, biome: biome) {
       animals[i] = newborn
+      ecology?.web?.arrive(newborn, residents: animals)
     }
   }
 }

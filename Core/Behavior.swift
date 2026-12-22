@@ -80,9 +80,18 @@ extension World {
     var hunt: V?
     let nerve = a.temperament?.boldness ?? 0.5
     let curiosity = a.temperament?.curiosity ?? 0.5
-    let hungry = a.energy < 38
+    if let flank = sidestep(of: a) {
+      animals[i].intent = flank
+      animals[i].boost = 0.21
+      animals[i].rest = 1.8
+      animals[i].energy -= 6
+      animals[i].play(.escape, 0.24)
+      return
+    }
+    let hungry = a.energy < 38 + 18 * (ecology?.web?.hunger(of: a.kind) ?? 0)
+    var bestMeal = Float.infinity
     var danger = 4 + (0.5 - nerve) * 1.5
-    var reach = pelagicSight(for: a) * (0.9 + nerve * 0.2)
+    let reach = pelagicSight(for: a) * (0.9 + nerve * 0.2)
     for j in animals.indices where j != i && animals[j].hp > 0 {
       let b = animals[j]
       if b.concealed(from: a) { continue }
@@ -93,8 +102,12 @@ extension World {
         danger = dist
       }
       if a.rank >= 2 && (b.rank < a.rank || (j == 0 && b.rank == a.rank)) && dist < reach {
-        hunt = d
-        reach = dist
+        // Compare prey after testing visibility. A preference cannot extend sight.
+        let cost = dist * (a.kind.staple == b.kind ? 0.68 : 1)
+        if cost < bestMeal {
+          hunt = d
+          bestMeal = cost
+        }
       }
     }
     if a.kind == .warden && (a.home - a.pos).length > 4 {
@@ -114,7 +127,7 @@ extension World {
       // Siphons and very hungry hunters scan farther for food and break pursuit.
       var foodDistance = (hungry ? 8 : 5) + a.dna[.antenna]
       var target: V?
-      for p in food {
+      for p in activeFood {
         let d = p - a.pos
         let distance = d.length
         if distance < foodDistance {

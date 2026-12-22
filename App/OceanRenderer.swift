@@ -372,7 +372,7 @@ final class OceanRenderer {
     for (i, a) in world.animals.enumerated() {
       let distance = (a.pos - hero.pos).length
       let plan = windows[i].advance(
-        player: i == 0, visible: !show && distance <= sight + 0.7,
+        player: i == 0, visible: !show && (a.hp > 0 || a.remaining > 0) && distance <= sight + 0.7,
         distance: distance, high: high, dt: dt)
       guard case .display(let detailed, let refresh) = plan else {
         if plan == .hide { skins[i]?.model.isEnabled = false }
@@ -447,7 +447,7 @@ final class OceanRenderer {
     shock.position = wave.position
     shock.scale = wave.scale
     if !show {
-      for p in world.food where (p - hero.pos).length < sight {
+      for p in world.activeFood where (p - hero.pos).length < sight {
         seeds?.add([p.x, 0.125 * sin(time + p.x), p.y], 0.37)
       }
     }

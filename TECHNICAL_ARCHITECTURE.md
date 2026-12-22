@@ -1,5 +1,9 @@
 # Architettura
 
+## Rete trofica · 1.5.0
+
+FoodWeb registra pressione di selezione, disponibilità e cause di perdita. Il prefisso activeFood è condiviso da ricerca, consumo, sonar e rendering. FoodWebSurvey prepara il censimento per l’interfaccia.
+
 ## Caccia e lesioni · 1.4.0
 
 Hunt, Trauma e HuntSignals separano presa, lesioni, strategie di attacco e segnali visivi. HuntTrial è compilato solo in Debug per condividere tra XCTest e simulatore sedici scenari di gioco.
