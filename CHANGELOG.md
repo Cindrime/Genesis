@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## 1.1.0 · build 11 · Corpi vivi
+
+La membrana respira e il pasto si sposta verso il nucleo. I colpi laterali possono accorciare un tentacolo e lasciare cicatrici. La ricrescita consuma energia e si arresta a 22. In Fotocamera il pannello Fisiologia mostra sforzo, digestione e stato degli arti. I dati restano fuori dallo scatto.
+
 ## 1.0.0 candidata · build 10
 
 - Il menu attende la comparsa della creatura. Dopo un’attesa prolungata permette di riprovare o proseguire.

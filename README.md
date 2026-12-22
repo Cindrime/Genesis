@@ -1,6 +1,6 @@
 # Genesis — Living Abyss
 
-**1.0.0 candidata · build 10** · iPhone in orizzontale · iOS 18+ · offline
+**1.1.0 · build 11** · iPhone in orizzontale · iOS 18+ · offline
 
 ## Prima immersione e recupero
 

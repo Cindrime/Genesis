@@ -1,6 +1,10 @@
-# Verifiche di Living Abyss · candidata 1.0.0, build 10
+# Verifiche di Living Abyss
 
-## Risultati riproducibili
+## 1.1.0 · build 11
+
+169 XCTest superati su Linux in Debug e Release. La prima verifica della rotazione è stata corretta per tollerare un errore in virgola mobile inferiore a 0,0001. Superate aperture, spedizioni, continuità, matrice geometrica e innesti in Tools/regression.sh. [Controllo Apple](https://github.com/Cindrime/Genesis/actions/runs/50942243380) richiesto, immagini ancora da verificare.
+
+## 1.0.0 candidata · build 10
 
 - Linux x86_64, Swift 6.1.2, e macOS con Xcode 16.4. Superati 154 XCTest sia in Debug sia in Release su ciascuna piattaforma. Incluse 576 sequenze dei quattro comandi mantenuti, annullamenti, pausa, perdita di uscita audio, protezione dei salvataggi e ordine delle scritture.
 - La build Release per iOS generico senza firma ha superato la verifica del pacchetto. Destinazione iPhone, iOS 18, due orientamenti orizzontali, icona, default.metallib, manifesto privacy e assenza dei marcatori di test cercati.

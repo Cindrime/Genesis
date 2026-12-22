@@ -1,8 +1,14 @@
 # Stato di ripresa · Genesis
 
-**Versione di lavoro** 1.0.0 candidata, build 10. Ramo `feature/living-abyss` di Cindrime/Genesis. Il ramo principale resta a 15c021f. Nessun tag né distribuzione.
+## 1.1.0 · build 11 · Corpi vivi
 
-## Ultimo ciclo · Preparazione al collaudo fisico
+169 XCTest superati su Linux in Debug e Release. La prima verifica della rotazione è stata corretta per tollerare un errore in virgola mobile inferiore a 0,0001. Superate aperture, spedizioni, continuità, matrice geometrica e innesti in Tools/regression.sh. [Controllo Apple](https://github.com/Cindrime/Genesis/actions/runs/50942243380) richiesto, immagini ancora da verificare.
+
+Prossimo passo su feature/living-abyss, esaminare le nove pose e integrare la Faglia. Il telefono fisico è rinviato per tutta la serie.
+
+**Archivio** 1.0.0 candidata, build 10. Ramo `feature/living-abyss` di Cindrime/Genesis. Il ramo principale resta a 15c021f. Nessun tag né distribuzione.
+
+## Ciclo 1.0 · Preparazione al collaudo fisico
 
 - La revisione applicativa rimane 4607b38. Il commit 1bcb8c6 aggiunge GenesisDevice, che usa Release per Run e Profile e disabilita LLDB. La [prova Apple](https://github.com/Cindrime/Genesis/actions/runs/50762898900) ha compilato il pacchetto generico senza firma e verificato piattaforma iPhoneOS, codice arm64 e iOS minimo 18.0. Superati i 154 test in Debug e Release su macOS e Linux. Il controllo e36ae12 su dieci alterazioni dello schema è passato su Linux.
 - Il collaudo fisico resta aperto. Il sistema di lavoro è Linux, senza un iPhone associato a Xcode. Non sono disponibili misure di Instruments. Il ramo non introduce modifiche al gioco dopo la prova della muta riportata sotto.

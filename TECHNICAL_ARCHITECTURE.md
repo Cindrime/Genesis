@@ -1,5 +1,9 @@
 # Architettura
 
+## Corpi vivi · 1.1.0
+
+Physiology opzionale conserva fino a cinque cicatrici e le perdite laterali. ArmContact limita la compenetrazione delle braccia localmente, senza modificare gli impulsi fra i corpi. UV1 trasmette i segnali a Lagoon. ChapterCheck coordina prove solo in Debug su simulatore.
+
 Il target iPhone include le cartelle sincronizzate Core e App. SwiftPM compila separatamente Core e i test XCTest. Gli strumenti CLI sono esclusi dall'app.
 
 - World applica gli input a passi fissi di 1/60 s e produce eventi. Il generatore congruenziale a 64 bit appartiene alla partita. Behavior distribuisce le decisioni dei 32 agenti su dodici passi e le opportunità di attacco su sei. Le collisioni sono a coppie, con impulso e inerzia. Prima di ampliare la popolazione misurare il costo quadratico.

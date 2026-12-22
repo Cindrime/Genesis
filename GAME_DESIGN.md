@@ -1,5 +1,9 @@
 # Identità biologica
 
+## Corpi vivi · 1.1.0
+
+La membrana respira e il pasto si sposta verso il nucleo. I colpi laterali possono accorciare un tentacolo e lasciare cicatrici. La ricrescita consuma energia e si arresta a 22. In Fotocamera il pannello Fisiologia mostra sforzo, digestione e stato degli arti. I dati restano fuori dallo scatto.
+
 La partita avviene in una vasca circolare di raggio 22. Le frecce permettono di scendere fino a 200 m in cinque biomi. La comunità nuota su un piano condiviso alla quota selezionata. Il bordo luminoso delimita l'habitat. Cinque sorgenti infliggono 12 danni al secondo prima della mitigazione. Le correnti spostano anche chi resta fermo.
 
 ## Primi secondi

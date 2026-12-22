@@ -1,6 +1,6 @@
 # Roadmap persistente
 
-La versione di lavoro è la candidata 1.0.0, build 10. Il collaudo fisico è ancora aperto. Il ramo feature/living-abyss integra anche parti delle fasi successive per poter testare il ciclo completo. I numeri indicano obiettivi di verifica. Nessun tag 1.x o 2.0 è stato assegnato.
+Dal ciclo 1.1 il collaudo fisico è rinviato. Per ogni tappa registrare test Swift, build, prove sul simulatore e difetti aperti. Le versioni indicano obiettivi di sviluppo. Per gli esiti consultare [il registro](PROGRESS.md).
 
 | Fase | Evidenza | Controllo ancora aperto |
 |---|---|---|
@@ -15,19 +15,20 @@ La versione di lavoro è la candidata 1.0.0, build 10. Il collaudo fisico è anc
 | 0.9 · Prestazioni | [2.610 pose identiche](Tools/PoseCheck/README.md), [680 confronti di memoria geometrica](Tools/Budget/README.md) e [rapporto locale](Docs/CADENCE.md) | Instruments, consumo e stabilità sui due profili |
 | 1.0 · Convalida | [Build GenesisDevice arm64 senza firma, prove di riavvio, integrità e comandi in Release](TEST_RESULTS.md) | [Prove su iPhone 14 Pro Max](Docs/DEVICE.md) e ripetizione della regressione dopo le correzioni |
 
-## Dopo la convalida 1.0
+## Verso Awakening
 
-A ogni passaggio ripetere una partita comparabile, raccogliere un problema misurabile, scegliere l'intervento e riportare i risultati confrontabili in TEST_RESULTS.md. Le ipotesi seguenti sono priorità da rivedere sui dati, non versioni già realizzate.
+| Tappa | Obiettivo | Verifica prevista |
+|---|---|---|
+| 1.1 | Respiro, digerente, cicatrici, rigenerazione, tentacoli | Confrontare ferita, ricrescita e contatti |
+| 1.2 | Canyon, grotte, giganti, migrazioni e tempeste | Attraversare la volta, misurare energia, luce e spinta |
+| Officina | Shop StoreKit 2, livree e due minigiochi di crescita | Accesso gratuito, vantaggio limitato, acquisto locale, ripristino e revoca |
+| 1.3 | Oltre 50 mutazioni e cinque sinergie | Confrontare corpo e abilità fra rami |
+| 1.4 | Danno locale, presa, veleno, infezioni e imboscate | Schivare e contrastare gli attacchi |
+| 1.5 | Adattamento e catena alimentare | Riprodurre la pressione sulle popolazioni |
+| 1.6 | Nido, uova, eredità, albero 3D | Giocare un discendente e ricaricare |
+| 1.7 | Boss, organi vulnerabili e innesti | Affrontare i titani e osservare la ricompensa |
+| 1.8 | Territori persistenti, eventi, endemismi ed estinzioni | Confrontare censimento e stato ripristinato |
+| 1.9 | Cinema, camera, audio dinamico e foto | Provare menu, eventi e scatti |
+| 2.0 | Risalita, polmoni, scheletro, arti, flora, fauna e due lune | Giocare il passaggio a terra, ripetere la regressione e registrare il gameplay |
 
-- **1.1** Controlli e accessibilità in base ai problemi emersi nel primo ciclo su telefono.
-- **1.2** Riequilibrio delle strategie e dei tempi di progressione sulle stesse partite campione.
-- **1.3** Interazioni fisiche e contatto delle appendici durante la caccia.
-- **1.4** Diversificazione degli habitat e comportamento degli stormi.
-- **1.5** Variabilità ereditaria e persistenza delle stirpi.
-- **1.6** Espansione dei percorsi evolutivi e delle combinazioni anatomiche.
-- **1.7** Territorio, migrazioni e titani.
-- **1.8** Fotografia e presentazione del ciclo vitale.
-- **1.9** Test estesi di compatibilità, migrazione, consumo e stabilità termica.
-- **2.0** Sintesi delle modifiche convalidate. Ripetere tutti i test, confrontare con 1.0 e registrare il risultato reale.
-
-Nessuna pubblicazione sullo store, distribuzione, spesa o integrazione in main.
+Nessuna spesa, pubblicazione, distribuzione o integrazione in main.
