@@ -468,7 +468,10 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
         magnification: magnification, guidance: guidance
       )
       #if DEBUG && targetEnvironment(simulator)
-        LaunchTrace.report("First pose submitted")
+        if let count = renderer?.frame {
+          if count == 1 { LaunchTrace.report("First pose submitted") }
+          if count == 2 || count == 10 || count == 30 { LaunchTrace.report("Pose \(count) submitted") }
+        }
       #endif
       if screen == .menu, launch == .warming, let view {
         light.check(view, now: display.timestamp) { [weak self] lit in

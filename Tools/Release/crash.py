@@ -4,12 +4,16 @@ import json
 import sys
 
 files = sorted(Path(sys.argv[1]).glob('Genesis-*.ips'), key=lambda p:p.stat().st_mtime)
-for report in files[-2:]:
+pid = sys.argv[2] if len(sys.argv) > 2 else ""
+found = False
+for report in reversed(files if pid else files[-2:]):
     try:
         log = json.loads(report.read_text().split('\n',1)[1])
     except (ValueError, IndexError, OSError):
         continue
     if log.get('procName') != 'Genesis': continue
+    if pid and str(log.get("pid")) != pid: continue
+    found = True
     print('Exception', log.get('exception',{}).get('type'),log.get('exception',{}).get('signal'))
     end = log.get('termination',{})
     print('Termination',end.get('namespace'),end.get('code'))
@@ -19,5 +23,6 @@ for report in files[-2:]:
         index=frame.get('imageIndex',-1)
         name=images[index].get('name') if 0<=index<len(images) else '?'
         print(name, str(frame.get('symbol',''))[:180], frame.get('imageOffset'))
-if not files:
+    if pid: break
+if not found:
     print('No host crash report for Genesis')

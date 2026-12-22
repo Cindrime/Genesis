@@ -5,9 +5,8 @@ cd "$(dirname "$0")/../.."
 work=$(mktemp -d)
 out="$PWD/DerivedData/Checks/Journey"
 mkdir -p "$out"
-runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys
-allR=[r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and "iOS-" in r["identifier"] and int(r["version"].split(".")[0])>=18]
-print(max(allR,key=lambda r:tuple(map(int,r["version"].split("."))))["identifier"])')
+runtime=$(xcrun simctl list runtimes -j | python3 Tools/Release/runtime.py)
+echo "Using $runtime"
 phone=$(xcrun simctl create GenesisQA com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max "$runtime")
 trap 'xcrun simctl shutdown "$phone" || true; xcrun simctl delete "$phone"' EXIT
 xcrun simctl boot "$phone"

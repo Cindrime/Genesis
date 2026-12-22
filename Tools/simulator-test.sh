@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 mkdir -p "$work/Tools/Release" "$work/bin"
 cp Tools/{simulator,record}.sh "$work/Tools/"
-cp Tools/Release/crash.py "$work/Tools/Release/"
+cp Tools/Release/{runtime,crash}.py "$work/Tools/Release/"
 cd "$work"
 export PATH="$work/bin:$PATH"
 cat > bin/xcodebuild <<'BASH'
@@ -58,7 +58,19 @@ esac
 BASH
 chmod +x bin/*
 unset GENESIS_CONTROLS GENESIS_PART GENESIS_REFERENCE GENESIS_METAL_CHECK GENESIS_RUNTIME
-for SCENARIO in ok fault missing single early late; do
+! echo '{"runtimes":[]}' | python3 Tools/Release/runtime.py >runtime.txt 2>&1
+grep -q 'No installed' runtime.txt
+! xcrun simctl list runtimes -j | GENESIS_RUNTIME=19.0 python3 Tools/Release/runtime.py >runtime.txt 2>&1
+grep -q 'Unavailable' runtime.txt
+mkdir Reports
+for n in 123 456 789; do
+  printf '{}\n{"procName":"Genesis","pid":%d,"exception":{"signal":"SIG%d"}}\n' "$n" "$n" > "Reports/Genesis-$n.ips"
+done
+python3 Tools/Release/crash.py Reports 123 > report.txt
+grep -q SIG123 report.txt
+! grep -Eq 'SIG456|SIG789' report.txt
+python3 Tools/Release/crash.py Reports 111 | grep -q 'No host crash report'
+for SCENARIO in ok fault missing single early late native; do
   export SCENARIO
   mkdir "$SCENARIO"
   cp -R Tools "$SCENARIO/"
@@ -69,6 +81,7 @@ for SCENARIO in ok fault missing single early late; do
     if [[ "$SCENARIO" == early || "$SCENARIO" == late ]]; then
       export GENESIS_REFERENCE=1 GENESIS_PART="$SCENARIO"
     fi
+    if [[ "$SCENARIO" == native ]]; then export GENESIS_PART=late; fi
     if [[ "$SCENARIO" == early ]]; then export GENESIS_RUNTIME=18.5; fi
     status=0
     bash Tools/simulator.sh "$mode" >log 2>&1 || status=$?
@@ -81,7 +94,7 @@ for SCENARIO in ok fault missing single early late; do
       missing) [[ "$status" != 0 && "$(grep -c ^install calls)" == 1 && -s DerivedData/Run-20/failure.txt ]] ;;
       early) [[ "$status" == 0 && "$(grep -c ^install calls)" == 5 ]]
           for n in {11..15}; do test -s "DerivedData/Run-$n/test$n.report"; done ;;
-      late) [[ "$status" == 0 && "$(grep -c ^install calls)" == 4 ]]
+      late|native) [[ "$status" == 0 && "$(grep -c ^install calls)" == 4 ]]
           for n in {16..19}; do test -s "DerivedData/Run-$n/test$n.report"; done ;;
       single) [[ "$status" == 0 && -s DerivedData/Checks/test11.report ]] ;;
     esac

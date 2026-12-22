@@ -4,17 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source Tools/record.sh
 mkdir -p DerivedData/Checks
-runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys
-allR=[r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and "iOS-" in r["identifier"] and int(r["version"].split(".")[0])>=18]
-order=sorted(allR,key=lambda r:tuple(map(int,r["version"].split("."))))
-print("Installed iOS runtimes:",[r["version"] for r in order],file=sys.stderr)
-requested=sys.argv[1]
-if requested in ("earliest","latest"):
-    print(order[0 if requested=="earliest" else -1]["identifier"])
-else:
-    exact=next((r for r in order if r["version"]==requested),None)
-    if not exact: sys.exit("Unavailable iOS runtime "+requested)
-    print(exact["identifier"])' "${GENESIS_RUNTIME:-latest}")
+runtime=$(xcrun simctl list runtimes -j | python3 Tools/Release/runtime.py)
 echo "Using $runtime"
 phone=$(xcrun simctl create GenesisQA com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max "$runtime")
 finish_simulation() {
@@ -31,7 +21,7 @@ finish_simulation() {
     done
     if [[ $result != 0 && "${suite:-0}" == 0 ]]; then
       xcrun simctl io "$phone" screenshot DerivedData/Checks/interruption.png
-      python3 Tools/Release/crash.py "$HOME/Library/Logs/DiagnosticReports" > DerivedData/Checks/termination.txt
+      python3 Tools/Release/crash.py "$HOME/Library/Logs/DiagnosticReports" "$(cat DerivedData/Checks/launch.pid 2>/dev/null || true)" > DerivedData/Checks/termination.txt
       cat DerivedData/Checks/termination.txt
     fi
   fi
@@ -141,7 +131,9 @@ PY
 fi
 if [[ "${1:-}" =~ ^--chapter-[0-9][0-9]$ ]]; then
   docs="$container/Documents"
-  xcrun simctl launch "$phone" "$app" --genesis-check "$1"
+  launch=$(xcrun simctl launch "$phone" "$app" --genesis-check "$1")
+  echo "$launch"
+  echo "${launch##* }" > DerivedData/Checks/launch.pid
   for ((n=0;n<150;n++)); do
     if [[ -s "$docs/failure.txt" ]]; then cat "$docs/failure.txt"; exit 1; fi
     if [[ -s "$docs/chapter.txt" ]]; then break; fi
@@ -282,14 +274,12 @@ fi
 suite=1
 result=0
 chapters=(20 11 12 13 14 15 16 17 18 19)
-if [[ "${GENESIS_REFERENCE:-0}" == 1 ]]; then
-  case "${GENESIS_PART:-all}" in
-    early) chapters=(11 12 13 14 15) ;;
-    late) chapters=(16 17 18 19) ;;
-    all) ;;
-    *) exit 2 ;;
-  esac
-fi
+case "${GENESIS_PART:-all}" in
+  early) chapters=(11 12 13 14 15) ;;
+  late) chapters=(16 17 18 19) ;;
+  all) ;;
+  *) exit 2 ;;
+esac
 for chapter in "${chapters[@]}"; do
   echo "Starting chapter $chapter"
   : > "$runPath"
@@ -309,7 +299,7 @@ for chapter in "${chapters[@]}"; do
   if [[ "$status" != 0 ]]; then
     result=1
     xcrun simctl io "$phone" screenshot DerivedData/Checks/interruption.png || true
-    python3 Tools/Release/crash.py "$HOME/Library/Logs/DiagnosticReports" > DerivedData/Checks/termination.txt
+    python3 Tools/Release/crash.py "$HOME/Library/Logs/DiagnosticReports" "$(cat DerivedData/Checks/launch.pid 2>/dev/null || true)" > DerivedData/Checks/termination.txt
     cat DerivedData/Checks/termination.txt
   fi
   mv DerivedData/Checks "DerivedData/Run-$chapter"

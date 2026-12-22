@@ -13,7 +13,7 @@ if [[ "${GENESIS_CONTROLS:-0}" == 2 ]]; then
 fi
 for mode in "${modes[@]}"; do
   echo "Control $mode"
-  if xcrun simctl launch "$phone" "$bundle" --native-control "$mode"; then
+  if launch=$(xcrun simctl launch "$phone" "$bundle" --native-control "$mode"); then
     for ((n=0;n<24;n++)); do
       if [[ -s "$data/Documents/$mode.jpg" ]]; then break; fi
       sleep 1
@@ -28,7 +28,7 @@ for mode in "${modes[@]}"; do
       echo "$mode produced snapshot"
     else
       echo "$mode produced no snapshot"
-      python3 Tools/Release/crash.py "$HOME/Library/Logs/DiagnosticReports" > "$out/$mode-termination.txt"
+      python3 Tools/Release/crash.py "$HOME/Library/Logs/DiagnosticReports" "${launch##* }" > "$out/$mode-termination.txt"
     fi
     xcrun simctl terminate "$phone" "$bundle" || true
   fi

@@ -31,9 +31,15 @@ import UIKit
     next = now + 0.6
     busy = true
     let token = ticket
+    #if DEBUG && targetEnvironment(simulator)
+      LaunchTrace.report("First snapshot requested")
+    #endif
     view.snapshot(saveToHDR: false) { [weak self] image in
       Task { @MainActor in
         guard let self, self.ticket == token else { return }
+        #if DEBUG && targetEnvironment(simulator)
+          LaunchTrace.report("First snapshot callback")
+        #endif
         self.busy = false
         guard let source = image?.cgImage else { return }
         let w = FirstLight.width, h = FirstLight.height
