@@ -1,5 +1,11 @@
 # Registro delle modifiche
 
+## 2.0.0 candidata · ripresa nativa
+
+- [Dalla cellula all’Apice](Media/Awakening/Portrait/README.md), nove mutazioni in RealityKit e Metal sul simulatore iOS 18.6. Camera del filmato corretta per lasciare spazio alle appendici lunghe di Predominio.
+- Preparazione della posa prima dell’ancoraggio alla scena. Creazione delle colonie differita e aggiornamento dei colori solo al cambio di parametri.
+- Confronto degli shader su iOS 18.5 e 18.6, acquisizioni isolate, prove con risoluzione ridotta e identificazione del processo di ogni acquisizione. Aggiunto un controllo per le immagini ripetute, vuote o tagliate.
+
 ## Verifica della candidata 2.0.0
 
 Pubblicati nel ramo di sviluppo [i confronti delle immagini e 87 rapporti](Media/Awakening/Chapters/README.md), la [prova delle cure](Media/Vivaio/Recupero/README.md), i [289 risultati sul simulatore](Docs/SIMULATOR_TESTS.csv) e le [spedizioni ripetibili](Docs/Regression20/README.md). Provati su simulatore l’acquisto in attesa, il cambio della scheda, il recupero di salute, energia e arti, la persistenza e il rimborso della livrea. La verifica del rendering RealityKit resta aperta.

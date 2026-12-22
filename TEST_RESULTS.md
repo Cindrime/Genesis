@@ -1,5 +1,11 @@
 # Verifiche di Living Abyss
 
+## Verifica grafica sul simulatore · 2.0.0 candidata
+
+- [Filmato della cellula](Media/Awakening/Portrait/README.md) superato dopo una correzione. La prima serie aveva 122 fotogrammi sul bordo. La ripetizione ha 352 pose, nove mutazioni e quattro fasi. Zero immagini sul bordo e zero duplicati in entrambe le verifiche prima e dopo la codifica. Il controllo dei vertici è attivo su tutte le pose. La scena è isolata.
+- [Prove Metal](Docs/Metal/README.md) superate per 30 campioni su iOS 18.5 e 18.6. La scena completa ha superato tre passaggi su 18.6 in b9f789a. Le altre esecuzioni hanno incontrato arresti in CoreRE o limiti di tempo. Vedi il [registro dettagliato](Docs/APPLE_CHECKS.md).
+- [Build c5af52d](https://github.com/Cindrime/Genesis/actions/runs/50995014208/job/157434297294) con Xcode 16.4, iPhoneOS arm64 Release senza firma, controllo del pacchetto e Debug simulatore superati. 289 test Debug e 285 Release su macOS. Stessi risultati su Linux prima dell’aggiornamento della vista. Sette scenari di orchestrazione e cinque di registrazione su Linux. Riproduzione dei quattro filmati, salto temporale, minigiochi e 35 immagini verificati nel lettore mobile con Chromium, a 430 × 932, 932 × 430 e 375 × 667.
+
 ## Riepilogo dopo le correzioni · 2.0.0 candidata
 
 | Ambito | Esito e provenienza |
@@ -9,7 +15,7 @@
 | Capitoli nel simulatore con grafica diagnostica | [53 tappe iniziali e 34 finali](Media/Awakening/Chapters/README.md) superate nelle ripetizioni e [12 tappe di Awakening](Media/Awakening/Simulator/steps.txt) nel percorso 2.0. Gli esiti sono cumulativi. Le due registrazioni iOS derivano dal percorso 2.0 |
 | Vivaio nel simulatore | [Tre colture ed Eco](Media/Vivaio/README.md), [Corrente gratuita e Aurora](Media/Vivaio/Corrente/README.md), [autorizzazione e recupero](Media/Vivaio/Recupero/README.md) superati. Solo transazioni locali |
 | Regressione estesa su Linux | [Sei registri CSV](Docs/Regression20/README.md), 128 aperture, tre serie di 36 spedizioni, 157.464 pose, 47.385 mute e 21.534 pose di innesti |
-| Ancora da verificare | Rendering RealityKit e Metal in esecuzione. Arresto in CoreRE su Intel e [annullamento per indisponibilità dei runner ARM](Docs/APPLE_CHECKS.md). L’iPhone fisico è rinviato. Nessun dato di prestazioni su dispositivo o acquisto reale |
+| Ancora da verificare | Regressione completa con RealityKit e Metal. Arresti intermittenti in CoreRE su Intel e [annullamento per indisponibilità dei runner ARM](Docs/APPLE_CHECKS.md). L’iPhone fisico è rinviato. Nessun dato di prestazioni su dispositivo o acquisto reale |
 
 Il primo gruppo di acquisizioni ha evidenziato un errore di selezione del test e due inquadrature da migliorare. Le immagini del Vivaio hanno rivelato una conferma mostrata sulla scheda sbagliata. Le evidenze prima delle correzioni seguono per tracciabilità.
 

@@ -1,5 +1,13 @@
 # Architettura
 
+## Prima posa e prove sul simulatore
+
+OceanRenderer prepara la gerarchia prima di ancorarla alla scena. L’aggiunta avviene soltanto dopo la prima composizione riuscita, quando anche il blocco differito di PoseBatch ha inviato i trasferimenti. La vista in attesa è un riferimento debole. Il fondale mantiene il proprio colore. Le 62 colonie compaiono alla prima immersione. Un confronto dei quattro valori del materiale evita di riassegnare parametri invariati.
+
+Sui simulatori Debug ci sono tre controlli distinti. NativeControl isola materiali e geometrie in singoli lanci. NativePortrait aspetta la lettura di una posa prima di cambiare quella successiva. In una normale sessione dei capitoli, GENESIS_COMPACT=1 riduce le due dimensioni della vista RealityKit a un terzo e la ingrandisce sotto il livello SwiftUI. Usa il codice di rendering ordinario. Il rapporto e l’interfaccia restano quelli del telefono. L’opzione si applica solo alla cattura dei capitoli e non entra nel prodotto iPhoneOS. È indipendente da GENESIS_REFERENCE, che seleziona la rappresentazione Swift su CPU.
+
+Gli script della sessione e delle prove touch usano [lo stesso selettore](Tools/Release/runtime.py) per GENESIS_RUNTIME. Le tracce delle pose 1, 2, 10 e 30 e della richiesta e risposta di ARView.snapshot permettono di distinguere i passaggi. Quando simctl restituisce il PID, le nuove acquisizioni cercano il rapporto di quel processo. Il [protocollo di ripresa dell’organismo](Media/Awakening/Portrait/README.md) conserva i CSV delle pose e dei margini.
+
 ## Diagnostica dei capitoli e dose assimilata
 
 Su iOS Simulator con GENESIS_REFERENCE, ReferenceView produce un’immagine da 640 × 296. Ogni capitolo mantiene la stessa preparazione di gioco della prova RealityKit. Le asserzioni di scena dipendono dal renderer. La camera del nido usa BroodMesh.gallery e un campo visivo verticale di 49°. La diagnosi Swift legge i vertici di Anatomy, le traiettorie, le posizioni degli organi e le transizioni degli schermi. Le prove ordinarie continuano a verificare ModelEntity, materiali e uniformi. Il confronto delle immagini non sostituisce il controllo GPU.

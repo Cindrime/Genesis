@@ -1,5 +1,13 @@
 # Stato di ripresa · Genesis
 
+## Ripresa 3D · candidata 2.0.0, build 20
+
+Ultimo intervento completato, [nove mutazioni catturate con RealityKit](Media/Awakening/Portrait/README.md) su iOS 18.6. Corretta la distanza della camera del filmato. Tutti i 352 fotogrammi sono distinti e contenuti nell’inquadratura. [Controlli Metal](Docs/Metal/README.md) e [registro delle prove Apple](Docs/APPLE_CHECKS.md). Il lettore mobile ha superato la verifica con i quattro video.
+
+Prossimo compito, raccogliere le [prove dei capitoli con la vista 3D ridotta](https://github.com/Cindrime/Genesis/actions/runs/50995014208) e confrontare le schermate. Resta aperta la stabilità della scena RealityKit completa. Su iOS 18.5 si sono verificati anche arresti interni all’audio CoreRE. Su 18.6 la scena ha raggiunto il laboratorio in una prova precedente al riordino della prima posa. Il test fisico è rinviato.
+
+Le sezioni successive sono uno storico di lavorazione.
+
 ## Diagnosi grafica · 2.0.0 candidata, build 20
 
 Ultimo intervento, verifica separata del materiale Metal sul simulatore iOS 18.5. Superati [30 campioni](Docs/Metal/README.md). La vista RealityKit si apre su questo runtime. La scena si arresta in CoreRE dopo l’invio della prima posa. I test della build e la lettura delle immagini nel portale restano superati. L’ultimo tentativo macOS ARM è stato annullato da GitHub per mancanza di capacità.

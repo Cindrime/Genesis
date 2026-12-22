@@ -12,9 +12,9 @@ Due registrazioni accelerate senza audio, con interfaccia SwiftUI, rendering dia
 
 [Nove capitoli e confronto delle inquadrature](Media/Awakening/Chapters/README.md) · [Cure con le biomasse](Media/Vivaio/Recupero/README.md) · [Corrente e Aurora](Media/Vivaio/Corrente/README.md) · [289 test nel simulatore](Docs/SIMULATOR_TESTS.csv)
 
-[Prima cellula in RealityKit](Docs/Metal/skin.jpg) · [Come sono state acquisite le immagini e i campioni Metal](Docs/Metal/README.md)
+[Guarda le nove mutazioni in RealityKit](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Portrait.mp4) · [Ripresa e controllo dei bordi](Media/Awakening/Portrait/README.md) · [Prima cellula in RealityKit](Docs/Metal/skin.jpg) · [Come sono state acquisite le immagini e i campioni Metal](Docs/Metal/README.md)
 
-La cellula di origine è stata acquisita su iOS 18.6 in una scena isolata del simulatore. Nella build 6e9db85 il processo della scena completa si arresta dopo l’invio della prima posa.
+La sequenza di 22 secondi mostra un organismo isolato nel simulatore iOS 18.6. Il gioco completo usa anche fondali, luci, particelle, IA, interfaccia e trasferimenti di geometrie che richiedono verifiche separate.
 
 ## Come giocare
 

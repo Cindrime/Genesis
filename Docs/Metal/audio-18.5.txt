@@ -1,0 +1,24 @@
+Exception EXC_BAD_INSTRUCTION SIGILL
+Termination SIGNAL 4
+CoreFoundation -[__NSCFCharacterSet encodeWithCoder:] 414849
+libSTS-N.dylib STS_N_SetPropertyByLabel(OpaqueFigSTS*, __CFString const*, __CFString const*, void const*) 38482
+CoreRE re::AudioManager::applyReverbParametersToScene(unsigned long long) 4808549
+CoreRE re::AudioManager::setSystemListenerID(unsigned long long) 4817758
+CoreRE re::ecs2::ListenerSystem::update(re::ecs2::Scene*, re::ecs2::System::UpdateContext) const 8116253
+CoreRE re::internal::Callable<re::ecs2::ECSManager::configurePhaseECSSystems(re::Scheduler::ScheduleDescriptor&, re::ecs2::ECSSystemGroup, unsigned long)::$_0, void (float)>::operator()(f 9614318
+CoreRE re::Scheduler::executePhase(unsigned long) 15048655
+CoreRE re::Engine::executePhase(re::FramePhase) 1717890
+CoreRE re::Engine::timeDidChange(re::SimulationTimer*, re::SimulationTimerEventArgs const&) 1763992
+CoreRE re::Event<re::SimulationTimer, re::SimulationTimerEventArgs const&>::raise(re::SimulationTimer*, re::SimulationTimerEventArgs const&) 15056593
+CoreRE re::VariableStepTimer::onClockDidChange(re::SimulationClock*, re::SimulationClockEventArgs const&) 15056390
+CoreRE re::Event<re::SimulationClock, re::SimulationClockEventArgs const&>::raise(re::SimulationClock*, re::SimulationClockEventArgs const&) 15052546
+CoreRE re::DisplayLinkClock::update() 15054313
+QuartzCore CA::Display::DisplayLinkItem::dispatch_(CA::SignPost::Interval<(CA::SignPost::CAEventCode)835322056>&) 107725
+QuartzCore CA::Display::DisplayLink::dispatch_items(unsigned long long, unsigned long long, unsigned long long) 90151
+QuartzCore CA::Display::DisplayLink::dispatch_deferred_display_links(unsigned int) 119434
+UIKitCore _UIUpdateSequenceRun 4781783
+UIKitCore schedulerStepScheduledMainSection 18864373
+UIKitCore runloopSourceCallback 18860591
+CoreFoundation __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ 602404
+CoreFoundation __CFRunLoopDoSource0 602214
+CoreFoundation __CFRunLoopDoSources0 600143

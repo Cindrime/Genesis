@@ -36,6 +36,12 @@ Le versioni nel ramo di sviluppo indicano il contenuto della build. L’esito de
 | 20 | [4ad4273](https://github.com/Cindrime/Genesis/actions/runs/50977569131) | [30 campioni Metal](Metal/README.md) superati. iOS 18.5 arriva alla prima posa, poi SIGSEGV in CoreRE. Nessun runner ARM assegnato. macOS e Linux, 289 test Debug e 285 Release superati. Xcode ha compilato entrambe le piattaforme |
 | 20 | [90414a9](https://github.com/Cindrime/Genesis/actions/runs/50981080553) | Compilazione fallita su iOS 18.5 e 18.6 per l’opacità intera della scena di controllo. Corretta in 6e9db85 |
 | 20 | [6e9db85](https://github.com/Cindrime/Genesis/actions/runs/50982589037) | macOS 289 Debug e 285 Release. Verifica dei due target superata. [Sei immagini isolate e 30 campioni Metal su iOS 18.6](Metal/README.md). SIGSEGV avviando il gioco. Su iOS 18.5 confermata la prima luce del menu e avviata la registrazione. Esaurito il tempo prima della verifica di spawn20 e durante il successivo caricamento delle immagini. |
+| 20 | [b9f789a](https://github.com/Cindrime/Genesis/actions/runs/50986682925) | 18.5 ha restituito la [corolla statica](Metal/corolla.jpg). Su 18.6 nove scatti isolati segnalati nel log. Confermati spawn20, forage20 e lab20 con RealityKit, poi scadenza del tempo. Caricamento di 18.6 interrotto, nessun giudizio sulle immagini mancanti |
+| 20 | [42ded92](https://github.com/Cindrime/Genesis/actions/runs/50987314687) | Verifica ARM annullata prima del test. La compilazione successiva include le stesse modifiche |
+| 20 | [f5c3d15](https://github.com/Cindrime/Genesis/actions/runs/50987631672) | 289 Debug, 285 Release, build simulatore e iPhoneOS superate. 352 scatti in RealityKit. Inquadratura insufficiente dopo il quinto grado |
+| 20 | [60617e7](https://github.com/Cindrime/Genesis/actions/runs/50990508018) | 289 Debug, 285 Release e build superate. Su iOS 18.5 dopo Scene built, [SIGILL nel percorso di riverbero di CoreRE](Metal/audio-18.5.txt). Nessun fotogramma verificato |
+| 20 | [1beb385](https://github.com/Cindrime/Genesis/actions/runs/50993873986) | [Ripresa corretta](../Media/Awakening/Portrait/README.md). 352 su 352, controllo di proiezione e contenuto superato |
+| 20 | [c5af52d](https://github.com/Cindrime/Genesis/actions/runs/50995014208) | Compilazione simulatore e telefono, 289 Debug e 285 Release e pacchetto senza strumenti diagnostici superati |
 
 ## Difetti individuati con le acquisizioni
 
@@ -60,4 +66,4 @@ La [traccia di avvio in Debug](https://github.com/Cindrime/Genesis/actions/runs/
 
 ## Criteri aperti
 
-Sulla configurazione ordinaria RealityKit e Metal occorre ancora verificare la prima luce, il multitocco, le immagini dei dieci capitoli, lo scatto con ARView.snapshot e il passaggio fra mare e terra. La suite SwiftPM copre la logica dei capitoli, inclusi il ritorno in acqua e i salvataggi. Le registrazioni Swift su CPU non verificano gli shader Metal. Prima di eventuali acquisti reali servono una decisione commerciale e una sessione sandbox Apple autorizzata. La prova della batteria, la temperatura e la misurazione dei fotogrammi richiedono il dispositivo.
+Sulla configurazione ordinaria RealityKit e Metal occorre ancora verificare la ripetibilità della prima luce, il multitocco, le immagini dei dieci capitoli, lo scatto con ARView.snapshot e il passaggio fra mare e terra. La suite SwiftPM copre la logica dei capitoli, inclusi il ritorno in acqua e i salvataggi. Le registrazioni Swift su CPU non verificano gli shader Metal. Prima di eventuali acquisti reali servono una decisione commerciale e una sessione sandbox Apple autorizzata. La prova della batteria, la temperatura e la misurazione dei fotogrammi richiedono il dispositivo.

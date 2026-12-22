@@ -1,5 +1,7 @@
 # Awakening · una vita intera
 
+[Nove mutazioni in RealityKit e Metal · 22 secondi](Portrait/README.md)
+
 [![Il primo mattino](FullCycle.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/FullCycle.mp4)
 
 [Apri l’MP4 con audio](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/FullCycle.mp4) · [Ascolta il montaggio stereo dell’idrofono](Hydrophone.m4a)
