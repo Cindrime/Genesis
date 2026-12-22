@@ -288,8 +288,15 @@ final class ReferenceFrame {
       col += V3(1, 0.84, 0.13) * bio
     } else if organ == 1 {
       col += V3(0.8, 0.27, 0.09) * bio
-    } else if organ == 0 {
-      col += V3(0.98, 0.60, 0.12) * bio * (1 - rim) * 0.66
+    } else if organ == 0 && bio > 0 {
+      // Anatomy sends -1 for an empty mantle. The bolus moves the signal
+      // towards zero, while a scar moves it above one in absolute value.
+      let aperture = 1 - smooth(0.18, 0.78, flank)
+      col += V3(0.66, 0.72, 0.10) * (sat(1 - bio) * aperture)
+      let scar = smooth(1.04, 1.48, bio)
+      let stitch = 0.5 + 0.5 * cos(76 * axis + 44 * t)
+      let callus = mix([0.40, 0.13, 0.20], [1, 0.69, 0.39], sat(0.12 + 0.38 * stitch + 0.56 * scar))
+      col = mix(col, callus, scar)
     }
     return col
   }
