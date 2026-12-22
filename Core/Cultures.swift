@@ -1,0 +1,121 @@
+import Foundation
+
+/// A cultivar is a permanent entitlement. The save records only what this
+/// organism has assimilated, never proof of payment.
+enum Culture: Int, CaseIterable, Codable {
+  case amber, azure, coral
+  var name: String { ["Ambra", "Azzurra", "Corallina"][rawValue] }
+  var sku: String { "it.cindrime.genesis.culture." + ["amber", "azure", "coral"][rawValue] }
+  var mass: Int { self == .amber ? 6 : 4 }
+  var energy: Int { self == .azure ? 32 : 0 }
+  var health: Int { self == .coral ? 18 : 0 }
+  var extra: String {
+    switch self {
+    case .amber: return " · resa massima"
+    case .azure: return " · +32 energia"
+    case .coral: return " · +18 salute e ricrescita del 25%"
+    }
+  }
+  func yields(boosted: Bool) -> Int { mass + (boosted ? mass / 2 : 0) }
+}
+
+struct CultureRecord: Codable {
+  var starter: Set<Culture> = []
+  var lastWin: Int?
+  func valid(at tick: Int) -> Bool { lastWin.map { (0...tick).contains($0) } ?? true }
+}
+
+/// Two self-contained puzzles, generated independently of the food chain.
+/// No timers. Quitting discards only this attempt, never inventory or money.
+struct Incubator {
+  enum Mode { case echo, current }
+  enum Phase { case study, play, lost, won, paid }
+  let mode: Mode
+  let culture: Culture
+  let sequence: [Int]
+  private(set) var progress = 0
+  private(set) var cells: Int
+  private(set) var phase: Phase
+
+  // Cross-linked membrane. Every starting pattern is made from the solved
+  // state by a reversible sequence of at most six legal taps.
+  static func mask(_ i: Int) -> Int {
+    var m = 1 << i
+    if i % 3 != 0 { m |= 1 << (i-1) }
+    if i % 3 != 2 { m |= 1 << (i+1) }
+    return m | (1 << ((i+3) % 6))
+  }
+
+  init(_ mode: Mode, _ culture: Culture, seed: UInt64) {
+    self.mode = mode
+    self.culture = culture
+    var x = seed
+    sequence = (0..<5).map { _ in
+      x = x &* 6364136223846793005 &+ 1442695040888963407
+      return Int(x >> 62)
+    }
+    var start = 63
+    for i in 0..<6 where ((x >> i) & 1) == 1 { start ^= Self.mask(i) }
+    cells = start == 63 ? 63 ^ Self.mask(0) ^ Self.mask(4) : start
+    phase = mode == .echo ? .study : .play
+  }
+  mutating func begin() { if phase == .study { phase = .play } }
+  mutating func tap(_ i: Int) {
+    guard phase == .play else { return }
+    switch mode {
+    case .echo:
+      guard (0..<4).contains(i) else { return }
+      guard sequence[progress] == i else { phase = .lost; return }
+      progress += 1
+      if progress == sequence.count { phase = .won }
+    case .current:
+      guard (0..<6).contains(i) else { return }
+      cells ^= Self.mask(i)
+      progress += 1
+      if cells == 63 { phase = .won }
+      else if progress == 8 { phase = .lost }
+    }
+  }
+
+  mutating func settle(_ world: inout World, owned: Set<Culture>) -> Int? {
+    guard phase == .won, world.incubationWait == 0,
+      let granted = world.harvest(culture, starter: false, owned: owned) else { return nil }
+    phase = .paid
+    return granted
+  }
+}
+
+extension World {
+  /// No wall-clock changes, ads or purchases can skip this swim.
+  var incubationWait: Int {
+    guard let last = cultures?.lastWin else { return 0 }
+    return max(0, 25 - (tick - last) / 60)
+  }
+  mutating func firstDose(_ c: Culture, owned: Set<Culture>) -> Int? {
+    harvest(c, starter: true, owned: owned)
+  }
+  fileprivate mutating func harvest(_ c: Culture, starter: Bool, owned: Set<Culture>) -> Int? {
+    guard !dead, !player.transforming else { return nil }
+    var log = cultures ?? CultureRecord()
+    if starter {
+      guard owned.contains(c), log.starter.insert(c).inserted else { return nil }
+    } else {
+      log.lastWin = tick
+    }
+    let amount = c.yields(boosted: !starter && owned.contains(c))
+    guard mass <= 100_000_000 - amount else { return nil }
+    mass += amount
+    animals[0].ingest()
+    if c == .azure { animals[0].energy = min(100, player.energy + Float(c.energy)) }
+    if c == .coral {
+      animals[0].hp = min(100, player.hp + Float(c.health))
+      if var p = player.physiology {
+        p.leftLoss = max(0, p.leftLoss - 0.25)
+        p.rightLoss = max(0, p.rightLoss - 0.25)
+        animals[0].physiology = p
+      }
+    }
+    cultures = log
+    return amount
+  }
+}

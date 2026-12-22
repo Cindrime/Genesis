@@ -9,6 +9,7 @@ struct Input {
   var charge = false
 }
 struct World: Codable {
+  var cultures: CultureRecord?
   var defeat: Defeat?
   var homecoming: Homecoming?
   var storedCharge: Float?

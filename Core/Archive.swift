@@ -24,6 +24,7 @@ extension World {
       animals.dropFirst().allSatisfy({ $0.kind != .genesis }),
       food.count <= 500, food.allSatisfy({ $0.length <= 22.01 }),
       (0...1_000_000_000).contains(tick), (0...20_000_000).contains(clock),
+      cultures?.valid(at: tick) ?? true,
       (0...100_000_000).contains(mass), (0...100_000_000).contains(kills),
       (0...1).contains(chargeLevel), history.count <= 16,
       discoveries.count == Set(discoveries).count, !discoveries.contains(.genesis),
