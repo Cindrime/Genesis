@@ -1,5 +1,9 @@
 # Architettura
 
+## Albero dei tratti · 1.3.0
+
+Genome ricostruisce da una sequenza di innesti validata i tratti attivi, le statistiche e le cinque sinergie. GeneticShapes genera tessuti distinti. La proiezione conserva la partita e la linea ancestrale segue l’ordine degli innesti.
+
 ## Vivaio · 1.2.1
 
 NurseryStore usa StoreKit 2 e accetta solo transazioni verificate del catalogo. Il salvataggio della vita registra il prelievo, il tempo di nuoto e la ricompensa insieme. Il catalogo di prova resta nel target UI. I pagamenti reali sono disabilitati.

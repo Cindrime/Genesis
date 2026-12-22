@@ -1,5 +1,9 @@
 # Identità biologica
 
+## Albero dei tratti · 1.3.0
+
+Ogni famiglia di base apre due rami alternativi da tre tratti. Scegli un ramo per famiglia. I livelli richiedono uno, tre e cinque gradi di base. Il terzo richiede anche il secondo grado della famiglia. Specializza elettricità e tentacoli per le fruste, carapace e spine per la corazza a risonanza, velo e antenne per il predatore invisibile, riparazione e tentacoli per la raccolta autonoma, pinne ed elettricità per lo scatto potenziato.
+
 ## Vivaio · 1.2.1
 
 In Pausa apri Biomasse. Puoi coltivare Ambra, Azzurra e Corallina con Eco o Corrente. Una coltura permanente opzionale dà la prima dose e aumenta la resa della propria varietà del 50%. Nel menu puoi anche provare la livrea Aurora. [Regole e prezzi simulati](Docs/VIVAIO.md).

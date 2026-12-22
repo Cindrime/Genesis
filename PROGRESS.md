@@ -1,5 +1,11 @@
 # Stato di ripresa · Genesis
 
+## 1.3.0 · build 13 · Albero dei tratti
+
+199 XCTest Linux superati in Debug e Release, inclusi i 15 nuovi test di genetica. [Prova Apple](https://github.com/Cindrime/Genesis/actions/runs/50944567633) richiesta per otto scene e la verifica dei 48 innesti.
+
+Controllare le pose e l’anteprima su simulatore. Integrare il combattimento direzionale.
+
 ## 1.2.1 · build 12 · Vivaio
 
 184 XCTest Linux superati sia in Debug sia in Release. Testate 512 generazioni del rompicapo, la mancata duplicazione e la parità di accesso ad Apice. Le prove StoreKitTest e visive richiedono ancora un runner Apple.
