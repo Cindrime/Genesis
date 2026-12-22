@@ -102,7 +102,11 @@
               try (stages.joined(separator: "\n") + "\n").write(
                 to: folder.appending(path: "chapter.txt"), atomically: true, encoding: .utf8)
             } else {
-              let report = try chapter.verify(stage, game)
+              #if GENESIS_REFERENCE
+                let report = "renderer=SwiftCPU " + (try chapter.verify(stage, game))
+              #else
+                let report = try chapter.verify(stage, game)
+              #endif
               try report.write(to: folder.appending(path: stage + ".report"),
                                atomically: true, encoding: .utf8)
             }

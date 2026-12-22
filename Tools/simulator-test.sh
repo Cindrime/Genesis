@@ -54,7 +54,8 @@ signal.pause()' "$6" ;;
 esac
 BASH
 chmod +x bin/*
-for SCENARIO in ok fault missing single; do
+unset GENESIS_PART GENESIS_REFERENCE
+for SCENARIO in ok fault missing single early late; do
   export SCENARIO
   mkdir "$SCENARIO"
   cp -R Tools "$SCENARIO/"
@@ -62,6 +63,9 @@ for SCENARIO in ok fault missing single; do
     cd "$SCENARIO"
     mode=--suite
     if [[ "$SCENARIO" == single ]]; then mode=--chapter-11; fi
+    if [[ "$SCENARIO" == early || "$SCENARIO" == late ]]; then
+      export GENESIS_REFERENCE=1 GENESIS_PART="$SCENARIO"
+    fi
     status=0
     bash Tools/simulator.sh "$mode" >log 2>&1 || status=$?
     [[ "$(grep -c ^build calls)" == 1 && "$(grep -c ^delete calls)" == 1 ]]
@@ -71,6 +75,10 @@ for SCENARIO in ok fault missing single; do
           for n in {11..19}; do test -s "DerivedData/Run-$n/test$n.report"; done ;;
       fault) [[ "$status" != 0 && -s DerivedData/Run-15/interruption.png && -s DerivedData/Run-19/test19.report ]] ;;
       missing) [[ "$status" != 0 && "$(grep -c ^install calls)" == 1 && -s DerivedData/Run-20/failure.txt ]] ;;
+      early) [[ "$status" == 0 && "$(grep -c ^install calls)" == 5 ]]
+          for n in {11..15}; do test -s "DerivedData/Run-$n/test$n.report"; done ;;
+      late) [[ "$status" == 0 && "$(grep -c ^install calls)" == 4 ]]
+          for n in {16..19}; do test -s "DerivedData/Run-$n/test$n.report"; done ;;
       single) [[ "$status" == 0 && -s DerivedData/Checks/test11.report ]] ;;
     esac
     echo "Orchestration fixture passed — $SCENARIO"

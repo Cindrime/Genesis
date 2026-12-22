@@ -42,7 +42,9 @@
       game.world = run
       game.start(fresh: false)
       game.high = stage != "blanched"
-      game.sceneForCheck?.lastScreen = nil
+      #if !GENESIS_REFERENCE
+        game.sceneForCheck?.lastScreen = nil
+      #endif
     }
 
     static func verify(_ stage: String, _ game: Game) throws -> String {
@@ -54,15 +56,28 @@
           local.phase == .extinct, local.losses == 2, local.lastCause == .attack(.genesis)
         else { throw Failure.journal }
       } else {
-        guard let r = game.sceneForCheck, r.skins[0]?.model.isEnabled == true,
-          r.provinceStage.displayed(.amber) == local.phase else { throw Failure.scene }
+        #if GENESIS_REFERENCE
+          let r = game.reference.scene
+          let center = r.image.lens.screen(v3(Province.amber.center, -0.83))
+          guard game.reference.hasBody, !game.reference.land, r.lastClock == w.clock,
+            center.z > 0, center.x >= 0, center.x < Float(r.image.w),
+            center.y >= 0, center.y < Float(r.image.h) else { throw Failure.scene }
+        #else
+          guard let r = game.sceneForCheck, r.skins[0]?.model.isEnabled == true,
+            r.provinceStage.displayed(.amber) == local.phase else { throw Failure.scene }
+        #endif
         if stage == "lastPulse" {
           guard local.phase == .extinct, local.residents == 0, w.kills >= 2 else { throw Failure.attack }
         } else {
           guard local.phase == (stage == "amberGarden" ? .bloom : .bleached), local.residents == 2
           else { throw Failure.population }
           for i in w.animals.indices where w.animals[i].province == .amber {
-            guard r.skins[i]?.province == .amber, r.skins[i]?.model.isEnabled == true else { throw Failure.scene }
+            #if GENESIS_REFERENCE
+              guard r.bodies[i]?.vertices.isEmpty == false, r.genes[i] == w.animals[i].dna
+              else { throw Failure.scene }
+            #else
+              guard r.skins[i]?.province == .amber, r.skins[i]?.model.isEnabled == true else { throw Failure.scene }
+            #endif
           }
         }
       }

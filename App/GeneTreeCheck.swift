@@ -136,13 +136,23 @@
         game.photoVitals = false
         game.magnification = stage == "geneGuard" ? 1.45 : 1.16
         game.orbit = stage == "geneTurbine" ? 1.26 : -0.91
-        game.sceneForCheck?.time = stage == "geneWhip" ? 0.8 : 2.36
+        #if GENESIS_REFERENCE
+          game.reference.poseTime = stage == "geneWhip" ? 0.8 : 2.36
+        #else
+          game.sceneForCheck?.time = stage == "geneWhip" ? 0.8 : 2.36
+        #endif
       }
     }
 
     static func verify(_ stage: String, _ game: Game) throws -> String {
-      guard let skin = game.sceneForCheck?.skins[0], skin.model.isEnabled,
-        skin.dna == (game.illustration ?? game.world).player.dna
+      #if GENESIS_REFERENCE
+        guard let surface = game.reference.scene.bodies[0], let dna = game.reference.scene.genes[0]
+        else { throw Failure.geometry }
+      #else
+        guard let skin = game.sceneForCheck?.skins[0], skin.model.isEnabled else { throw Failure.geometry }
+        let surface = skin.surface, dna = skin.dna
+      #endif
+      guard dna == (game.illustration ?? game.world).player.dna
       else { throw Failure.geometry }
       let expected: Synthesis
       var count = 0
@@ -157,30 +167,30 @@
       case "geneBloom":
         expected = .whip
         guard game.screen == .molt, game.world.player.transforming,
-          skin.surface.budding.count == 4
+          surface.budding.count == 4
         else { throw Failure.molt }
       case "geneWhip":
         expected = .whip
-        guard skin.surface.grasp != nil else { throw Failure.effect }
+        guard surface.grasp != nil else { throw Failure.effect }
       case "geneGuard": expected = .guardPlate
       case "genePhantom", "geneCloak":
         expected = .phantom
         if stage == "geneCloak" {
-          guard skin.surface.vertices.allSatisfy({ $0.light.x == -2 }) else {
+          guard surface.vertices.allSatisfy({ $0.light.x == -2 }) else {
             throw Failure.stealth
           }
         }
       case "geneForager":
         expected = .forager
-        guard skin.surface.gatheringTarget != nil else { throw Failure.effect }
+        guard surface.gatheringTarget != nil else { throw Failure.effect }
       case "geneTurbine": expected = .turbine
       default: throw Failure.setup
       }
-      guard skin.dna.syntheses == [expected],
-        skin.surface.parts.filter({ $0.synthesis == expected }).count == 2
+      guard dna.syntheses == [expected],
+        surface.parts.filter({ $0.synthesis == expected }).count == 2
       else { throw Failure.synthesis }
       let pigment = Float(expected.rawValue + 8)
-      let vertices = skin.surface.vertices.filter { abs($0.uv.x - pigment) < 0.5 }
+      let vertices = surface.vertices.filter { abs($0.uv.x - pigment) < 0.5 }
       guard !vertices.isEmpty,
         vertices.allSatisfy({
           $0.p.x.isFinite && $0.p.y.isFinite && $0.p.z.isFinite

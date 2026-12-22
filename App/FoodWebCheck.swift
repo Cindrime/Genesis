@@ -128,9 +128,15 @@
 
     static func verify(_ stage: String, _ game: Game) throws -> String {
       if inWater.contains(stage) {
+        #if GENESIS_REFERENCE
+        guard game.screen == .swim, game.reference.hasBody,
+          game.reference.scene.bodies[stage == "webCollapse" ? 2 : 1] != nil
+        else { throw Failure.scene }
+        #else
         guard game.screen == .swim, game.sceneForCheck?.skins[0]?.model.isEnabled == true,
           game.sceneForCheck?.skins[stage == "webCollapse" ? 2 : 1]?.model.isEnabled == true
         else { throw Failure.scene }
+        #endif
       } else {
         guard game.screen == .pause, game.journalPage == .atlas,
           Game().world.foodWebSurvey == game.world.foodWebSurvey else { throw Failure.atlas }

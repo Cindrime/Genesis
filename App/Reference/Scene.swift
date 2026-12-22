@@ -25,6 +25,8 @@ struct Shot {
 }
 
 final class ReferenceScene {
+  var waterEggs = 0
+  var huntMarks = [HuntSignal]()
   var aurora = false
   let image: ReferenceFrame
   let ground = Seascape.shorePlateau(high: true)
@@ -247,6 +249,10 @@ final class ReferenceScene {
     }
     mesh.injury = a.injury
     mesh.physiology = a.physiology
+    #if GENESIS_REFERENCE
+      if hero && mesh.physiology == nil { mesh.physiology = Physiology() }
+      if !hero { mesh.grasp = w.grasp(by: i, at: time) }
+    #endif
     mesh.trauma = a.trauma
     mesh.poisoned = (a.wounds?.poison ?? 0) > 0
     mesh.finSide = a.wounds?.finSide ?? -1
@@ -438,6 +444,27 @@ final class ReferenceScene {
     }
     image.clear(w.ocean.hue, time)
     water(w, shot, time)
+    #if GENESIS_REFERENCE
+      if !shot.isolate {
+        waterEggs = renderNest(w, time: time)
+        conditions(w, time: time)
+        w.huntSignals(into: &huntMarks)
+        for mark in huntMarks {
+          let risk = mark.style == .rush || mark.style == .exposed
+          let ink: RGB = risk ? [1, 0.11, 0.06] : [0.07, 0.85, 0.86]
+          image.halo(mark.center, mark.radius, ink, 0.035)
+          if mark.style == .bite || mark.style == .rush {
+            for i in 1...18 {
+              let p = mark.center + mark.axis * (mark.radius * Float(i) / 18)
+              image.beam(v3(p), 0.055, ink)
+            }
+          }
+        }
+      } else {
+        waterEggs = 0
+        huntMarks.removeAll(keepingCapacity: true)
+      }
+    #endif
     image.finish(time: time, fade: shot.fade)
   }
 }

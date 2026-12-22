@@ -105,8 +105,17 @@
     }
 
     static func verify(_ stage: String, _ game: Game) throws -> String {
-      guard let ocean = game.sceneForCheck else { throw Failure.model }
-      let tree = ocean.familyStage
+      #if GENESIS_REFERENCE
+        let models = game.reference.familyCount
+        let waterEggs = String(game.reference.scene.waterEggs)
+        let orbit = game.orbit
+      #else
+        guard let ocean = game.sceneForCheck else { throw Failure.model }
+        let tree = ocean.familyStage
+        let models = tree.organisms.count
+        let waterEggs = String(tree.visibleEggs)
+        let orbit = tree.bearing
+      #endif
       let w = game.world
       let eggs = w.family?.eggs ?? []
       guard let restored = try Archive.restore(Archive.pack(w)), restored.family == w.family else {
@@ -115,19 +124,31 @@
       if ["nestSite", "firstClutch", "novelGene", "ripeClutch", "succession", "familyTree"]
         .contains(stage)
       {
-        guard game.screen == .family, let branch = tree.lineage,
-          branch == w.familyBranch(game.familyDepth),
-          tree.organisms.count == 1 + branch.eggs.count,
-          tree.organisms.first?.dna == branch.parent, tree.selection == game.eggIndex,
-          tree.bearing == game.orbit, !ocean.habitat.isEnabled
+        guard game.screen == .family, let branch = w.familyBranch(game.familyDepth),
+          models == 1 + branch.eggs.count
         else { throw Failure.model }
-        for (i, egg) in branch.eggs.enumerated() {
-          let model = tree.organisms[i + 1]
-          guard model.dna == egg.dna, model.model.isEnabled,
-            !model.surface.vertices.isEmpty,
-            abs(model.model.position.x - BroodMesh.egg(i).x) < 0.01
+        #if GENESIS_REFERENCE
+          let scene = game.reference.scene
+          guard scene.genes[-1] == branch.parent, scene.bodies[-1]?.vertices.isEmpty == false else {
+            throw Failure.model
+          }
+          for (i, egg) in branch.eggs.enumerated() {
+            let slot = -2 - i
+            guard scene.genes[slot] == egg.dna, scene.bodies[slot]?.vertices.isEmpty == false
+            else { throw Failure.model }
+          }
+        #else
+          guard tree.lineage == branch, tree.organisms.first?.dna == branch.parent,
+            tree.selection == game.eggIndex, tree.bearing == game.orbit, !ocean.habitat.isEnabled
           else { throw Failure.model }
-        }
+          for (i, egg) in branch.eggs.enumerated() {
+            let model = tree.organisms[i + 1]
+            guard model.dna == egg.dna, model.model.isEnabled,
+              !model.surface.vertices.isEmpty,
+              abs(model.model.position.x - BroodMesh.egg(i).x) < 0.01
+            else { throw Failure.model }
+          }
+        #endif
       }
       switch stage {
       case "nestSite":
@@ -141,15 +162,22 @@
           w.player.dna[extra] == 0, eggs[1].dna[extra] == 1
         else { throw Failure.inheritance }
       case "incubation":
-        guard game.screen == .swim, tree.visibleEggs == 2, tree.lineage == nil,
-          eggs.count == 2, eggs.allSatisfy({ (0.38...0.46).contains($0.progress) })
+        guard game.screen == .swim, eggs.count == 2,
+          eggs.allSatisfy({ (0.38...0.46).contains($0.progress) })
         else { throw Failure.growth }
+        #if GENESIS_REFERENCE
+          guard game.reference.scene.waterEggs == 2 else { throw Failure.growth }
+        #else
+          guard tree.visibleEggs == 2, tree.lineage == nil else { throw Failure.growth }
+        #endif
       case "ripeClutch":
         guard eggs.count == 3, w.family?.ripeCount == 2, !eggs[2].ripe else { throw Failure.growth }
       case "lastBreath":
         guard game.screen == .lost, w.dead, w.succession, game.saved else { throw Failure.restart }
       case "succession":
-        guard w.dead, w.succession, game.eggIndex == 1, eggs[1].novelty != nil else {
+        guard w.dead, w.succession, game.eggIndex == 1, eggs.indices.contains(1),
+          eggs[1].novelty != nil
+        else {
           throw Failure.restart
         }
       case "hatching":
@@ -157,22 +185,36 @@
         guard game.screen == .molt, w.hatching, !w.dead, boot.world.hatching,
           w.family?.generation == 2, w.mass == 0, w.kills == 0,
           w.player.dna == w.family?.past.last?.eggs[1].dna,
-          boot.world.family == w.family, ocean.shell.isEnabled
+          boot.world.family == w.family
         else { throw Failure.lineage }
+        #if GENESIS_REFERENCE
+          guard game.reference.hasBody, game.reference.scene.genes[0] == w.player.dna else {
+            throw Failure.lineage
+          }
+        #else
+          guard ocean.shell.isEnabled else { throw Failure.lineage }
+        #endif
       case "newBlood":
-        guard game.screen == .swim, w.mass > 0, w.sheltered, tree.waterVisible,
-          tree.visibleEggs == 0, w.family?.generation == 2,
-          ocean.skins[0]?.dna == w.player.dna
+        guard game.screen == .swim, w.mass > 0, w.sheltered, w.family?.generation == 2
         else { throw Failure.motion }
+        #if GENESIS_REFERENCE
+          guard game.reference.hasBody, game.reference.scene.genes[0] == w.player.dna else {
+            throw Failure.motion
+          }
+        #else
+          guard tree.waterVisible, tree.visibleEggs == 0, ocean.skins[0]?.dna == w.player.dna
+          else { throw Failure.motion }
+        #endif
       case "familyTree":
-        guard let branch = tree.lineage, branch.chosen == 1, game.familyDepth == 1,
+        guard let branch = w.familyBranch(game.familyDepth), branch.chosen == 1,
+          game.familyDepth == 1, branch.eggs.indices.contains(1),
           branch.eggs[1].dna == w.player.dna, branch.eggs[1].history == w.history,
           !game.effectiveHigh
         else { throw Failure.lineage }
       default: throw Failure.setup
       }
       return
-        "generation=\(w.family?.generation ?? 1) eggs=\(eggs.count) viable=\(w.family?.ripeCount ?? 0) models=\(tree.organisms.count) waterEggs=\(tree.visibleEggs) orbit=\(tree.bearing) mass=\(w.mass) alive=\(!w.dead) hatching=\(w.hatching) tick=\(w.tick)"
+        "generation=\(w.family?.generation ?? 1) eggs=\(eggs.count) viable=\(w.family?.ripeCount ?? 0) models=\(models) waterEggs=\(waterEggs) orbit=\(orbit) mass=\(w.mass) alive=\(!w.dead) hatching=\(w.hatching) tick=\(w.tick)"
     }
   }
 #endif

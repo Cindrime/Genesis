@@ -61,7 +61,9 @@
       guard let run = Archive.restore(data), try Archive.pack(run) == data else { throw Failure.archive }
       game.world = run
       game.start(fresh: false)
-      game.sceneForCheck?.lastScreen = nil
+      #if !GENESIS_REFERENCE
+        game.sceneForCheck?.lastScreen = nil
+      #endif
       game.high = stage != "hollowFangs"
       if stage == "fourGrafts" {
         game.photo()
@@ -74,25 +76,57 @@
 
     static func verify(_ stage: String, _ game: Game) throws -> String {
       let w = game.world
-      guard let scene = game.sceneForCheck, let parent = scene.skins[0]?.model, !w.dead
-      else { throw Failure.model }
-      let rig = scene.regalia
-      for kind in w.trophies where !rig.attached(kind, to: parent) { throw Failure.graft }
+      guard !w.dead else { throw Failure.model }
+      #if GENESIS_REFERENCE
+        let scene = game.reference.scene
+        guard game.reference.hasBody, !game.reference.land, scene.lastClock == w.clock
+        else { throw Failure.model }
+        for kind in w.trophies {
+          guard !scene.grafts[kind.rawValue].indices.isEmpty else { throw Failure.graft }
+        }
+      #else
+        guard let scene = game.sceneForCheck, let parent = scene.skins[0]?.model
+        else { throw Failure.model }
+        let rig = scene.regalia
+        for kind in w.trophies where !rig.attached(kind, to: parent) { throw Failure.graft }
+      #endif
       if stage == "fourGrafts" {
-        guard w.trophies.count == 4, w.ocean.giant == nil, scene.displayedTitan == nil,
-          rig.position == nil, rig.marker == nil, game.screen == .photo
+        guard w.trophies.count == 4, w.ocean.giant == nil, game.screen == .photo
         else { throw Failure.camera }
+        #if GENESIS_REFERENCE
+          guard abs(scene.image.lens.distance - 7.5 / game.magnification) < 0.001
+          else { throw Failure.camera }
+        #else
+          guard scene.displayedTitan == nil, rig.position == nil, rig.marker == nil
+          else { throw Failure.camera }
+        #endif
         return "grafts=4 photo=true titanRetired=true"
       }
-      guard game.screen == .swim, let g = w.ocean.giant,
-        scene.displayedTitan == g.kind, scene.titans[g.kind]?.isEnabled == true
-      else { throw Failure.model }
-      if let q = g.target {
-        guard let p = rig.position, (p - q).length < 0.001 else { throw Failure.gland }
-      } else if rig.position != nil { throw Failure.gland }
-      guard rig.marker == g.rite.response else { throw Failure.ring }
+      guard game.screen == .swim, let g = w.ocean.giant else { throw Failure.model }
+      #if GENESIS_REFERENCE
+        guard !scene.giants[g.kind.rawValue].indices.isEmpty else { throw Failure.model }
+        if let q = g.target {
+          let p = scene.image.lens.screen(v3(q, -0.03))
+          guard !scene.nerve.indices.isEmpty, p.z > 0, p.x >= 0, p.x < Float(scene.image.w),
+            p.y >= 0, p.y < Float(scene.image.h) else { throw Failure.gland }
+        }
+        if let marker = g.rite.response {
+          guard scene.image.lens.screen(v3(marker)).z > 0, g.rite.outer > g.rite.inner
+          else { throw Failure.ring }
+        }
+      #else
+        guard scene.displayedTitan == g.kind, scene.titans[g.kind]?.isEnabled == true
+        else { throw Failure.model }
+        if let q = g.target {
+          guard let p = rig.position, (p - q).length < 0.001 else { throw Failure.gland }
+        } else if rig.position != nil { throw Failure.gland }
+        guard rig.marker == g.rite.response else { throw Failure.ring }
+      #endif
       if stage == "goldenGift" {
-        guard g.released, w.trophies == [.ancient], !scene.threat.isEnabled else { throw Failure.graft }
+        guard g.released, w.trophies == [.ancient] else { throw Failure.graft }
+        #if !GENESIS_REFERENCE
+          guard !scene.threat.isEnabled else { throw Failure.graft }
+        #endif
       } else if g.kind.hostile {
         guard g.rite.response != nil, (g.rite.inner > 0) == (stage == "safeEye") else { throw Failure.ring }
       }

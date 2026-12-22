@@ -54,20 +54,35 @@
         game.magnification = 0.6
         game.photoGuides = false
       }
-      game.sceneForCheck?.lastScreen = nil
+      #if !GENESIS_REFERENCE
+        game.sceneForCheck?.lastScreen = nil
+      #endif
     }
     static func verify(_ stage: String, _ game: Game) throws -> String {
       let w = game.world
       let p = w.player.pos
       let field = w.pelagic
-      guard let r = game.sceneForCheck, r.reef.resident, r.reef.highDetail == game.effectiveHigh,
-        r.skins[0]?.model.isEnabled == true, let cut = r.reef.openingRay,
-        (V(cut.x, cut.y) - p).length < 0.32
-      else { throw Failure.scene }
+      #if GENESIS_REFERENCE
+        let r = game.reference.scene
+        let cut = Trench.portal(hero: p, camera: r.image.lens.eye)
+        guard game.reference.hasBody, !game.reference.land, r.lastClock == w.clock,
+          !r.caves.indices.isEmpty, !r.shelf.indices.isEmpty, cut.z.isFinite, cut.w.isFinite
+        else { throw Failure.scene }
+      #else
+        guard let r = game.sceneForCheck, r.reef.resident, r.reef.highDetail == game.effectiveHigh,
+          r.skins[0]?.model.isEnabled == true, let cut = r.reef.openingRay,
+          (V(cut.x, cut.y) - p).length < 0.32
+        else { throw Failure.scene }
+      #endif
       let energy = field.energyRate(at: p, shell: 0)
       switch stage {
       case "pilgrim":
-        guard r.reef.pilgrimPosition == Trench.ray(at: 0).position else { throw Failure.flight }
+        #if GENESIS_REFERENCE
+          guard !r.wing.indices.isEmpty, Trench.ray(at: r.lastClock).position == Trench.ray(at: 0).position
+          else { throw Failure.flight }
+        #else
+          guard r.reef.pilgrimPosition == Trench.ray(at: 0).position else { throw Failure.flight }
+        #endif
       case "crossing":
         guard p.y < Trench.gates[0].y - 2.4, !w.dead else { throw Failure.cave }
       case "lanterns": guard energy > 4 else { throw Failure.energy }

@@ -34,7 +34,7 @@ trap finish_simulation EXIT
 xcrun simctl boot "$phone"
 extra=(COMPILER_INDEX_STORE_ENABLE=NO)
 if [[ "${GENESIS_REFERENCE:-0}" == 1 ]]; then
-  [[ "${1:-}" == --chapter-20 ]] || exit 2
+  [[ "${1:-}" == --chapter-20 || "${1:-}" == --chapter-1[1-9] || "${1:-}" == --suite ]] || exit 2
   extra+=("SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG GENESIS_REFERENCE" SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule)
 fi
 xcodebuild -project Genesis.xcodeproj -scheme Genesis -configuration Debug \
@@ -260,7 +260,16 @@ fi
 # before chapter registration, common to every scene.
 suite=1
 result=0
-for chapter in 20 11 12 13 14 15 16 17 18 19; do
+chapters=(20 11 12 13 14 15 16 17 18 19)
+if [[ "${GENESIS_REFERENCE:-0}" == 1 ]]; then
+  case "${GENESIS_PART:-all}" in
+    early) chapters=(11 12 13 14 15) ;;
+    late) chapters=(16 17 18 19) ;;
+    all) ;;
+    *) exit 2 ;;
+  esac
+fi
+for chapter in "${chapters[@]}"; do
   echo "Starting chapter $chapter"
   : > "$runPath"
   set +e

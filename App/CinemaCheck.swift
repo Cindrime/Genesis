@@ -92,6 +92,20 @@
 
     static func verify(_ stage: String, _ game: Game) throws -> String {
       if HydrophoneCheck.stages.contains(stage) { return try HydrophoneCheck.verify(stage, game) }
+      #if GENESIS_REFERENCE
+      guard let body = game.reference.scene.bodies[0],
+        try Archive.pack(game.world) == Data(contentsOf: record)
+      else { throw Failure.drift }
+      if stage == "titleReef" || stage == "turnSpecimen" {
+        guard game.screen == .menu, game.saved else { throw Failure.scene }
+        if stage == "titleReef" { firstPhase = game.reference.time }
+        else if game.orbit != 1.14 || game.reference.time <= firstPhase { throw Failure.playback }
+        return "menuTime=\(game.reference.time) orbit=\(game.orbit) vertices=\(body.vertices.count)"
+      }
+      guard game.screen == .photo else { throw Failure.scene }
+      let minWidth = 640
+      #else
+      let minWidth = 900
       guard let scene = game.sceneForCheck, let hero = scene.skins[0], hero.model.isEnabled,
         try Archive.pack(game.world) == Data(contentsOf: record)
       else { throw Failure.drift }
@@ -105,22 +119,30 @@
         return "menuPhase=\(scene.titleStage.phase) orbit=\(game.orbit) vertices=\(hero.surface.vertices.count)"
       }
       guard game.screen == .photo, !scene.titleStage.visible else { throw Failure.scene }
+      #endif
       let rig = game.photoRig
       var details = ""
       switch stage {
       case "leftThird", "lowAngle":
         guard rig.placement == (stage == "leftThird" ? .left : .right),
-          scene.photoRig == rig, game.world.player.pos == .zero
+          game.world.player.pos == .zero
         else { throw Failure.lens }
+        #if GENESIS_REFERENCE
+        let lens = game.reference.scene.image.lens
+        guard abs(lens.cx / 640 - 0.5 - rig.placement.horizontal) < 0.001,
+          abs(asin(lens.eye.y / lens.distance) - rig.elevation) < 0.005 else { throw Failure.lens }
+        #else
+        guard scene.photoRig == rig else { throw Failure.lens }
         let expected = rig.offset(orbit: game.orbit, zoom: scene.zoom, aspect: scene.photoAspect)
         let difference = scene.focus - expected
         guard (difference * difference).sum() < 0.00001 else { throw Failure.lens }
         let eye = scene.camera.position - scene.focus
         let actual = atan2(eye.y, hypot(eye.x, eye.z))
         guard abs(actual - rig.elevation) < 0.005 else { throw Failure.lens }
+        #endif
       case "exposure19":
         guard let source = game.exposure, let image = UIImage(contentsOfFile: source.path)?.cgImage,
-          image.width > image.height, image.width >= 900
+          image.width > image.height, image.width >= minWidth
         else { throw Failure.source }
         details = "exposure=\(image.width)x\(image.height)"
       case "amberProof", "focusProof":
@@ -153,7 +175,10 @@
         try Data(contentsOf: url).write(to: URL.documentsDirectory.appending(path: "silver-print.jpg"))
         details = "print=\(print.width)x\(print.height) changed=\(changed) chroma=\(chroma) bright=\(bright)"
       case "clearLens":
-        guard game.plate == nil, game.exposure != nil, scene.photoRig == PhotoRig(),
+        #if !GENESIS_REFERENCE
+        guard scene.photoRig == PhotoRig() else { throw Failure.lens }
+        #endif
+        guard game.plate == nil, game.exposure != nil, game.photoRig == PhotoRig(),
           game.magnification == 1, game.orbit == 0 else { throw Failure.lens }
       default: throw Failure.scene
       }
