@@ -16,6 +16,14 @@ final class Synth: NSObject {
   private var output = AudioOutput()
   var onOutputSuspended: (@MainActor () -> Void)?
   private var mix = Soundscape()
+  private var acoustics = AcousticMix()
+  private var fieldNodes: [AVAudioPlayerNode] = []
+  private var fieldBuffers: [AVAudioPCMBuffer] = []
+  #if DEBUG && targetEnvironment(simulator)
+    var hydrophoneForCheck: (AcousticMix, Int, Int) {
+      (acoustics, fieldBuffers.count, fieldNodes.filter { $0.isPlaying }.count)
+    }
+  #endif
   private var canStart = false
   private var retryAfter: TimeInterval = 0
 
@@ -45,6 +53,11 @@ final class Synth: NSObject {
       player.volume = 0
       stems.append(player)
     }
+    for _ in WaterVoice.allCases {
+      let node = connect(scoreFormat)
+      node.volume = 0
+      fieldNodes.append(node)
+    }
     canStart = true
     // Build samples away from the render thread. All audio graph mutations stay on MainActor.
     let generation = Task.detached(priority: .utility) { ScoreLayer.allCases.map { $0.render() } }
@@ -52,6 +65,11 @@ final class Synth: NSObject {
       let waves = await generation.value
       guard let self else { return }
       self.score = waves.compactMap { Self.makeBuffer($0, format: scoreFormat) }
+      // Keep the original score's first-use latency independent of the ambience.
+      let field = await Task.detached(priority: .utility) {
+        WaterVoice.allCases.map { $0.render() }
+      }.value
+      self.fieldBuffers = field.compactMap { Self.makeBuffer($0, format: scoreFormat) }
     }
   }
 
@@ -110,6 +128,8 @@ final class Synth: NSObject {
       stem.volume = 0
       stem.stop()
     }
+    for node in fieldNodes { node.stop(); node.volume = 0 }
+    acoustics = AcousticMix()
     engine.stop()
     onOutputSuspended?()
   }
@@ -150,7 +170,7 @@ final class Synth: NSObject {
     }
   }
 
-  func play(_ s: Sound, audio: Bool, haptic: Bool) {
+  func play(_ s: Sound, audio: Bool, haptic: Bool, pan: Float = 0) {
     if let alarm = s.titanAlarm {
       cancelWarning()
       warning = AlarmSequence(alarm)
@@ -160,6 +180,7 @@ final class Synth: NSObject {
     }
     guard startIfNeeded(audio: audio) else { return }
     let voice = voices[s.rawValue]
+    voice.pan = pan
     voice.scheduleBuffer(samples[s.rawValue], at: nil, options: .interrupts)
     if !voice.isPlaying { voice.play() }
   }
@@ -176,6 +197,7 @@ final class Synth: NSObject {
         generator.impactOccurred(intensity: CGFloat(strength))
       }
     }
+    acoustics.advance(Hydrophone(world), dt: dt)
     let response = mix.update(
       dt: dt, health: world.player.hp, danger: world.threats,
       depth: sea.depth, giant: sea.giant?.pulse ?? 0, stage: world.player.dna.stage,
@@ -184,6 +206,7 @@ final class Synth: NSObject {
       heartbeat.impactOccurred(intensity: CGFloat(response.pulse * 0.68))
     }
     guard score.count == ScoreLayer.allCases.count, startIfNeeded(audio: audio) else { return }
+    weaveField(volume: volume)
     for layer in ScoreLayer.allCases {
       let i = layer.rawValue
       let player = stems[i]
@@ -194,11 +217,30 @@ final class Synth: NSObject {
           if !player.isPlaying { player.play() }
         }
       } else {
-        player.volume = response.levels[i] * Soundscape.scoreGain
+        player.volume = response.levels[i] * Soundscape.scoreGain * acoustics.duck
+        if layer == .hunt { player.pan = acoustics.huntPan }
         if !player.isPlaying {
           player.scheduleBuffer(score[i], at: nil, options: .loops)
           player.play()
         }
+      }
+    }
+  }
+
+  private func weaveField(volume: Float) {
+    guard fieldBuffers.count == WaterVoice.allCases.count else { return }
+    for layer in WaterVoice.allCases {
+      let index = layer.rawValue
+      let node = fieldNodes[index]
+      if acoustics.gains[index] < 0.001 {
+        if node.isPlaying { node.volume = 0; node.stop() }
+        continue
+      }
+      node.pan = acoustics.bearing[index]
+      node.volume = acoustics.level(layer, volume: volume)
+      if !node.isPlaying {
+        node.scheduleBuffer(fieldBuffers[index], at: nil, options: .loops)
+        node.play()
       }
     }
   }
@@ -212,6 +254,9 @@ final class Synth: NSObject {
       node.volume = 0
       if i == ScoreLayer.heart.rawValue { node.stop() }
     }
+    // Retain the current phrase under the paused engine.
+    for node in fieldNodes { node.volume = 0 }
+    acoustics = AcousticMix()
     engine.pause()
     mix = Soundscape()
   }

@@ -100,6 +100,9 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
   }
   func proceed() { launch = .ready }
   private let synth = Synth()
+  #if DEBUG && targetEnvironment(simulator)
+    var hydrophoneForCheck: (AcousticMix, Int, Int) { synth.hydrophoneForCheck }
+  #endif
   private weak var view: ARView?
   private var renderer: OceanRenderer?
   private var link: CADisplayLink?
@@ -332,7 +335,13 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
         #endif
         let wasAlive = !world.dead
         let previousFinish = world.homecoming
-        for event in world.step(input) { synth.play(event, audio: audio, haptic: haptics) }
+        let cues = world.step(input)
+        if !cues.isEmpty {
+          let scene = Hydrophone(world)
+          for event in cues {
+            synth.play(event, audio: audio, haptic: haptics, pan: scene.pan(for: event))
+          }
+        }
         if (wasAlive && world.dead) || (previousFinish == nil && world.homecoming != nil) { save() }
         input.dash = false
         accumulator -= 1 / 60
