@@ -85,7 +85,22 @@ assert len(texts) == 3
 PY
   exit 0
 fi
-if [[ "${1:-}" == "--performance" ]]; then
+if [[ "${1:-}" =~ ^--chapter-[0-9][0-9]$ ]]; then
+  docs="$container/Documents"
+  xcrun simctl launch "$phone" "$app" --genesis-check "$1"
+  for ((n=0;n<150;n++)); do
+    if [[ -s "$docs/failure.txt" ]]; then cat "$docs/failure.txt"; exit 1; fi
+    if [[ -s "$docs/chapter.txt" ]]; then break; fi
+    sleep 1
+  done
+  test -s "$docs/chapter.txt"
+  stages=()
+  while IFS= read -r name; do
+    [[ "$name" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 1
+    stages+=("$name")
+  done < "$docs/chapter.txt"
+  cp "$docs/chapter.txt" DerivedData/Checks/
+elif [[ "${1:-}" == "--performance" ]]; then
   mkdir -p "$container/Documents"
   cp Tools/Ascent/ascent-2033.json "$container/Documents/"
   xcrun simctl launch "$phone" "$app" --genesis-check --performance
@@ -121,6 +136,11 @@ for stage in "${stages[@]}"; do
   done
   xcrun simctl io "$phone" screenshot "DerivedData/Checks/$stage.png"
   test -s "$container/Documents/$stage.ready"
+  if [[ "${1:-}" == --chapter-* && "$stage" != warmup ]]; then
+    test -s "$container/Documents/$stage.report"
+    cp "$container/Documents/$stage.report" DerivedData/Checks/
+    echo "Verified $stage: $(cat "$container/Documents/$stage.report")"
+  fi
   case "$stage" in
     perfBack|jet|sail|waveAim|waveRetry) start_recording "DerivedData/Checks/$stage.mp4" ;;
     sector) start_recording DerivedData/Checks/evade.mp4 ;;

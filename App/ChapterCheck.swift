@@ -1,0 +1,27 @@
+#if DEBUG && targetEnvironment(simulator)
+  import Foundation
+
+  /// Each version owns deterministic scene setups and runtime assertions.
+  /// Only the simulator build may run them. The screenshots come from simctl.
+  @MainActor protocol ChapterCheck {
+    static var stages: [String] { get }
+    static func prepare(_ stage: String, _ game: Game) throws
+    static func verify(_ stage: String, _ game: Game) throws -> String
+    static func settled(_ stage: String, _ game: Game, _ elapsed: Float) -> Bool
+    static func frozen(_ stage: String) -> Bool
+  }
+  extension ChapterCheck {
+    static func settled(_ stage: String, _ game: Game, _ elapsed: Float) -> Bool {
+      elapsed >= 1.1
+    }
+    static func frozen(_ stage: String) -> Bool { true }
+  }
+
+  @MainActor enum Chapters {
+    static func selected() -> (any ChapterCheck.Type)? {
+      let args = ProcessInfo.processInfo.arguments
+      if args.contains("--chapter-11") { return TissueCheck.self }
+      return nil
+    }
+  }
+#endif

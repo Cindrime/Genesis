@@ -3,10 +3,12 @@
 
   /// Tool-only control script. Hold each pose until simctl acknowledges the capture.
   @MainActor final class SimulatorCheck {
+    private let chapter = Chapters.selected()
     private let deep = ProcessInfo.processInfo.arguments.contains("--depth-fixtures")
     private let guideOnly = ProcessInfo.processInfo.arguments.contains("--guide-only")
     private let presentation = ProcessInfo.processInfo.arguments.contains("--presentation-check")
     private lazy var stages: [String] = {
+      if let chapter { return ["warmup"] + chapter.stages }
       let args = ProcessInfo.processInfo.arguments
       if args.contains("--performance") { return PerformanceCheck.stages }
       if guideOnly { return ["guideSetup", "compass", "replenish"] }
@@ -28,6 +30,7 @@
     }()
     private var phase = 0
     var staticSwim: Bool {
+      if let chapter, phase < stages.count { return chapter.frozen(stages[phase]) }
       if phase < stages.count && PerformanceCheck.frozen.contains(stages[phase]) { return true }
       return phase < stages.count
         && ["sector", "approach", "burn", "headOn", "flank",
@@ -68,6 +71,8 @@
       elapsed += dt
       let ready: Bool
       switch stage {
+      case "warmup": ready = game.launch == .ready || game.launch == .delayed
+      case _ where chapter != nil: ready = chapter!.settled(stage, game, elapsed)
       case "replenish", "perfRise": ready = game.world.tick >= 6754
       case "exported": ready = game.exposure != nil && elapsed >= 1
       case "jetSwim", "sailSwim":
@@ -87,6 +92,19 @@
       }
       guard ready else { return false }
       if !announced {
+        if let chapter {
+          do {
+            if stage == "warmup" {
+              guard game.launch == .ready else { return fail("First light timed out") }
+              try (stages.joined(separator: "\n") + "\n").write(
+                to: folder.appending(path: "chapter.txt"), atomically: true, encoding: .utf8)
+            } else {
+              let report = try chapter.verify(stage, game)
+              try report.write(to: folder.appending(path: stage + ".report"),
+                               atomically: true, encoding: .utf8)
+            }
+          } catch { return fail("Verification in \(stage): \(error)") }
+        }
         if PerformanceCheck.stages.contains(stage) {
           do { try PerformanceCheck.verify(stage, game) }
           catch { return fail("Performance check failed at \(stage): \(error)") }
@@ -186,6 +204,10 @@
       case "journal": PopulationCheck.prepare(game, depth: 48)
       case "forestCensus": PopulationCheck.prepare(game, depth: 132)
       default: break
+      }
+      if let chapter, phase + 1 < stages.count {
+        do { try chapter.prepare(stages[phase + 1], game) }
+        catch { return fail("Preparation of \(stages[phase + 1]): \(error)") }
       }
       if deep && phase + 1 < stages.count {
         do { try DeepCheck.prepare(stages[phase + 1], game) } catch {
