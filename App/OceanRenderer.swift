@@ -206,7 +206,12 @@ final class OceanRenderer {
       throw Failure.noLibrary
     }
     library = lib
-    uploads = lib.device.makeCommandQueue()
+    #if DEBUG && targetEnvironment(simulator)
+      let control = NativeControl.selected
+      uploads = control == "noBlit" || control == "both" ? nil : lib.device.makeCommandQueue()
+    #else
+      uploads = lib.device.makeCommandQueue()
+    #endif
     view.environment.background = .color(UIColor(red: 0.01, green: 0.05, blue: 0.12, alpha: 1))
     view.renderOptions.insert(.disableMotionBlur)
     view.scene.addAnchor(root)
@@ -266,9 +271,13 @@ final class OceanRenderer {
     desc.normals = .init(mesh.vertices.map(\.n))
     desc.textureCoordinates = .init(mesh.vertices.map(\.uv))
     desc.primitives = .triangles(mesh.indices)
+    var geometry: CustomMaterial.GeometryModifier? = .init(named: modifier, in: library)
+    #if DEBUG && targetEnvironment(simulator)
+      if NativeControl.selected == "noDrift" || NativeControl.selected == "both" { geometry = nil }
+    #endif
     var m = try CustomMaterial(
       surfaceShader: .init(named: name, in: library),
-      geometryModifier: .init(named: modifier, in: library), lightingModel: .unlit)
+      geometryModifier: geometry, lightingModel: .unlit)
     m.faceCulling = .none
     m.custom.value = ink
     if name == "chrysalis" || name == "eggFilm" || name == "titleFilament" { m.blending = .transparent(opacity: 1.0) }

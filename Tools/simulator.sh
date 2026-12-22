@@ -58,7 +58,7 @@ if [[ "${GENESIS_METAL_CHECK:-0}" == 1 ]]; then
   fi
   cat DerivedData/metal-check.txt
 fi
-if [[ "${GENESIS_CONTROLS:-0}" == 1 ]]; then
+if [[ "${GENESIS_CONTROLS:-0}" != 0 ]]; then
   bash Tools/Release/controls.sh "$phone"
 fi
 app=it.cindrime.genesis

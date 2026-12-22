@@ -7,7 +7,11 @@ out=DerivedData/NativeControls
 mkdir -p "$out"
 xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/Genesis.app
 data=$(xcrun simctl get_app_container "$phone" "$bundle" data)
-for mode in empty basic unlit custom skin lean; do
+modes=(empty basic unlit custom skin lean)
+if [[ "${GENESIS_CONTROLS:-0}" == 2 ]]; then
+  modes=(flat drift plume spring paired menu noBlit noDrift both sea)
+fi
+for mode in "${modes[@]}"; do
   echo "Control $mode"
   if xcrun simctl launch "$phone" "$bundle" --native-control "$mode"; then
     for ((n=0;n<24;n++)); do
