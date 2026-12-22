@@ -17,6 +17,8 @@ Dal ciclo 1.1 il collaudo fisico è rinviato. Per ogni tappa registrare test Swi
 
 ## Verso Awakening
 
+La logica dei capitoli è stata testata in [54 suite sul simulatore iOS](Docs/SIMULATOR_TESTS.csv). Sono disponibili [le riprese e la prova di prima partita](Media/Awakening/README.md). Il prossimo passo è la verifica visiva dei capitoli con RealityKit su un simulatore compatibile. Le righe seguenti indicano gli scenari da mantenere nella regressione.
+
 | Tappa | Obiettivo | Verifica prevista |
 |---|---|---|
 | 1.1 | Respiro, digerente, cicatrici, rigenerazione, tentacoli | Confrontare ferita, ricrescita e contatti |

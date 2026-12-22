@@ -31,4 +31,4 @@ Sono riprese dell’app nel simulatore iPhone 14 Pro Max con SwiftUI e rendering
 
 Le registrazioni sono senza audio, ruotate in orizzontale e ridotte a 1560 × 720. Tutti i 265 e 142 fotogrammi acquisiti sono stati mantenuti nell’ordine originale, a 10 fotogrammi al secondo per la visione accelerata. I tempi di registrazione originali erano rispettivamente 75,48 e 34,84 secondi. I video non misurano le prestazioni del telefono né mostrano la resa di RealityKit.
 
-[Rapporti delle dodici tappe](Simulator/steps.txt) · [Schermate](Simulator/) · [Negozio e prove di crescita](../Vivaio/README.md)
+[Rapporti delle dodici tappe](Simulator/steps.txt) · [Schermate](Simulator/) · [Gesti e prima partita](Journey/README.md) · [Negozio e prove di crescita](../Vivaio/README.md)

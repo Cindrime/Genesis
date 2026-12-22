@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## Gameplay e prove della candidata 2.0
+
+Disponibili due [registrazioni di iOS Simulator](Media/Awakening/README.md) con grafica Swift su CPU, [dieci immagini della prima partita](Media/Awakening/Journey/README.md) e il [registro delle 54 suite](Docs/SIMULATOR_TESTS.csv) eseguite su iOS. Ripetuto con successo il controllo del colore della creatura. L’avvio della configurazione RealityKit nel simulatore rimane da convalidare.
+
 ## Correzione del colore tra due pasti
 
 Il renderer di prova su CPU mantiene la membrana ciano anche a stomaco vuoto. Il passaggio del cibo illumina la regione centrale e la cicatrice ha un colore distinto. Aggiunta una regressione automatica su dieci pose e aggiornato il replay con audio.

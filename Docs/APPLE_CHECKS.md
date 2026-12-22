@@ -25,7 +25,8 @@ Le versioni nel ramo di sviluppo indicano il contenuto della build. L’esito de
 | 20 | [3b58aa6](https://github.com/Cindrime/Genesis/actions/runs/50956739817) | [Prova StoreKit superata](../Media/Vivaio/README.md). Tre acquisti locali, riavvio, ripristino, Eco, revoca e totale 23 |
 | 20 | [2578b86](https://github.com/Cindrime/Genesis/actions/runs/50957616239) | Nessun Mac ARM disponibile anche con macOS 26. Annullata da GitHub prima del primo passo |
 | 20 | [4e46f3d](https://github.com/Cindrime/Genesis/actions/runs/50958196807) | Compilazione per simulatore e iPhoneOS riuscita. Test macOS 288 Debug e 284 Release superati. [Traversata su CPU](https://github.com/Cindrime/Genesis/actions/runs/50958196807/job/157313956704) riuscita. Gesti XCUITest riusciti ma verifica delle immagini fallita per il colore della membrana |
-| 20 | [3d18c45](https://github.com/Cindrime/Genesis/actions/runs/50962216613) | Ripetizione della traversata e del controllo immagini dopo la correzione della digestione |
+| 20 | [3d18c45](https://github.com/Cindrime/Genesis/actions/runs/50962216613) | [Traversata](../Media/Awakening/README.md), [gesti e immagine](../Media/Awakening/Journey/README.md) superati nel simulatore con il renderer Swift su CPU |
+| 20 | [40aae6a](https://github.com/Cindrime/Genesis/actions/runs/50963522089) | [288 test SwiftPM](SIMULATOR_TESTS.csv) su iOS Simulator, 54 suite, nessun errore |
 
 ## Diagnosi su Intel
 
@@ -43,4 +44,4 @@ La [traccia di avvio in Debug](https://github.com/Cindrime/Genesis/actions/runs/
 
 ## Criteri aperti
 
-Verificare il controllo multitocco, l’integrità delle immagini, il caricamento della scena, il passaggio a terra e il ritorno in acqua. Prima di eventuali acquisti reali servono una decisione commerciale e una sessione sandbox Apple autorizzata. La prova della batteria, la temperatura e la misurazione dei fotogrammi richiedono il dispositivo.
+Sulla configurazione ordinaria RealityKit e Metal occorre ancora verificare la prima luce, il multitocco, le immagini dei dieci capitoli, lo scatto con ARView.snapshot e il passaggio fra mare e terra. La suite SwiftPM copre la logica dei capitoli, inclusi il ritorno in acqua e i salvataggi. Le registrazioni Swift su CPU non verificano gli shader Metal. Prima di eventuali acquisti reali servono una decisione commerciale e una sessione sandbox Apple autorizzata. La prova della batteria, la temperatura e la misurazione dei fotogrammi richiedono il dispositivo.

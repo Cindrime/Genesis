@@ -1,5 +1,20 @@
 # Verifiche di Living Abyss
 
+## Esito finale delle verifiche disponibili · 2.0, build 20
+
+| Ambito | Esito | Evidenza |
+|---|---|---|
+| Simulatore iOS, logica | 288 test Debug superati in 54 suite, zero errori | [Job](https://github.com/Cindrime/Genesis/actions/runs/50963522089/job/157331508013) e [singoli risultati](Docs/SIMULATOR_TESTS.csv) |
+| App Release, comandi | XCUITest superato. Salvataggio e copia identici dopo la riapertura al passo 479. Sette regioni su sette sopra soglia | [Dieci immagini e misure](Media/Awakening/Journey/README.md) |
+| App Debug, percorso 2.0 | Segnale iniziale e dodici tappe superate. 14 frutti, tre adattamenti, Alfa sconfitto e nido protetto | [Rapporti](Media/Awakening/Simulator/steps.txt) e [filmati](Media/Awakening/README.md) |
+| StoreKitTest locale | Tre colture, ripristino, revoca e 23 di massa confermati in Release | [Dieci schermate](Media/Vivaio/README.md) |
+| Compilazione ordinaria | iPhoneOS arm64 senza firma e simulatore compilati. 288 Debug e 284 Release passati su macOS e Linux | [Build](https://github.com/Cindrime/Genesis/actions/runs/50958196807/job/157313956944) |
+| Esecuzione RealityKit | Fallita su Intel nella creazione di ARView. Mac ARM indisponibili su due immagini macOS | [Registro Apple](Docs/APPLE_CHECKS.md) |
+
+Il percorso dei gesti e quello di Awakening usano il renderer di prova su CPU. Il Vivaio è isolato dalla vista 3D. I test di GenesisCore girano senza rendering. L’ultima modifica del rasterizzatore riguarda solo il simulatore esplicito e il generatore di filmati.
+
+Controllati i fotogrammi di entrambe le riprese dopo la correzione. Le copie H.264 a 1560 × 720 conservano rispettivamente 142 e 265 fotogrammi. Confermata la lettura parziale dei tre MP4 su GitHub con HTTP 206 e la riproduzione nel lettore alle tre misure di pagina. Non sono stati misurati FPS, consumi o temperature su telefono.
+
 ## Candidata 2.0 · correzione del segnale di digestione
 
 - [Percorso dei gesti](https://github.com/Cindrime/Genesis/actions/runs/50958196807/job/157313956248). Un test XCUITest superato in Release sul simulatore Intel con vista su CPU. Stesso salvataggio e copia di sicurezza dopo la riapertura al passo 470. Fallimento successivo dell’analisi cromatica su sei delle sette regioni controllate. L’ispezione ha mostrato una membrana gialla anche durante il digiuno.

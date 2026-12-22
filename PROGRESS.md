@@ -1,5 +1,15 @@
 # Stato di ripresa · Genesis
 
+## Stato attuale · candidata 2.0, build 20
+
+[Gameplay e registrazioni](Media/Awakening/README.md) · [Gesti e foto](Media/Awakening/Journey/README.md) · [Vivaio](Media/Vivaio/README.md) · [Verifiche Apple](Docs/APPLE_CHECKS.md)
+
+- Completati sul simulatore iPhone 14 Pro Max i [288 test della logica](Docs/SIMULATOR_TESTS.csv), la sessione locale dello shop con tre colture, il percorso XCUITest in Release e le dodici tappe di Awakening in Debug. Dopo la correzione della digestione tutti i sette controlli cromatici sono superati. Registrate le due sequenze con simulatore e interfaccia SwiftUI, usando il percorso grafico esplicito su CPU. Verificati il lettore, gli MP4 e i minigiochi.
+- Il target ordinario iPhoneOS arm64 senza firma e il target simulatore hanno superato la compilazione. Le immagini dei dieci capitoli nella configurazione grafica ordinaria restano da validare. Il Mac Intel virtuale si arresta in CoreRE durante ARView.init. Le richieste dei Mac ARM macOS 15 e 26 sono state annullate per mancanza di capacità. Il progetto per iPhone mantiene RealityKit e Metal. Il test su telefono resta rinviato.
+- Prossima attività, eseguire Tools/simulator.sh --suite e Tools/Release/journey.sh su un simulatore che avvii RealityKit, senza GENESIS_REFERENCE. Ispezionare scene e report, correggere e ripetere. Servono ancora misure di prestazioni su dispositivo. Vendite disattivate. Ramo principale invariato.
+
+Le sezioni seguenti riportano le fasi precedenti in ordine cronologico inverso.
+
 ## Prima registrazione iOS della traversata
 
 La [prova di Awakening](https://github.com/Cindrime/Genesis/actions/runs/50958196807/job/157313956704) ha acquisito il menu, dodici tappe e due filmati con il renderer Swift su CPU nel simulatore Intel. I comandi sono stati verificati separatamente in Release, ma l’analisi dei colori ha trovato un errore nella digestione. Corretto in 3d18c45, con prova di dieci pose e [filmato aggiornato](Media/Awakening/README.md).
@@ -12,7 +22,7 @@ Test Apple superati sul codice 4e46f3d, inclusi 288 test Debug, 284 Release e la
 
 Il simulatore Intel si è arrestato in CoreRE alla creazione di ARView. GitHub ha annullato le due richieste ARM per indisponibilità dei runner. Verificare ora i comandi e la riva con il percorso diagnostico su CPU e conservare separate le immagini. Rieseguire la suite grafica ordinaria quando sarà disponibile un simulatore con RealityKit funzionante. Il telefono fisico resta rinviato.
 
-## Ultimo aggiornamento · prove del Vivaio e di Awakening
+## Prove del Vivaio e di Awakening
 
 - Sorgenti e filmato nel ramo feature/living-abyss. In pausa, Azzurra e Corallina mostrano il recupero effettivo. Il [lettore interattivo](Tools/Vivaio/README.md) permette di giocare con tre varietà. Tutte le vendite restano disattivate.
 - Verificati 288 test Debug e 284 Release in Swift su Linux. Verificati i percorsi dei minigiochi e i comandi su tre formati del lettore. La build senza firma per iPhone è riuscita su 4628154. Corretti lo shader dei titani e la coordinata di messa a fuoco della prova fotografica.
