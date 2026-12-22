@@ -31,7 +31,7 @@
             view.skins[0]?.dna.total == 1
           else { throw Failure.gallery }
         } else {
-          let sight = w.ocean.sight(for: hero.dna)
+          let sight = w.pelagicSight(for: hero)
           let visible = w.animals.indices.filter { (w.animals[$0].pos - hero.pos).length <= sight + 0.7 }
           guard active.count > 1, Set(active.keys) == Set(visible),
             active.allSatisfy({ w.animals[$0.key].dna == $0.value.dna }),

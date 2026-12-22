@@ -6,7 +6,7 @@ struct Sonar: View {
     Canvas { context, size in
       let radius = size.width / 2
       let origin = CGPoint(x: radius, y: radius)
-      let reach = world.ocean.sight(for: world.player.dna)
+      let reach = world.pelagicSight(for: world.player)
       func mark(_ pos: V, _ color: Color, _ r: CGFloat) {
         let d = pos - world.player.pos
         guard d.length < reach else { return }

@@ -25,7 +25,14 @@ using namespace metal;
     float t = p.uniforms().time()*1.25;
     float v = saturate(pos.y*0.39);
     float phase = pos.x*0.62;
-    p.geometry().set_model_position_offset(float3(0.27*sin(t+phase+pos.y),0.0,0.12*cos(t+phase))*v*v);
+    // Packed local flow from the same world field that advects the swimmer.
+    // Bend grows along the stem. The rooted base remains fixed.
+    float bits = p.uniforms().custom_parameter().w;
+    float2 flow = bits > 0.5 ? (float2(fmod(bits,32.0),floor(bits/32.0))-16.0)/7.0 : float2(0.0);
+    float2 sway = float2(0.18*sin(t+phase+pos.y),0.12*cos(t+phase));
+    sway += flow * (0.50 + 0.12*cos(3.0*pos.y-t));
+    float lean = min(0.18, dot(sway,sway)*0.18);
+    p.geometry().set_model_position_offset(float3(sway.x,-lean,sway.y)*v*v);
 }
 [[visible]] void siphons(realitykit::surface_parameters p) {
     float4 ink = p.uniforms().custom_parameter();

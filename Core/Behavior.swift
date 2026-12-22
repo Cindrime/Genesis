@@ -79,7 +79,7 @@ extension World {
     let curiosity = a.temperament?.curiosity ?? 0.5
     let hungry = a.energy < 38
     var danger = 4 + (0.5 - nerve) * 1.5
-    var reach = ocean.sight(for: a.dna) * (0.9 + nerve * 0.2)
+    var reach = pelagicSight(for: a) * (0.9 + nerve * 0.2)
     for j in animals.indices where j != i && animals[j].hp > 0 {
       let b = animals[j]
       if b.concealed(from: a) { continue }

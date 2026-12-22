@@ -28,7 +28,7 @@ extension World {
     let start = player.pos
     let sea = ocean
     let margin = Self.ventRadius + 0.25
-    var best = sea.sight(for: player.dna)
+    var best = pelagicSight(for: player)
     var candidate: SeedGuide?
     for seed in food {
       let offset = seed - start

@@ -14,7 +14,7 @@ extension OceanRenderer {
           let node = reef.clone(recursive: false)
           let a = Float(i) * 2.39996
           let r = sqrt(Float(i) + 0.4) * 3
-          node.position = [r * cos(a), -3.98, r * sin(a)]
+          node.position = Trench.root([r * cos(a), r * sin(a)])
           node.orientation = simd_quatf(angle: a, axis: [0, 1, 0])
           node.scale = V3(repeating: 0.87 + 0.15 * cos(3 * a))
           garden.addChild(node)

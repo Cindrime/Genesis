@@ -49,7 +49,7 @@ struct World: Codable {
     let t = random() * 6.283185
     return V(cos(t), sin(t)) * sqrt(minimum * minimum + random() * (441 - minimum * minimum))
   }
-  func current(_ p: V) -> V { V(sin(0.32 * p.y + clock * 0.23), cos(p.x * 0.27)) * 0.43 }
+  func current(_ p: V) -> V { pelagic.flow(at: p) }
   mutating func hurt(
     _ i: Int, _ amount: Float, _ impulse: V, cause: Defeat? = nil, contact: V? = nil
   ) {
@@ -121,10 +121,13 @@ struct World: Codable {
     let drain = 0.62 + before.vel.length * 0.32 + before.dna[.antenna] * 0.27
     animals[0].energy = max(0, player.energy - dt * (drain + (healing ? regen : 0)))
     if healing { animals[0].hp = min(100, player.hp + dt * regen) }
+    let field = pelagic
+    exchangePlankton(field, dt: dt)
     if player.energy == 0 { hurt(0, dt * 3, .zero, cause: .exhaustion) }
     if !dead { prepareCombat(input, dt, &events) }
     let shelter = sheltered
-    var nearby = oceanHazard
+    var nearby = oceanHazard || field.storm(at: player.pos) > 0.25
+    let visibleRange = pelagicSight(for: player)
     for i in animals.indices {
       if animals[i].hp <= 0 {
         if i != 0 {
@@ -144,10 +147,10 @@ struct World: Codable {
           animals[i].play(.escape, 0.25)
         }
       }
-      let flow = current(animals[i].pos)
+      let flow = field.flow(at: animals[i].pos)
       swim(i, dt, flow)
       let a = animals[i]
-      if i > 0 && tick % 6 == 0 && (a.pos - player.pos).length < ocean.sight(for: player.dna)
+      if i > 0 && tick % 6 == 0 && (a.pos - player.pos).length < visibleRange
         && !discoveries.contains(a.kind)
       {
         seen = discoveries + [a.kind]

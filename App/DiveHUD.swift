@@ -42,6 +42,7 @@ struct DiveHUD: View {
       return "Ritorno alla Culla · Ciclo compiuto"
     }
     if w.ocean.giant != nil { return nil }
+    if let notice = w.pelagicNotice { return notice }
     if w.player.silentDrift { return "Deriva silenziosa" }
     if let p = w.player.physiology, max(p.leftLoss, p.rightLoss) > 0.02 {
       if w.player.energy <= 22 { return "Ricrescita sospesa · Cerca cibo" }

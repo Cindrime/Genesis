@@ -142,6 +142,8 @@ final class OceanRenderer {
   var seeds: Plume?
   var surf: Plume?
   var wake = Wake()
+  let waterColumn = PelagicStage()
+  let reef = ReefStage()
   var oceanFloor = ModelEntity()
   var shell = ModelEntity()
   var threat = ModelEntity()
@@ -304,7 +306,7 @@ final class OceanRenderer {
     let center = V3(hero.pos.x, 0, hero.pos.y)
     let look = center + V3(hero.vel.x, 0, hero.vel.y) * 0.18
     let sea = world.ocean
-    let sight = sea.sight(for: hero.dna)
+    let sight = world.pelagicSight(for: hero)
     let pulse = changing ? sin(Float.pi * hero.progress) : 0
     let desired: Float
     if show {
@@ -334,6 +336,7 @@ final class OceanRenderer {
     precession = photo ? orbit : 0
     let origin = V3(shake + sin(precession) * zoom * tilt, zoom, cos(precession) * zoom * tilt)
     camera.look(at: focus, from: focus + origin, relativeTo: nil)
+    try reef.draw(self, world: world, high: high)
     // A stationary photo changes only the camera orbit. Keep the existing buffers,
     // including the frozen pose and particles, until zoom or quality changes.
     if photo && lastScreen == mode && lastHigh == high && focus == oldFocus && zoom == oldZoom {
@@ -352,6 +355,9 @@ final class OceanRenderer {
     }
     let batch = PoseBatch(uploads)
     defer { batch.finish() }
+    if habitat.isEnabled {
+      try waterColumn.draw(in: self, world: world, high: high, batch: batch)
+    }
     while windows.count > world.animals.count {
       windows.removeLast()
       skins.removeValue(forKey: windows.count)?.model.removeFromParent()
