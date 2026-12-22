@@ -1,0 +1,10 @@
+version,checkpoint,report,run,job
+1.1,inspiration,width=0.5209213 heart=-1.0 digestion=0.0 leftLoss=0.0 scarVertices=0 contacts=0 interArm=0 high=true,50995014208,157434297474
+1.1,expiration,width=0.49476758 heart=-0.47840527 digestion=0.0 leftLoss=0.0 scarVertices=0 contacts=0 interArm=0 high=true,50995014208,157434297474
+1.1,swallow,width=0.5721536 heart=-0.34281486 digestion=0.22322221 leftLoss=0.0 scarVertices=0 contacts=0 interArm=0 high=true,50995014208,157434297474
+1.1,digest,width=0.52276796 heart=-0.17698577 digestion=0.6878691 leftLoss=0.0 scarVertices=0 contacts=0 interArm=0 high=true,50995014208,157434297474
+1.1,touch,width=0.5028479 heart=-0.12 digestion=0.0 leftLoss=0.0 scarVertices=0 contacts=4 interArm=45 high=true,50995014208,157434297474
+1.1,cut,width=0.5028479 heart=-0.12 digestion=0.0 leftLoss=1.0 scarVertices=35 contacts=0 interArm=126 high=true,50995014208,157434297474
+1.1,budLeft,width=0.5028479 heart=-0.12 digestion=0.0 leftLoss=0.5350003 scarVertices=35 contacts=0 interArm=61 high=true,50995014208,157434297474
+1.1,healed,width=0.5028479 heart=-0.12 digestion=0.0 leftLoss=0.0 scarVertices=35 contacts=0 interArm=44 high=true,50995014208,157434297474
+1.1,drift,width=0.5028479 heart=-0.12 digestion=0.0 leftLoss=0.0 scarVertices=35 contacts=0 interArm=44 high=false,50995014208,157434297474

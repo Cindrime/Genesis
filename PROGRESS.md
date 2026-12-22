@@ -1,5 +1,11 @@
 # Stato di ripresa · Genesis
 
+## Prima traversata RealityKit · 2.0.0 candidata
+
+[Filmato di 54 secondi](Media/Awakening/RealityKit/README.md) con 12 tappe confermate dalla nascita alla conquista del nido. Vista tridimensionale ridotta per il simulatore iOS 18.6. Archiviati [35 riscontri dei capitoli precedenti](Media/Awakening/RealityKit/Chapters/README.md). La build b265850 compila su entrambe le destinazioni. Apple ha eseguito 289 test Debug e 285 Release di SwiftPM. Il lettore su tre formati mobili riproduce cinque filmati di questa versione e consente il salto all’emersione e allo scontro con l’Alfa.
+
+Prossima attività, verificare il [secondo passaggio di Awakening](https://github.com/Cindrime/Genesis/actions/runs/51004540430), il [test dei gesti in Release](https://github.com/Cindrime/Genesis/actions/runs/51003931829) e i [sei capitoli in isolamento](https://github.com/Cindrime/Genesis/actions/runs/51006436505). Il primo video mostra brevi interruzioni della visibilità durante la muta e l’ingresso sulla terraferma. L’esito visivo della correzione resta aperto.
+
 ## Ripresa 3D · candidata 2.0.0, build 20
 
 Ultimo intervento completato, [nove mutazioni catturate con RealityKit](Media/Awakening/Portrait/README.md) su iOS 18.6. Corretta la distanza della camera del filmato. Tutti i 352 fotogrammi sono distinti e contenuti nell’inquadratura. [Controlli Metal](Docs/Metal/README.md) e [registro delle prove Apple](Docs/APPLE_CHECKS.md). Il lettore mobile ha superato la verifica con i quattro video.

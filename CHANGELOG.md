@@ -1,5 +1,11 @@
 # Registro delle modifiche
 
+## 2.0.0 candidata · prima traversata con RealityKit e Metal
+
+- Prima [registrazione dei dodici passaggi](Media/Awakening/RealityKit/README.md) su iOS 18.6, con HUD a risoluzione piena e vista 3D ridotta.
+- Raccolta delle immagini dei capitoli 1.1, 1.2, 1.6, 1.7 e 1.8. Esecuzione in sessioni isolate per i capitoli che superano la finestra della prova cumulativa.
+- Ordinamento della crisalide e del corpo. Sincronizzazione della luce di emersione con il mondo.
+
 ## 2.0.0 candidata · ripresa nativa
 
 - [Dalla cellula all’Apice](Media/Awakening/Portrait/README.md), nove mutazioni in RealityKit e Metal sul simulatore iOS 18.6. Camera del filmato corretta per lasciare spazio alle appendici lunghe di Predominio.

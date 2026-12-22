@@ -1,0 +1,8 @@
+version,checkpoint,report,run,job
+1.2,pilgrim,"pos=SIMD2<Float>(0.0, 0.0) portal=SIMD4<Float>(0.0, 0.0, -0.0078745615, 0.6) high=true lightLoss=0.0 energy=0.0 vision=10.5",50995014208,157434297474
+1.2,grotto,"pos=SIMD2<Float>(-1.0078356, -7.8) portal=SIMD4<Float>(-1.0078356, -7.8, 0.0, 0.6) high=true lightLoss=0.0 energy=0.0 vision=6.5",50995014208,157434297474
+1.2,crossing,"pos=SIMD2<Float>(-1.1835184, -14.103027) portal=SIMD4<Float>(-1.1835184, -14.103027, -0.0023917616, 0.5598629) high=true lightLoss=0.0 energy=0.0 vision=6.5",50995014208,157434297474
+1.2,vault,"pos=SIMD2<Float>(0.8971501, 4.8) portal=SIMD4<Float>(0.8971501, 4.8, -0.8093888, 0.22469905) high=false lightLoss=0.0 energy=0.0 vision=6.5",50995014208,157434297474
+1.2,lanterns,"pos=SIMD2<Float>(0.0, 0.0) portal=SIMD4<Float>(0.0, 0.0, 0.0040359586, 0.62159353) high=true lightLoss=0.0 energy=4.2 vision=6.5",50995014208,157434297474
+1.2,vortex,"pos=SIMD2<Float>(3.0, 0.0) portal=SIMD4<Float>(3.0, 0.0, -0.0112961605, 0.6000001) high=true lightLoss=0.0 energy=-2.35 vision=5.265",50995014208,157434297474
+1.2,shelterEye,"pos=SIMD2<Float>(0.0, 0.0) portal=SIMD4<Float>(0.0, 0.0, 0.009444902, 0.6) high=false lightLoss=0.0 energy=-0.0 vision=6.5",50995014208,157434297474

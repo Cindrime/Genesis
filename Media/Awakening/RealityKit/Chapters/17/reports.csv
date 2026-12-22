@@ -1,0 +1,8 @@
+version,checkpoint,report,run,job
+1.7,sporeBond,kind=mother opened=1 inner=0.0 hp=100.0 grafts=0 tick=122,50995014208,157434297271
+1.7,fireGills,kind=leviathan opened=1 inner=0.0 hp=99.99169 grafts=0 tick=98,50995014208,157434297271
+1.7,hollowFangs,kind=devourer opened=1 inner=0.0 hp=100.0 grafts=0 tick=124,50995014208,157434297271
+1.7,redDisc,kind=ancient opened=1 inner=0.0 hp=100.0 grafts=0 tick=38,50995014208,157434297271
+1.7,safeEye,kind=ancient opened=2 inner=1.04 hp=100.0 grafts=0 tick=132,50995014208,157434297271
+1.7,goldenGift,kind=ancient opened=3 inner=0.0 hp=100.0 grafts=1 tick=258,50995014208,157434297271
+1.7,fourGrafts,grafts=4 photo=true titanRetired=true,50995014208,157434297271

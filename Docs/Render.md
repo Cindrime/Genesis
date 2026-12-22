@@ -38,6 +38,8 @@ PoseLightTests controlla il layout e l’impulso per ogni vertice nei due livell
 
 ## Consegna della posa a RealityKit
 
+In b265850 l’organismo del giocatore usa una scrittura diretta nella mesh alla ricostruzione e durante la muta, incluso il primo aggiornamento di uscita dalla muta. Gli aggiornamenti ordinari conservano il trasferimento con blit. Nel gruppo di disegno della muta, il corpo precede la crisalide e l’anello. La profondità viene registrata dopo il gruppo. Questo intervento segue l’ispezione del [fotogramma 161 della prima traversata](../Media/Awakening/RealityKit/README.md). La luce dell’emersione segue il tempo del mondo e mantiene il colore fra una posa e la successiva anche su un simulatore lento.
+
 In 339b53f un solo comando Metal per aggiornamento raccoglie le copie di pelle, plancton, semi e scie. La destinazione proviene da `LowLevelMesh.replace(bufferIndex:using:)` per collegare la lettura di RealityKit alla fine del comando. Ogni superficie ha dimensioni fisse per la sua vita. Una mutazione con topologia diversa crea una superficie nuova. Gli indici si caricano solo alla creazione.
 
 Ogni superficie riusa fino a tre sorgenti in memoria condivisa, soltanto dopo il completamento o il fallimento del comando precedente. Se tutte e tre sono occupate, Metal trattiene una copia temporanea fino alla fine del trasferimento. In assenza di memoria per la sorgente o di un encoder rimane disponibile il trasferimento CPU. I dati della simulazione non dipendono da questa scelta.

@@ -1,5 +1,9 @@
 # Verifiche di Living Abyss
 
+## Cattura nativa di Awakening
+
+Superate 12 tappe con RealityKit e Metal in c5af52d, dalla conferma di prima luce all’archivio sul terreno. [Video, indice e valori](Media/Awakening/RealityKit/README.md). I rapporti sono distinti dalle prove effettuate con il renderer Swift su CPU. Confermate 35 tappe precedenti in due sessioni interrotte dal limite di tempo. [Dettagli delle esecuzioni](Docs/APPLE_CHECKS.md). Nel montaggio della prima traversata la creatura sparisce per un istante durante l’apertura della crisalide. Le immagini in apertura della riva mostrano per un istante il fondale di riserva. La compilazione della modifica è riuscita sui due target Apple.
+
 ## Verifica grafica sul simulatore · 2.0.0 candidata
 
 - [Filmato della cellula](Media/Awakening/Portrait/README.md) superato dopo una correzione. La prima serie aveva 122 fotogrammi sul bordo. La ripetizione ha 352 pose, nove mutazioni e quattro fasi. Zero immagini sul bordo e zero duplicati in entrambe le verifiche prima e dopo la codifica. Il controllo dei vertici è attivo su tutte le pose. La scena è isolata.

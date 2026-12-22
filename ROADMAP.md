@@ -17,6 +17,8 @@ Dal ciclo 1.1 il collaudo fisico è rinviato. Per ogni tappa registrare test Swi
 
 ## Verso Awakening
 
+Confermati su iOS 18.6 i [dodici passaggi della 2.0 con RealityKit](Media/Awakening/RealityKit/README.md). Le [prove degli altri capitoli](Media/Awakening/RealityKit/Chapters/README.md) sono archiviate per singola scena. I video hanno un ritmo di montaggio indipendente dal tempo di calcolo.
+
 Superato il [controllo delle nove mutazioni in RealityKit](Media/Awakening/Portrait/README.md). La regressione della scena con tutti gli organismi e i materiali è tracciata nel [registro Apple](Docs/APPLE_CHECKS.md).
 
 La logica dei capitoli ha superato [289 test in 54 suite sul simulatore iOS](Docs/SIMULATOR_TESTS.csv). La configurazione con rendering diagnostico Swift ha superato [87 tappe dalla 1.1 alla 1.9](Media/Awakening/Chapters/README.md) e [12 tappe di Awakening](Media/Awakening/Simulator/steps.txt) in esecuzioni separate. Sono disponibili [le riprese e la prova di prima partita](Media/Awakening/README.md). Il prossimo passo è la verifica visiva dei capitoli con RealityKit su un simulatore compatibile. Le righe seguenti indicano gli scenari da mantenere nella regressione.

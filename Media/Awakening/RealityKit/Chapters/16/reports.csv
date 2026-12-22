@@ -1,0 +1,11 @@
+version,checkpoint,report,run,job
+1.6,nestSite,generation=1 eggs=0 viable=0 models=1 waterEggs=0 orbit=0.0 mass=20 alive=true hatching=false tick=0,50995014208,157434297271
+1.6,firstClutch,generation=1 eggs=1 viable=0 models=2 waterEggs=0 orbit=0.0 mass=13 alive=true hatching=false tick=0,50995014208,157434297271
+1.6,novelGene,generation=1 eggs=2 viable=0 models=3 waterEggs=0 orbit=-0.42 mass=10 alive=true hatching=false tick=0,50995014208,157434297271
+1.6,incubation,generation=1 eggs=2 viable=0 models=0 waterEggs=2 orbit=-0.42 mass=11 alive=true hatching=false tick=203,50995014208,157434297271
+1.6,ripeClutch,generation=1 eggs=3 viable=2 models=4 waterEggs=0 orbit=0.0 mass=8 alive=true hatching=false tick=773,50995014208,157434297271
+1.6,lastBreath,generation=1 eggs=3 viable=2 models=0 waterEggs=3 orbit=0.0 mass=8 alive=false hatching=false tick=774,50995014208,157434297271
+1.6,succession,generation=1 eggs=3 viable=2 models=4 waterEggs=0 orbit=0.21 mass=8 alive=false hatching=false tick=774,50995014208,157434297271
+1.6,hatching,generation=2 eggs=0 viable=0 models=0 waterEggs=0 orbit=0.21 mass=0 alive=true hatching=true tick=774,50995014208,157434297271
+1.6,newBlood,generation=2 eggs=0 viable=0 models=0 waterEggs=0 orbit=0.21 mass=1 alive=true hatching=false tick=817,50995014208,157434297271
+1.6,familyTree,generation=2 eggs=0 viable=0 models=4 waterEggs=0 orbit=-0.33 mass=1 alive=true hatching=false tick=817,50995014208,157434297271

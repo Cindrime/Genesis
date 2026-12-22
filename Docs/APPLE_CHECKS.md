@@ -42,6 +42,8 @@ Le versioni nel ramo di sviluppo indicano il contenuto della build. L’esito de
 | 20 | [60617e7](https://github.com/Cindrime/Genesis/actions/runs/50990508018) | 289 Debug, 285 Release e build superate. Su iOS 18.5 dopo Scene built, [SIGILL nel percorso di riverbero di CoreRE](Metal/audio-18.5.txt). Nessun fotogramma verificato |
 | 20 | [1beb385](https://github.com/Cindrime/Genesis/actions/runs/50993873986) | [Ripresa corretta](../Media/Awakening/Portrait/README.md). 352 su 352, controllo di proiezione e contenuto superato |
 | 20 | [c5af52d](https://github.com/Cindrime/Genesis/actions/runs/50995014208) | Compilazione simulatore e telefono, 289 Debug e 285 Release e pacchetto senza strumenti diagnostici superati |
+| 20 | [c5af52d, acquisizioni](https://github.com/Cindrime/Genesis/actions/runs/50995014208) | [12 tappe di Awakening](../Media/Awakening/RealityKit/README.md) superate con la vista 3D ridotta su 18.6. [Capitoli](../Media/Awakening/RealityKit/Chapters/README.md) 11, 16, 17 superati. Dei capitoli 12 e 18 salvati sette e due rapporti prima della scadenza dei 60 minuti nelle due sessioni. I capitoli 13, 14, 15 e 19 non erano ancora stati avviati |
+| 20 | [b265850](https://github.com/Cindrime/Genesis/actions/runs/51004540430/job/157465426417) | Correzione dell’ordine dei materiali nella muta e luce della riva sincronizzata alla simulazione. Compilazione del telefono e simulatore riuscita, 289 Debug e 285 Release superati su macOS |
 
 ## Difetti individuati con le acquisizioni
 
