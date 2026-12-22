@@ -128,6 +128,21 @@ struct Nursery: View {
     }
   }
 
+  private var preview: String {
+    let r = choice.recovery(for: game.world.player)
+    if r.empty { return "Ora otterrai solo massa. Il recupero è già completo." }
+    func amount(_ value: Float) -> String {
+      if value < 0.1 { return "meno di 0,1" }
+      return value.formatted(.number.precision(.fractionLength(0...1)))
+    }
+    var parts: [String] = []
+    if r.energy > 0 { parts.append("energia +" + amount(r.energy)) }
+    if r.health > 0 { parts.append("salute +" + amount(r.health)) }
+    if r.left > 0 { parts.append("arto sinistro +" + amount(100 * r.left) + "%") }
+    if r.right > 0 { parts.append("arto destro +" + amount(100 * r.right) + "%") }
+    return "Ora recuperi anche " + parts.joined(separator: " · ")
+  }
+
   private var crop: some View {
     VStack(alignment: .leading, spacing: 7) {
       HStack(spacing: 12) {
@@ -136,6 +151,9 @@ struct Nursery: View {
           Text("Biomassa " + choice.name).font(.title3.bold()).foregroundStyle(hue)
           Text("+\(choice.yields(boosted: owned)) massa" + choice.extra).font(.subheadline)
         }
+      }
+      if diving && choice != .amber && !game.world.player.transforming {
+        Text(preview).font(.footnote.weight(.medium)).accessibilityIdentifier("recovery-preview")
       }
       if !harvest.isEmpty { Text(harvest).font(.subheadline.bold()).foregroundStyle(Color.tissue) }
       if diving {
@@ -240,6 +258,7 @@ struct Nursery: View {
         Button("Riprova gratis") { start(p.mode) }.buttonStyle(Glass(active: true))
       case .won, .paid:
         Text("Biomassa " + choice.name + " pronta")
+        if choice != .amber { Text(preview).font(.footnote) }
         Button("Assimila · +\(choice.yields(boosted: owned)) massa") { claim() }
           .buttonStyle(Glass(active: true)).accessibilityIdentifier("claim")
       }

@@ -3,6 +3,30 @@ import XCTest
 @testable import GenesisCore
 
 final class CultureTests: XCTestCase {
+  func testCappedPreviewMatchesDoseAndPuzzle() throws {
+    for c in Culture.allCases {
+      for starter in [true, false] {
+        var w = World(seed: 77)
+        XCTAssertTrue(c.recovery(for: w.player).empty)
+        w.animals[0].energy = 97.5
+        w.animals[0].hp = 99
+        w.animals[0].physiology = Physiology(leftLoss: 0.125, rightLoss: 0.75)
+        let r = c.recovery(for: w.player)
+        XCTAssertEqual(r.energy, c == .azure ? 2.5 : 0)
+        XCTAssertEqual(r.health, c == .coral ? 1 : 0)
+        XCTAssertEqual(r.left, c == .coral ? 0.125 : 0)
+        XCTAssertEqual(r.right, c == .coral ? 0.25 : 0)
+        var attempt = win(c)
+        let paid = starter ? w.firstDose(c, owned: [c]) : attempt.settle(&w, owned: [])
+        XCTAssertEqual(paid, c.mass)
+        XCTAssertEqual(w.player.hp, 99 + r.health)
+        XCTAssertEqual(w.player.energy, 97.5 + r.energy)
+        XCTAssertEqual(w.player.physiology?.leftLoss, 0.125 - r.left)
+        XCTAssertEqual(w.player.physiology?.rightLoss, 0.75 - r.right)
+        XCTAssertNotNil(try Archive.restore(Archive.pack(w)))
+      }
+    }
+  }
   func testStableStarterArchiveAndInvalidDuplicate() throws {
     var w = World(seed: 77)
     let all = Set(Culture.allCases)
@@ -112,6 +136,7 @@ final class CultureTests: XCTestCase {
       }
       XCTAssertEqual(w.player.dna.stage, 3)
       XCTAssertEqual(w.kills, 5)
+      XCTAssertEqual(wins, boosted ? 18 : 27)
       print("Nine ranks amber boosted=\(boosted) wins=\(wins) massLeft=\(w.mass)")
     }
   }

@@ -10,13 +10,15 @@ Apri Pausa, poi Biomasse nella prima pagina del diario. Scegli un campione. Puoi
 | Azzurra | 4 | 6 | 32 energia fino a 100 |
 | Corallina | 4 | 6 | 18 salute fino a 100 e riparazione fino a 25 punti percentuali per arto |
 
+In pausa, controlla il recupero indicato accanto al campione e alla fine della prova. Per esempio, con energia a 97,5, Azzurra restituisce 2,5 punti di energia e tutta la massa indicata. Corallina calcola separatamente il recupero dei due arti. Se sei al massimo l’anteprima avverte che otterrai solo massa. Puoi tenere la prima dose per dopo. Una vittoria va riscossa prima di uscire dalla prova.
+
 Il negozio è accessibile anche dal menu. Ogni coltura acquistata dà una dose manuale alla resa base per partita, compresa quella corrente. Puoi conservarla per quando serve. Il vantaggio permanente del 50% si applica solo alle vittorie della stessa varietà. Le colture non si sommano su una vittoria. Chi ha tutte e tre le colture può scegliere di consumare subito le tre dosi, per 14 di massa totali. Vincendo anche la prima prova di Ambra si può iniziare con 23 di massa contro 6 senza colture. Questo vantaggio iniziale permette fino a tre gradi rapidi e richiede ulteriori prove di bilanciamento prima di abilitare vendite. Nessuna modifica alle prede richieste o agli organi disponibili. Aurora è una livrea indipendente con anteprima sul modello.
 
 ## Decisioni economiche
 
 L’acquisto permanente limita il costo per giocatore. La soluzione evita valute intermedie, vendita di tentativi, pubblicità, casualità a pagamento e incentivi legati alla sconfitta. I prezzi 1,99 per coltura e 0,99 per Aurora sono dati fittizi del test italiano. Solo StoreKit può mostrare un prezzo effettivo. Non sono stati stabiliti prezzi di vendita.
 
-Con i prezzi evolutivi della 1.2 e nove gradi prefissati, una partita alimentata solo da Ambra richiede 27 prove vinte gratis o 18 con la coltura, escludendo la dose iniziale. Il limite inferiore di nuoto fra prove è rispettivamente 650 e 425 secondi. Il test esclude ricerca delle prede, tempo delle prove e bottino. Ripetere il confronto dopo ogni revisione dell’economia.
+Con i prezzi evolutivi della 2.0 e nove gradi prefissati, una partita alimentata solo da Ambra richiede 27 prove vinte gratis o 18 con la coltura, escludendo la dose iniziale. Il limite inferiore di nuoto fra prove è rispettivamente 650 e 425 secondi. Il test esclude ricerca delle prede, tempo delle prove e bottino. Ripetere il confronto dopo ogni revisione dell’economia.
 
 ## Verifica e attivazione
 

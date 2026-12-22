@@ -29,8 +29,14 @@
       }
       let owned = app.descendants(matching: .any)["owned"].firstMatch
       app.launch()
+      let preview = app.staticTexts["recovery-preview"].firstMatch
       press("culture-1")
+      XCTAssertTrue(preview.waitForExistence(timeout: 8))
+      XCTAssertTrue(preview.label.contains("solo massa"))
+      photo("Azzurra")
       press("culture-2")
+      XCTAssertTrue(preview.waitForExistence(timeout: 8))
+      photo("Corallina")
       press("culture-0")
       photo("Shop")
       press("buy")

@@ -36,12 +36,12 @@ jobs:
             ARCHS="$(uname -m)" COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO build
   simulator:
     if: (contains(github.event.head_commit.message, '[simulator]') || contains(github.event.head_commit.message, '[all-scenes]') || contains(github.event.head_commit.message, '[second-half]')) && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
-    runs-on: macos-15
+    runs-on: ${{ contains(github.event.head_commit.message, '[intel-sim]') && 'macos-15-intel' || 'macos-15' }}
     strategy:
       fail-fast: false
       max-parallel: 2
       matrix:
-        chapter: ${{ fromJSON(contains(github.event.head_commit.message, '[all-scenes]') && '[11,12,13,14,15,16,17,18]' || contains(github.event.head_commit.message, '[second-half]') && '[15,16,17,18]' || '[0]') }}
+        chapter: ${{ fromJSON(contains(github.event.head_commit.message, '[all-scenes]') && '[11,12,13,14,15,16,17,18,19]' || contains(github.event.head_commit.message, '[second-half]') && '[15,16,17,18,19]' || '[0]') }}
     # Leave room to collect intermediate screens when CoreSimulator stalls.
     timeout-minutes: 24
     steps:
@@ -60,7 +60,7 @@ jobs:
           if-no-files-found: warn
   journey:
     if: contains(github.event.head_commit.message, '[journey]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
-    runs-on: macos-15
+    runs-on: ${{ contains(github.event.head_commit.message, '[intel-sim]') && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -78,7 +78,7 @@ jobs:
           if-no-files-found: warn
   nursery:
     if: contains(github.event.head_commit.message, '[shop]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
-    runs-on: macos-15
+    runs-on: ${{ contains(github.event.head_commit.message, '[intel-sim]') && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

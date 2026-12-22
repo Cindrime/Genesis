@@ -17,6 +17,27 @@ enum Culture: Int, CaseIterable, Codable {
     }
   }
   func yields(boosted: Bool) -> Int { mass + (boosted ? mass / 2 : 0) }
+
+  /// The dose preview and settlement use the same capped increments. Buying a
+  /// culture changes mass only. In particular a healthy animal earns no repair.
+  func recovery(for animal: Animal) -> Recovery {
+    Recovery(
+      energy: min(Float(energy), max(0, 100 - animal.energy)),
+      health: min(Float(health), max(0, 100 - animal.hp)),
+      left: self == .coral ? min(0.25, animal.physiology?.leftLoss ?? 0) : 0,
+      right: self == .coral ? min(0.25, animal.physiology?.rightLoss ?? 0) : 0)
+  }
+
+  struct Recovery: Equatable {
+    let energy, health, left, right: Float
+    var empty: Bool { energy == 0 && health == 0 && left == 0 && right == 0 }
+    func apply(to animal: inout Animal) {
+      animal.energy += energy
+      animal.hp += health
+      animal.physiology?.leftLoss -= left
+      animal.physiology?.rightLoss -= right
+    }
+  }
 }
 
 struct CultureRecord: Codable {
@@ -114,15 +135,8 @@ extension World {
     guard mass <= 100_000_000 - amount else { return nil }
     mass += amount
     animals[0].ingest()
-    if c == .azure { animals[0].energy = min(100, player.energy + Float(c.energy)) }
-    if c == .coral {
-      animals[0].hp = min(100, player.hp + Float(c.health))
-      if var p = player.physiology {
-        p.leftLoss = max(0, p.leftLoss - 0.25)
-        p.rightLoss = max(0, p.rightLoss - 0.25)
-        animals[0].physiology = p
-      }
-    }
+    let recovery = c.recovery(for: player)
+    recovery.apply(to: &animals[0])
     cultures = log
     return amount
   }
