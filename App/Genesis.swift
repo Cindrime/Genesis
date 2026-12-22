@@ -50,7 +50,12 @@ struct Console: View {
         case .family: FamilyGallery(game: game)
         case .lineage: LineageGallery(game: game)
         case .genes: GeneLab(game: game)
-        case .photo: PhotoConsole(game: game)
+        case .photo:
+          if let plate = game.plate {
+            FilmEditor(film: plate, haptics: game.haptics, dismiss: game.closePlate)
+          } else {
+            PhotoConsole(game: game)
+          }
         case .lost: ending
         case .molt:
           VStack(spacing: 4) {
@@ -89,64 +94,7 @@ struct Console: View {
       Button("Nuova vita", role: .destructive) { game.start(fresh: true) }
     }
   }
-  var menu: some View {
-    HStack {
-      VStack(alignment: .leading, spacing: 9) {
-        Text("GENESIS").font(.system(size: 54, weight: .thin)).tracking(8)
-        Text("ARTIFICIAL EVOLUTION").font(.caption.bold()).tracking(5).foregroundStyle(Color.tissue)
-        Spacer().frame(height: 11)
-        switch game.launch {
-        case .warming:
-          HStack(spacing: 12) {
-            ProgressView().tint(.tissue)
-            Text("La vita prende forma…").font(.subheadline)
-          }.frame(minHeight: 44)
-        case .delayed:
-          Text("La scena tarda a comparire.").font(.subheadline)
-          HStack {
-            Button("Riprova") { game.retryLight() }.buttonStyle(Glass(active: true))
-            Button("Prosegui") { game.proceed() }
-          }
-        case .ready:
-          if game.saved {
-            Button(
-              w.closedNest ? (w.succession ? "Scegli un erede" : "Archivio del nido") : w.player.transforming
-                ? "Riprendi la muta · \(Int(w.player.progress * 100))%"
-                : "Continua  ·  " + dna.title
-            ) { game.start(fresh: false) }.buttonStyle(
-              Glass(active: true)
-            ).accessibilityIdentifier("menu-continue")
-          }
-          HStack {
-            Button("Nuova vita") {
-              if let failure = game.loadFailure, !failure.canStartNewLife {
-                game.error = failure.localizedDescription
-              } else if game.saved || game.loadFailure != nil {
-                replace = true
-              } else {
-                game.start(fresh: true)
-              }
-            }.buttonStyle(Glass(active: !game.saved)).accessibilityIdentifier("menu-new")
-            Button {
-              game.nursery = true
-            } label: {
-              Label("Shop", systemImage: "bag")
-            }
-            .accessibilityIdentifier("shop")
-          }
-        }
-        Text(
-          "Assimila i semi verdi. Evita le sorgenti rosse.\nConsulta i comandi dal menu di pausa."
-        )
-        .font(.footnote).foregroundStyle(.white.opacity(0.76)).padding(.top, 5)
-      }
-      Spacer()
-    }.padding(.horizontal, 24).frame(maxHeight: .infinity)
-      .background(
-        LinearGradient(
-          colors: [.lagoonInk.opacity(0.94), .clear], startPoint: .leading, endPoint: .trailing
-        ).ignoresSafeArea())
-  }
+  var menu: some View { CinematicMenu(game: game, replace: $replace) }
   var ending: some View {
     VStack(spacing: 15) {
       Text(w.homecoming == nil ? "FINE DEL CICLO" : "CICLO COMPIUTO").font(.caption.bold())

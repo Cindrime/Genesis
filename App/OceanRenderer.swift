@@ -126,6 +126,9 @@ final class OceanRenderer {
   var familyDepth = 0
   var eggIndex = 0
   var familyAspect: Float = 2.16
+  let titleStage = TitleStage()
+  var photoRig = PhotoRig()
+  var photoAspect: Float = 2.16
   let camera = PerspectiveCamera()
   let library: MTLLibrary
   private let uploads: MTLCommandQueue?
@@ -253,7 +256,7 @@ final class OceanRenderer {
       geometryModifier: .init(named: modifier, in: library), lightingModel: .unlit)
     m.faceCulling = .none
     m.custom.value = ink
-    if name == "chrysalis" || name == "eggFilm" { m.blending = .transparent(opacity: 1.0) }
+    if name == "chrysalis" || name == "eggFilm" || name == "titleFilament" { m.blending = .transparent(opacity: 1.0) }
     return ModelEntity(mesh: try MeshResource.generate(from: [desc]), materials: [m])
   }
   func tint(_ node: ModelEntity, _ ink: SIMD4<Float>) {
@@ -309,6 +312,7 @@ final class OceanRenderer {
     let oldZoom = zoom
     if !photo { time += dt }
     frame += 1
+    if mode != .menu && titleStage.visible { titleStage.retire() }
     if mode == .family {
       let batch = PoseBatch(uploads)
       defer { batch.finish() }
@@ -348,15 +352,22 @@ final class OceanRenderer {
     }
     zoom += (desired - zoom) * (1 - exp(-dt * 5.7))
     let shift: Float = mode == .genes ? 0.53 : mode == .menu ? -0.5 : 0
-    let target = show || photo ? center + V3(zoom * shift, 0, 0) : look
+    let target: V3
+    if photo {
+      target = center + photoRig.offset(orbit: orbit, zoom: zoom, aspect: photoAspect)
+      focus = target
+    } else {
+      target = show ? center + V3(zoom * shift, 0, 0) : look
+    }
     if frame == 1 || simd_distance(focus, target) > 6 { focus = target }
     focus += (target - focus) * (1 - exp(-dt * 8))
     let shake =
       hero.action == .hit && !show && !photo ? sin(time * 85) * 0.084 * (1 - hero.progress) : 0
     let handoff = mode == .molt ? max(0, (hero.progress - 0.8) * 5) : 0
-    let tilt: Float = photo ? 0.84 : show ? 0.46 + pulse * 0.32 + handoff * 0.14 : 0.6
+    let tilt: Float = photo ? photoRig.tilt : show ? 0.46 + pulse * 0.32 + handoff * 0.14 : 0.6
     precession = photo ? orbit : 0
-    let origin = V3(shake + sin(precession) * zoom * tilt, zoom, cos(precession) * zoom * tilt)
+    let elevation = photo ? zoom * photoRig.altitude : zoom
+    let origin = V3(shake + sin(precession) * elevation * tilt, elevation, cos(precession) * elevation * tilt)
     camera.look(at: focus, from: focus + origin, relativeTo: nil)
     try reef.draw(self, world: world, high: high)
     // A stationary photo changes only the camera orbit. Keep the existing buffers,
@@ -382,6 +393,7 @@ final class OceanRenderer {
       try waterColumn.draw(in: self, world: world, high: high, batch: batch)
       try provinceStage.draw(self, in: world)
     }
+    if mode == .menu { try titleStage.draw(self, world, dt, batch, high: high) }
     while windows.count > world.animals.count {
       windows.removeLast()
       skins.removeValue(forKey: windows.count)?.model.removeFromParent()
@@ -425,7 +437,7 @@ final class OceanRenderer {
       let drift = sin(time * 0.68) * 0.41
       let yaw =
         changing
-        ? a.moltAngle(start: resuming ? 0 : orbit, drift: drift)
+        ? a.moltAngle(start: resuming ? 0 : orbit, drift: drift) + (resuming ? orbit : 0)
         : show ? orbit + drift : a.yaw
       node.orientation = simd_quatf(angle: yaw, axis: [0, 1, 0])
       let scheduled = SkinWindow.scheduled(index: i, frame: frame, high: high, detailed: detailed)

@@ -136,6 +136,7 @@ for stage in "${stages[@]}"; do
   done
   xcrun simctl io "$phone" screenshot "DerivedData/Checks/$stage.png"
   test -s "$container/Documents/$stage.ready"
+  if [[ "$stage" == silverPrint ]]; then cp "$container/Documents/silver-print.jpg" DerivedData/Checks/; fi
   if [[ "${1:-}" == --chapter-* && "$stage" != warmup ]]; then
     test -s "$container/Documents/$stage.report"
     cp "$container/Documents/$stage.report" DerivedData/Checks/

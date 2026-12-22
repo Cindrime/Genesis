@@ -38,7 +38,11 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
     didSet {
       if screen != .swim && screen != .molt { cadence.interrupt() }
       if screen != .genes { illustration = nil }
-      if oldValue == .photo && screen != .photo { cancelCapture() }
+      if oldValue == .photo && screen != .photo {
+        cancelCapture()
+        closePlate()
+      }
+      if screen == .menu { orbit = 0 }
     }
   }
   @Published var familyDepth = 0
@@ -81,6 +85,19 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
   @Published var haptics = !UserDefaults.standard.bool(forKey: "quiet") {
     didSet { UserDefaults.standard.set(!haptics, forKey: "quiet") }
   }
+  @Published var photoRig = PhotoRig()
+  @Published private(set) var plate: FilmSession?
+
+  func develop() {
+    guard screen == .photo, !capturing, let exposure, plate == nil else { return }
+    plate = FilmSession(source: exposure)
+  }
+
+  func closePlate() {
+    plate?.discard()
+    plate = nil
+  }
+
   @Published var magnification: Float = 1
   @Published private(set) var exposure: URL?
   @Published var photoGuides = true
@@ -256,10 +273,12 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
     screen = .photo
   }
   func resetPhoto() {
+    photoRig = PhotoRig()
     orbit = 0
     magnification = 1
   }
   func framePhoto(_ pose: PhotoPose) {
+    photoRig = PhotoRig()
     let lens = pose.lens(heading: world.player.yaw)
     orbit = lens.orbit
     magnification = lens.zoom
@@ -268,7 +287,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
     if capturing { shot.cancel() }
   }
   func capture() {
-    guard screen == .photo, let view, let ticket = shot.begin() else { return }
+    guard screen == .photo, plate == nil, let view, let ticket = shot.begin() else { return }
     DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
       guard let self, self.capturing, self.shot.finish(ticket) else { return }
       self.error = "Scatto non disponibile. Riprova."
@@ -322,6 +341,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
     cadence.sample(
       display.timestamp, high: effectiveHigh, active: screen == .swim || screen == .molt)
     guard screen != .pause && screen != .lost else { return }
+    if screen == .photo && plate != nil { return }
     let stepTime = screen == .swim ? dt * world.combatScale : dt
     if screen == .swim {
       #if DEBUG && targetEnvironment(simulator)
@@ -376,6 +396,12 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
         renderer?.eggIndex = eggIndex
         if let bounds = view?.bounds, bounds.height > 0 {
           renderer?.familyAspect = Float(bounds.width / bounds.height)
+        }
+      }
+      if screen == .photo {
+        renderer?.photoRig = photoRig
+        if let bounds = view?.bounds, bounds.height > 0 {
+          renderer?.photoAspect = Float(bounds.width / bounds.height)
         }
       }
       try renderer?.draw(

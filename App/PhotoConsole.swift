@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The reference grid lives above ARView so it never appears in an exported frame.
 private struct Thirds: View {
+  let placement: PhotoRig.Placement
   var body: some View {
     Canvas { context, size in
       var grid = Path()
@@ -14,7 +15,7 @@ private struct Thirds: View {
         grid.addLine(to: CGPoint(x: size.width, y: y))
       }
       context.stroke(grid, with: .color(.white.opacity(0.26)), lineWidth: 0.65)
-      let center = CGPoint(x: size.width / 2, y: size.height / 2)
+      let center = CGPoint(x: size.width * CGFloat(0.5 + placement.horizontal), y: size.height / 2)
       var cross = Path()
       cross.move(to: CGPoint(x: center.x - 5, y: center.y))
       cross.addLine(to: CGPoint(x: center.x + 5, y: center.y))
@@ -30,6 +31,7 @@ struct PhotoConsole: View {
   @ObservedObject var game: Game
   @Environment(\.dynamicTypeSize) private var textSize
   @State private var startAngle: Float?
+  @State private var startElevation: Float?
   @GestureState private var isRotating = false
   @State private var adjustedManually = false
   @State private var acknowledged = false
@@ -41,12 +43,36 @@ struct PhotoConsole: View {
       let compact = layout.compact
       ZStack {
         orbitPad
-        if game.photoGuides { Thirds() }
+        if game.photoGuides { Thirds(placement: game.photoRig.placement) }
         if game.photoVitals {
           VitalCard(animal: game.world.player, compact: compact)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 8).allowsHitTesting(false)
         }
+        VStack(alignment: .trailing, spacing: 5) {
+          HStack(spacing: 6) {
+            if game.photoRig != PhotoRig() {
+              VStack(alignment: .trailing, spacing: 1) {
+                Text(game.photoRig.placement.name)
+                Text("\(game.photoRig.degrees)°").monospacedDigit()
+              }.font(.caption2.weight(.semibold))
+                .padding(7).background(Color.lagoonInk.opacity(0.81), in: RoundedRectangle(cornerRadius: 9))
+                .allowsHitTesting(false)
+            }
+            icon("viewfinder", "Cambia posizione del soggetto", lit: game.photoRig.placement != .center) {
+              game.photoRig.shift()
+              adjustedManually = true
+            }
+            .accessibilityValue(game.photoRig.placement.name)
+            .accessibilityIdentifier("photo-placement")
+          }
+          if game.exposure != nil {
+            icon("camera.filters", "Apri camera oscura", lit: true) { game.develop() }
+              .disabled(game.capturing).accessibilityIdentifier("photo-proof")
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.trailing, 8)
         VStack(spacing: 0) {
           HStack(spacing: 0) {
             HStack(spacing: 6) {
@@ -81,7 +107,7 @@ struct PhotoConsole: View {
                     .background(Color.tissue, in: Capsule()).foregroundStyle(Color.lagoonInk)
                 }.accessibilityLabel("Esporta ultimo scatto")
               } else if !compact {
-                Text("Trascina per ruotare").font(.caption.weight(.medium)).lineLimit(1)
+                Text("Trascina per orientare").font(.caption.weight(.medium)).lineLimit(1)
                   .minimumScaleFactor(0.75)
                   .padding(.horizontal, 12).padding(.vertical, 7).background(
                     Color.lagoonInk.opacity(0.8), in: Capsule())
@@ -157,12 +183,23 @@ struct PhotoConsole: View {
         DragGesture().updating($isRotating) { _, value, _ in value = true }
           .onChanged { drag in
             if startAngle == nil { startAngle = game.orbit }
+            if startElevation == nil { startElevation = game.photoRig.elevation }
+            let start = startElevation ?? game.photoRig.elevation
+            game.photoRig.raise(to: start - Float(drag.translation.height) * 0.006)
             game.orbit = (startAngle ?? game.orbit) + Float(drag.translation.width) * 0.012
             adjustedManually = true
           }
       )
-      .onChange(of: isRotating) { _, active in if !active { startAngle = nil } }
+      .onChange(of: isRotating) { _, active in if !active { startAngle = nil; startElevation = nil } }
       .accessibilityElement(children: .ignore).accessibilityLabel("Rotazione della fotocamera")
+      .accessibilityAction(named: Text("Alza la fotocamera")) {
+        game.photoRig.raise(to: game.photoRig.elevation + 0.14)
+        adjustedManually = true
+      }
+      .accessibilityAction(named: Text("Abbassa la fotocamera")) {
+        game.photoRig.raise(to: game.photoRig.elevation - 0.14)
+        adjustedManually = true
+      }
       .accessibilityAdjustableAction { direction in
         adjustedManually = true
         switch direction {
