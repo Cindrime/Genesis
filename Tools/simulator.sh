@@ -12,14 +12,15 @@ finish_simulation() {
   local result=$?
   set +e
   abort_recording
-  if [[ -n "${container:-}" ]]; then
+  if [[ -s "${runPath:-}" ]]; then
+    container=$(cat "$runPath")
     for report in launch-trace.txt failure.txt; do
       if [[ -s "$container/Documents/$report" ]]; then
         cp "$container/Documents/$report" DerivedData/Checks/
         cat "DerivedData/Checks/$report"
       fi
     done
-    if [[ $result != 0 ]]; then
+    if [[ $result != 0 && "${suite:-0}" == 0 ]]; then
       xcrun simctl io "$phone" screenshot DerivedData/Checks/interruption.png
       python3 Tools/Release/crash.py "$HOME/Library/Logs/DiagnosticReports" > DerivedData/Checks/termination.txt
       cat DerivedData/Checks/termination.txt
@@ -35,8 +36,14 @@ xcodebuild -project Genesis.xcodeproj -scheme Genesis -configuration Debug \
   COMPILER_INDEX_STORE_ENABLE=NO -destination "id=$phone" -derivedDataPath "$PWD/DerivedData" CODE_SIGNING_ALLOWED=NO build
 xcrun simctl bootstatus "$phone" -b
 app=it.cindrime.genesis
+# Every run is scoped to the freshly created GenesisQA device above.
+# A subshell gives each chapter its own recording trap and failure status.
+capture_session() (
+set -euo pipefail
+trap abort_recording EXIT
 xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/Genesis.app
 container=$(xcrun simctl get_app_container "$phone" "$app" data)
+printf '%s\n' "$container" > "$runPath"
 if [[ "${1:-}" == "--presentation" || "${1:-}" == "--guide" ]]; then
   docs="$container/Documents"
   mkdir -p "$docs"
@@ -120,6 +127,7 @@ if [[ "${1:-}" =~ ^--chapter-[0-9][0-9]$ ]]; then
     [[ "$name" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 1
     stages+=("$name")
   done < "$docs/chapter.txt"
+  [[ "${#stages[@]}" -ge 2 && "${stages[0]}" == warmup ]]
   cp "$docs/chapter.txt" DerivedData/Checks/
 elif [[ "${1:-}" == "--performance" ]]; then
   mkdir -p "$container/Documents"
@@ -230,3 +238,54 @@ PYTHON
   fi
   touch "$container/Documents/$stage.continue"
 done
+)
+
+runPath=$(mktemp)
+if [[ "${1:-}" == "--suite" ]]; then
+  for n in {11..20}; do test ! -e "DerivedData/Run-$n" || exit 1; done
+  test -z "$(ls -A DerivedData/Checks)" || exit 1
+fi
+if [[ "${1:-}" != "--suite" ]]; then
+  capture_session "$@"
+  exit 0
+fi
+
+# One boot, one build, ten clean installs. Preserve reports even if a later
+# chapter fails. Stop early only for an unavailable first frame or a crash
+# before chapter registration, common to every scene.
+suite=1
+result=0
+for chapter in 20 11 12 13 14 15 16 17 18 19; do
+  echo "Starting chapter $chapter"
+  : > "$runPath"
+  set +e
+  capture_session "--chapter-$chapter"
+  status=$?
+  set -e
+  container=$(cat "$runPath")
+  if [[ -n "$container" ]]; then
+    for report in launch-trace.txt failure.txt; do
+      if [[ -s "$container/Documents/$report" ]]; then
+        cp "$container/Documents/$report" DerivedData/Checks/
+        cat "DerivedData/Checks/$report"
+      fi
+    done
+  fi
+  if [[ "$status" != 0 ]]; then
+    result=1
+    xcrun simctl io "$phone" screenshot DerivedData/Checks/interruption.png || true
+    python3 Tools/Release/crash.py "$HOME/Library/Logs/DiagnosticReports" > DerivedData/Checks/termination.txt
+    cat DerivedData/Checks/termination.txt
+  fi
+  mv DerivedData/Checks "DerivedData/Run-$chapter"
+  mkdir DerivedData/Checks
+  echo "Chapter $chapter exited with $status"
+  if [[ ! -s "DerivedData/Run-$chapter/chapter.txt" ]]; then
+    result=1
+    break
+  fi
+  # Only uninstall from the isolated temporary simulator created by this script.
+  xcrun simctl uninstall "$phone" "$app"
+done
+: > "$runPath"
+exit "$result"
