@@ -23,6 +23,8 @@ La versione aggiornata applica alla membrana il segnale di digestione corretto, 
 
 ## L’app su iOS Simulator
 
+[Apri i nove capitoli precedenti](Chapters/README.md) · [Passa al Vivaio](../Vivaio/README.md)
+
 [![Emersione](Awakening.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Awakening.mp4)
 
 [Emersione e sfida dell’Alfa · 26,5 secondi](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Awakening.mp4) · [Prima muta · 14,2 secondi](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Metamorfosi.mp4)

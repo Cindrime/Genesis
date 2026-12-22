@@ -1,0 +1,104 @@
+1.1 Tessuti
+inspiration renderer=SwiftCPU width=0.5209213 heart=-1.0 digestion=0.0 leftLoss=0.0 scarVertices=0 contacts=0 interArm=0 high=true
+expiration renderer=SwiftCPU width=0.49476758 heart=-0.47840527 digestion=0.0 leftLoss=0.0 scarVertices=0 contacts=0 interArm=0 high=true
+swallow renderer=SwiftCPU width=0.5721536 heart=-0.34281486 digestion=0.22322221 leftLoss=0.0 scarVertices=0 contacts=0 interArm=0 high=true
+digest renderer=SwiftCPU width=0.52276796 heart=-0.17698577 digestion=0.6878691 leftLoss=0.0 scarVertices=0 contacts=0 interArm=0 high=true
+touch renderer=SwiftCPU width=0.5028479 heart=-0.12 digestion=0.0 leftLoss=0.0 scarVertices=0 contacts=4 interArm=45 high=true
+cut renderer=SwiftCPU width=0.5028479 heart=-0.12 digestion=0.0 leftLoss=1.0 scarVertices=35 contacts=0 interArm=126 high=true
+budLeft renderer=SwiftCPU width=0.5028479 heart=-0.12 digestion=0.0 leftLoss=0.5350003 scarVertices=35 contacts=0 interArm=61 high=true
+healed renderer=SwiftCPU width=0.5028479 heart=-0.12 digestion=0.0 leftLoss=0.0 scarVertices=35 contacts=0 interArm=44 high=true
+drift renderer=SwiftCPU width=0.5028479 heart=-0.12 digestion=0.0 leftLoss=0.0 scarVertices=35 contacts=0 interArm=44 high=false
+
+1.2 Acque profonde
+pilgrim renderer=SwiftCPU pos=SIMD2<Float>(0.0, 0.0) portal=SIMD4<Float>(0.0, 0.0, 0.0, 0.6005126) high=true lightLoss=0.0 energy=0.0 vision=10.5
+grotto renderer=SwiftCPU pos=SIMD2<Float>(-1.0078356, -7.8) portal=SIMD4<Float>(-1.0078356, -7.8, 0.0, 0.6005126) high=true lightLoss=0.0 energy=0.0 vision=6.5
+crossing renderer=SwiftCPU pos=SIMD2<Float>(-1.179221, -14.157056) portal=SIMD4<Float>(-1.179221, -14.157056, 0.0, 0.60051256) high=true lightLoss=0.0 energy=0.0 vision=6.5
+vault renderer=SwiftCPU pos=SIMD2<Float>(0.8971501, 4.8) portal=SIMD4<Float>(0.8971501, 4.8, -0.8093889, 0.22469905) high=false lightLoss=0.0 energy=0.0 vision=6.5
+lanterns renderer=SwiftCPU pos=SIMD2<Float>(0.0, 0.0) portal=SIMD4<Float>(0.0, 0.0, 0.0, 0.6005126) high=true lightLoss=0.0 energy=4.2 vision=6.5
+vortex renderer=SwiftCPU pos=SIMD2<Float>(3.0, 0.0) portal=SIMD4<Float>(3.0, 0.0, 0.0, 0.6005126) high=true lightLoss=0.0 energy=-2.35 vision=5.265
+shelterEye renderer=SwiftCPU pos=SIMD2<Float>(0.0, 0.0) portal=SIMD4<Float>(0.0, 0.0, 0.0, 0.6005126) high=false lightLoss=0.0 energy=-0.0 vision=6.5
+cove renderer=SwiftCPU pos=SIMD2<Float>(9.0, -5.0) portal=SIMD4<Float>(9.0, -5.0, 0.0, 0.6005126) high=true lightLoss=1.0 energy=0.0 vision=4.485
+litCove renderer=SwiftCPU pos=SIMD2<Float>(9.0, -5.0) portal=SIMD4<Float>(9.0, -5.0, 0.0, 0.6005126) high=true lightLoss=1.0 energy=0.0 vision=9.743023
+midnightSea renderer=SwiftCPU pos=SIMD2<Float>(0.0, 0.0) portal=SIMD4<Float>(0.0, 0.0, 0.0, 0.6005126) high=true lightLoss=1.0 energy=0.0 vision=8.671291
+
+1.3 Genoma
+geneBranches renderer=SwiftCPU catalogue=48 synthesis=whip organs=2 vertices=450 high=true
+geneBloom renderer=SwiftCPU synthesis=whip organs=2 vertices=450 high=true
+geneWhip renderer=SwiftCPU synthesis=whip organs=2 vertices=450 high=true
+geneGuard renderer=SwiftCPU synthesis=guardPlate organs=2 vertices=588 high=true
+genePhantom renderer=SwiftCPU synthesis=phantom organs=2 vertices=588 high=true
+geneCloak renderer=SwiftCPU synthesis=phantom organs=2 vertices=588 high=false
+geneForager renderer=SwiftCPU synthesis=forager organs=2 vertices=450 high=true
+geneTurbine renderer=SwiftCPU synthesis=turbine organs=2 vertices=588 high=true
+
+1.4 Caccia
+huntAim renderer=SwiftCPU tick=605 hp=100.0 marks=2 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1
+huntRelease renderer=SwiftCPU tick=613 hp=100.0 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1
+huntClasp renderer=SwiftCPU tick=612 hp=94.0523 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1
+huntCoil renderer=SwiftCPU tick=627 hp=100.0 marks=1 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1
+huntCaught renderer=SwiftCPU tick=669 hp=93.16205 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=1
+huntSlip renderer=SwiftCPU tick=670 hp=93.17105 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1
+huntPerfect renderer=SwiftCPU tick=637 hp=100.0 marks=1 scale=0.4 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1
+huntShell renderer=SwiftCPU tick=605 hp=74.63768 marks=0 scale=1.0 woundVertices=294 bite=1.0 eyes=1.0 voltage=1.0 fever=0.0 predator=-1
+huntEye renderer=SwiftCPU tick=605 hp=74.63768 marks=0 scale=1.0 woundVertices=198 bite=1.0 eyes=0.73 voltage=1.0 fever=0.0 predator=-1
+huntJaw renderer=SwiftCPU tick=605 hp=74.63768 marks=0 scale=1.0 woundVertices=294 bite=0.65 eyes=1.0 voltage=1.0 fever=0.0 predator=-1
+huntBank renderer=SwiftCPU tick=605 hp=74.63768 marks=0 scale=1.0 woundVertices=99 bite=1.0 eyes=1.0 voltage=0.5 fever=0.0 predator=-1
+huntFin renderer=SwiftCPU tick=605 hp=74.63768 marks=0 scale=1.0 woundVertices=294 bite=1.0 eyes=1.0 voltage=1.0 fever=0.0 predator=-1
+huntRebuilt renderer=SwiftCPU tick=605 hp=74.63768 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=1.0 fever=0.0 predator=-1
+huntVenom renderer=SwiftCPU tick=605 hp=91.0 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1
+huntFever renderer=SwiftCPU tick=605 hp=88.0 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=5.0 predator=-1
+huntCure renderer=SwiftCPU tick=606 hp=88.009 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1
+
+1.5 Rete trofica
+webHunt renderer=SwiftCPU tick=0 species=grazer living=1/1 harvest=0 arrivals=0 wait=0.0 seeds=100 energy=18.0 pressure=SelectionPressure(pulse: 0.0, lunge: 0.0, bite: 0.0) insulated=0 agile=0 childHP=32.0 vx=1.8479971
+webCollapse renderer=SwiftCPU tick=9 species=stalker living=0/3 harvest=3 arrivals=0 wait=17.850002 seeds=100 energy=18.0 pressure=SelectionPressure(pulse: 0.0, lunge: 0.99789983, bite: 0.0) insulated=0 agile=0 childHP=10.0 vx=0.0
+webScarcity renderer=SwiftCPU tick=330 species=stalker living=0/3 harvest=3 arrivals=0 wait=12.500084 seeds=82 energy=18.0 pressure=SelectionPressure(pulse: 0.0, lunge: 0.9229938, bite: 0.0) insulated=0 agile=0 childHP=10.0 vx=-0.26392263
+webReturn renderer=SwiftCPU tick=1100 species=stalker living=1/3 harvest=3 arrivals=1 wait=2.6833336 seeds=83 energy=18.0 pressure=SelectionPressure(pulse: 0.0, lunge: 0.7433126, bite: 0.0) insulated=0 agile=0 childHP=10.0 vx=-0.52049553
+webBloom renderer=SwiftCPU tick=330 species=grazer living=0/3 harvest=3 arrivals=0 wait=12.500084 seeds=100 energy=22.0 pressure=SelectionPressure(pulse: 0.0, lunge: 0.9229938, bite: 0.0) insulated=0 agile=0 childHP=32.0 vx=-1.6748577
+webPulse renderer=SwiftCPU tick=550 species=dart living=2/5 harvest=4 arrivals=1 wait=2.8333335 seeds=100 energy=21.2 pressure=SelectionPressure(pulse: 0.8716563, lunge: 0.0, bite: 0.0) insulated=1 agile=0 childHP=21.0 vx=0.0
+webShell renderer=SwiftCPU tick=556 species=dart living=1/5 harvest=5 arrivals=1 wait=2.7333336 seeds=100 energy=21.2 pressure=SelectionPressure(pulse: 0.9985999, lunge: 0.0, bite: 0.0) insulated=1 agile=0 childHP=4.152174 vx=1.288493
+webLunge renderer=SwiftCPU tick=550 species=grazer living=2/5 harvest=4 arrivals=1 wait=2.8333335 seeds=100 energy=21.2 pressure=SelectionPressure(pulse: 0.0, lunge: 0.8716563, bite: 0.0) insulated=0 agile=1 childHP=10.0 vx=0.0
+webSlide renderer=SwiftCPU tick=550 species=grazer living=2/5 harvest=4 arrivals=1 wait=2.8333335 seeds=100 energy=21.2 pressure=SelectionPressure(pulse: 0.0, lunge: 0.8716563, bite: 0.0) insulated=0 agile=1 childHP=10.0 vx=1.9503478
+webBite renderer=SwiftCPU tick=550 species=grazer living=2/5 harvest=4 arrivals=1 wait=2.8333335 seeds=100 energy=21.2 pressure=SelectionPressure(pulse: 0.0, lunge: 0.0, bite: 0.8716563) insulated=0 agile=0 childHP=10.0 vx=0.0
+
+1.6 Generazioni
+nestSite renderer=SwiftCPU generation=1 eggs=0 viable=0 models=1 waterEggs=0 orbit=0.0 mass=20 alive=true hatching=false tick=0
+firstClutch renderer=SwiftCPU generation=1 eggs=1 viable=0 models=2 waterEggs=0 orbit=0.0 mass=13 alive=true hatching=false tick=0
+novelGene renderer=SwiftCPU generation=1 eggs=2 viable=0 models=3 waterEggs=0 orbit=-0.42 mass=10 alive=true hatching=false tick=0
+incubation renderer=SwiftCPU generation=1 eggs=2 viable=0 models=0 waterEggs=2 orbit=0.0 mass=11 alive=true hatching=false tick=203
+ripeClutch renderer=SwiftCPU generation=1 eggs=3 viable=2 models=4 waterEggs=0 orbit=0.0 mass=8 alive=true hatching=false tick=773
+lastBreath renderer=SwiftCPU generation=1 eggs=3 viable=2 models=0 waterEggs=3 orbit=0.0 mass=8 alive=false hatching=false tick=774
+succession renderer=SwiftCPU generation=1 eggs=3 viable=2 models=4 waterEggs=0 orbit=0.21 mass=8 alive=false hatching=false tick=774
+hatching renderer=SwiftCPU generation=2 eggs=0 viable=0 models=0 waterEggs=0 orbit=0.0 mass=0 alive=true hatching=true tick=774
+newBlood renderer=SwiftCPU generation=2 eggs=0 viable=0 models=0 waterEggs=0 orbit=0.0 mass=1 alive=true hatching=false tick=819
+familyTree renderer=SwiftCPU generation=2 eggs=0 viable=0 models=4 waterEggs=0 orbit=-0.33 mass=1 alive=true hatching=false tick=819
+
+1.7 Titani
+sporeBond renderer=SwiftCPU kind=mother opened=1 inner=0.0 hp=100.0 grafts=0 tick=122
+fireGills renderer=SwiftCPU kind=leviathan opened=1 inner=0.0 hp=99.99169 grafts=0 tick=98
+hollowFangs renderer=SwiftCPU kind=devourer opened=1 inner=0.0 hp=100.0 grafts=0 tick=124
+redDisc renderer=SwiftCPU kind=ancient opened=1 inner=0.0 hp=100.0 grafts=0 tick=38
+safeEye renderer=SwiftCPU kind=ancient opened=2 inner=1.04 hp=100.0 grafts=0 tick=132
+goldenGift renderer=SwiftCPU kind=ancient opened=3 inner=0.0 hp=100.0 grafts=1 tick=258
+fourGrafts renderer=SwiftCPU grafts=4 photo=true titanRetired=true
+
+1.8 Province
+amberGarden renderer=SwiftCPU zone=amber phase=bloom reserve=0.91800106 residents=2 losses=0 kills=0 energy=75.979904
+blanched renderer=SwiftCPU zone=amber phase=bleached reserve=0.02158557 residents=2 losses=0 kills=0 energy=96.29495
+lastPulse renderer=SwiftCPU zone=amber phase=extinct reserve=0.0 residents=0 losses=2 kills=2 energy=100.0
+extinctionLedger renderer=SwiftCPU zone=amber phase=extinct reserve=0.0 residents=0 losses=2 kills=2 energy=100.0
+
+1.9 Camera e suono
+titleReef renderer=SwiftCPU menuTime=1.4429139 orbit=0.0 vertices=9876
+turnSpecimen renderer=SwiftCPU menuTime=2.8568475 orbit=1.14 vertices=9876
+leftThird renderer=SwiftCPU tick=0 lens=Terzo sinistro tilt=64
+lowAngle renderer=SwiftCPU tick=0 lens=Terzo destro tilt=24
+exposure19 renderer=SwiftCPU tick=0 lens=Terzo destro tilt=24 exposure=640x296
+amberProof renderer=SwiftCPU tick=0 lens=Terzo destro tilt=24 tone=Ambra EV=0.36 blur=0.0
+focusProof renderer=SwiftCPU tick=0 lens=Terzo destro tilt=24 tone=Argento EV=0.72 blur=0.86
+silverPrint renderer=SwiftCPU tick=0 lens=Terzo destro tilt=24 print=640x296 changed=1152 chroma=0 bright=1036
+clearLens renderer=SwiftCPU tick=0 lens=Centro tilt=50
+choirLeft renderer=SwiftCPU layers=8 biome=0 bed=0.98361313 accent=0.75997055 pan=-0.7364879 engineVoices=2
+pursuerEast renderer=SwiftCPU layers=8 biome=1 bed=0.98286337 accent=0.7373038 pan=0.7558582 engineVoices=4
+pursuerWest renderer=SwiftCPU layers=8 biome=2 bed=0.98312116 accent=0.668019 pan=-0.7558495 engineVoices=3
+deepHush renderer=SwiftCPU layers=8 biome=3 bed=0.9828397 accent=0.043230876 pan=-9.513355e-06 engineVoices=3

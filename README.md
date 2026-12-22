@@ -10,6 +10,8 @@ Replay della simulazione Swift con grafica diagnostica su CPU e audio procedural
 
 Due registrazioni accelerate senza audio, con interfaccia SwiftUI, rendering diagnostico su CPU e comandi automatici. Il capitolo terrestre comincia da un salvataggio di prova all’Apice.
 
+[Nove capitoli e confronto delle inquadrature](Media/Awakening/Chapters/README.md) · [Corrente e Aurora](Media/Vivaio/Corrente/README.md) · [289 test nel simulatore](Docs/SIMULATOR_TESTS.csv)
+
 ## Come giocare
 
 1. Nuota verso i quattro semi iniziali. Scegli un organo in Evolvi e apri Rami per specializzarlo. [I 48 tratti e le 5 fusioni](Docs/GENOME.md).
@@ -20,14 +22,14 @@ Due registrazioni accelerate senza audio, con interfaccia SwiftUI, rendering dia
 
 ### Compilazione e verifiche
 
-Apri Genesis.xcodeproj in Xcode. Seleziona Genesis e il simulatore di iPhone 14 Pro Max con iOS 18 o successivo. [Dieci schermate del Vivaio su iOS Simulator](Media/Vivaio/README.md). Il target iPhone usa solo framework Apple. Per un dispositivo serve la firma del titolare. I test su telefono sono rinviati. Consulta [risultati e limiti](TEST_RESULTS.md) prima di interpretare la versione come build convalidata.
+Apri Genesis.xcodeproj in Xcode. Seleziona Genesis e il simulatore di iPhone 14 Pro Max con iOS 18 o successivo. [Immagini del Vivaio su iOS Simulator](Media/Vivaio/README.md). Il target iPhone usa solo framework Apple. Per un dispositivo serve la firma del titolare. I test su telefono sono rinviati. Consulta [risultati e limiti](TEST_RESULTS.md) prima di interpretare la versione come build convalidata.
 
 - `bash Tools/check.sh` esegue il modulo Swift in Debug e Release. Su macOS compila anche il prodotto generico per iPhone senza firma.
 - `bash Tools/Release/core-simulator.sh` esegue i test SwiftPM in un simulatore iOS temporaneo senza inizializzare la scena grafica.
 - `bash Tools/simulator.sh --chapter-20` crea un simulatore temporaneo e registra il passaggio a terra. Sostituisci 20 con un numero da 11 a 19 per i rispettivi scenari. Il risultato si trova in DerivedData/Checks.
 - `bash Tools/simulator.sh --suite` riusa lo stesso simulatore temporaneo e installa una copia pulita per ogni capitolo. Richiede cartelle di prova libere. Vedi il [registro Apple](Docs/APPLE_CHECKS.md).
 - `bash Tools/Release/journey.sh` controlla avvio, gesti, inserimento di una mutazione e riapertura. `bash Tools/Release/nursery.sh` richiede il catalogo locale di StoreKitTest. Le due prove usano simulatori temporanei.
-- `GENESIS_REFERENCE=1 bash Tools/simulator.sh --chapter-20` abilita la rappresentazione Swift diagnostica per le macchine che si arrestano durante la creazione di ARView. Per provare i comandi nella stessa modalità usa `GENESIS_REFERENCE=1 bash Tools/Release/journey.sh`. Le immagini di questa configurazione non convalidano RealityKit.
+- `GENESIS_REFERENCE=1 bash Tools/simulator.sh --chapter-20` abilita la rappresentazione Swift diagnostica per le macchine che si arrestano durante la creazione di ARView. Per ripetere le due serie di immagini dei capitoli precedenti usa `GENESIS_REFERENCE=1 GENESIS_PART=early bash Tools/simulator.sh --suite` per 1.1–1.5 e sostituisci early con late per 1.6–1.9. Per provare i comandi nella stessa modalità usa `GENESIS_REFERENCE=1 bash Tools/Release/journey.sh`. Le immagini di questa configurazione non convalidano RealityKit.
 - `bash Tools/regression.sh` genera e verifica serie estese di partite e geometrie e stampa la cartella di lavoro temporanea.
 
 ## Archivio delle prove precedenti

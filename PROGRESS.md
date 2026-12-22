@@ -1,6 +1,12 @@
 # Stato di ripresa · Genesis
 
-## Stato delle prove · candidata 2.0
+## Verifica delle immagini · candidata 2.0
+
+Il simulatore ha completato [53 tappe iniziali e 34 finali](Media/Awakening/Chapters/README.md) dopo le correzioni. In esecuzioni separate sono state acquisite anche [12 tappe di Awakening](Media/Awakening/Simulator/steps.txt). Sono disponibili 99 rapporti con grafica diagnostica Swift. Le immagini aggiornate mostrano sia l’uovo più a sinistra sia l’intero anello della branchia. La nuova [suite iOS](Docs/SIMULATOR_TESTS.csv) comprende 289 test superati, con il controllo per la camera del nido.
+
+Prossima attività, concludere il controllo delle schede del Vivaio, aggiornare la pagina di visione e verificare la disponibilità di un simulatore compatibile con RealityKit.
+
+## Prima ispezione delle immagini · candidata 2.0
 
 Ultimo intervento, messaggi di acquisto associati alla scheda corretta. Confermate la [vittoria gratuita](Media/Vivaio/Corrente/README.md), la livrea e le cure con il catalogo locale. La verifica su Linux ha superato 289 test Debug e 285 Release. Corrette le inquadrature del nido e della branchia dopo il primo controllo delle schermate del simulatore.
 
