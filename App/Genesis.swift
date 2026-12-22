@@ -42,7 +42,8 @@ struct Console: View {
   // Full game startup, 3D preview and joystick are tested separately.
   private var storeTest: Bool {
     #if targetEnvironment(simulator)
-      ProcessInfo.processInfo.arguments.contains("--local-cultures")
+      let arguments = ProcessInfo.processInfo.arguments
+      return arguments.contains("--local-cultures") && !arguments.contains("--with-ocean")
     #else
       false
     #endif

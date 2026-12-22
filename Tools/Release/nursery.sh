@@ -13,9 +13,15 @@ trap 'xcrun simctl shutdown "$phone" || true; xcrun simctl delete "$phone"' EXIT
 xcrun simctl boot "$phone"
 xcrun simctl bootstatus "$phone" -b
 status=0
-xcodebuild -project Genesis.xcodeproj -scheme GenesisJourney -configuration Release -only-testing:GenesisUITests/NurseryJourney \
+testClass=NurseryJourney
+settings=(COMPILER_INDEX_STORE_ENABLE=NO)
+if [[ "${1:-}" == --free-journey ]]; then
+  testClass=FreeJourney
+  settings+=("SWIFT_ACTIVE_COMPILATION_CONDITIONS=GENESIS_REFERENCE")
+fi
+xcodebuild -project Genesis.xcodeproj -scheme GenesisJourney -configuration Release "-only-testing:GenesisUITests/$testClass" \
   -destination "id=$phone" -derivedDataPath "$work/build" -parallel-testing-enabled NO \
-  -resultBundlePath "$work/run.xcresult" COMPILER_INDEX_STORE_ENABLE=NO test || status=$?
+  -resultBundlePath "$work/run.xcresult" "${settings[@]}" test || status=$?
 if [[ "$status" != 0 ]]; then
   xcrun simctl io "$phone" screenshot "$out/failure.png" || true
 fi
