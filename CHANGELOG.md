@@ -1,5 +1,10 @@
 # Registro delle modifiche
 
+## 2.0.0 candidata · riscontri dei capitoli
+
+- [82 immagini e rapporti delle versioni 1.1–1.9](Media/Awakening/RealityKit/Chapters/README.md). Verificate tutte le scene di genetica, combattimento, catena alimentare e cinema nella vista ridotta di RealityKit.
+- Aggiunta l’opzione GENESIS_COMPACT alla prova dei gesti in Release sul simulatore. Controllo sintattico superato. Compilazione Xcode ed esecuzione di questa opzione in attesa di un Mac disponibile.
+
 ## 2.0.0 candidata · prima traversata con RealityKit e Metal
 
 - Prima [registrazione dei dodici passaggi](Media/Awakening/RealityKit/README.md) su iOS 18.6, con HUD a risoluzione piena e vista 3D ridotta.

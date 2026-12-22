@@ -1,0 +1,9 @@
+version,checkpoint,report,run,job
+1.3,geneBranches,catalogue=48 synthesis=whip organs=2 vertices=450 high=true,51006436505,157471718654
+1.3,geneBloom,synthesis=whip organs=2 vertices=450 high=true,51006436505,157471718654
+1.3,geneWhip,synthesis=whip organs=2 vertices=450 high=true,51006436505,157471718654
+1.3,geneGuard,synthesis=guardPlate organs=2 vertices=588 high=true,51006436505,157471718654
+1.3,genePhantom,synthesis=phantom organs=2 vertices=588 high=true,51006436505,157471718654
+1.3,geneCloak,synthesis=phantom organs=2 vertices=588 high=false,51006436505,157471718654
+1.3,geneForager,synthesis=forager organs=2 vertices=450 high=true,51006436505,157471718654
+1.3,geneTurbine,synthesis=turbine organs=2 vertices=588 high=true,51006436505,157471718654

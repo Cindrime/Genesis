@@ -1,5 +1,9 @@
 # Architettura
 
+## Verifica grafica dei gesti
+
+In 37d2644 l’opzione GENESIS_COMPACT=1 di Tools/Release/journey.sh passa al compilatore la condizione omonima per eseguire la suite dei gesti con lo stesso rapporto di riduzione dei capitoli. Nella build Release del simulatore questa opzione imposta la dimensione della vista senza aggiungere argomenti diagnostici al prodotto. La condizione è circoscritta alla destinazione simulatore. Il test in coda non ha avuto accesso a un Mac. Il test precedente della suite dei gesti con grafica su CPU resta documentato [separatamente](Media/Awakening/Journey/README.md).
+
 ## Prima posa e prove sul simulatore
 
 OceanRenderer prepara la gerarchia prima di ancorarla alla scena. L’aggiunta avviene soltanto dopo la prima composizione riuscita, quando anche il blocco differito di PoseBatch ha inviato i trasferimenti. La vista in attesa è un riferimento debole. Il fondale mantiene il proprio colore. Le 62 colonie compaiono alla prima immersione. Un confronto dei quattro valori del materiale evita di riassegnare parametri invariati.

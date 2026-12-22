@@ -1,6 +1,6 @@
 # Genesis — Awakening
 
-[Guarda il gameplay in RealityKit e Metal](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Native.mp4) · [Le dodici tappe e i limiti della registrazione](Media/Awakening/RealityKit/README.md)
+[Guarda il gameplay in RealityKit e Metal](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Native.mp4) · [Le dodici tappe e i limiti della registrazione](Media/Awakening/RealityKit/README.md) · [Galleria dei capitoli 3D](Media/Awakening/RealityKit/Chapters/README.md)
 
 [![La riva sotto le due lune](Media/Awakening/Native.jpg)](Media/Awakening/RealityKit/README.md)
 

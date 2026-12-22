@@ -1,0 +1,11 @@
+Exception EXC_BAD_ACCESS SIGSEGV
+Termination SIGNAL 11
+MetalSerializer -[MTLSerializerBlitCommandEncoder copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:destinationSlice:destinationLevel:destinationOrigin:options 102890
+CoreRE re::PerFrameAllocatorGPUManager::transferConstantBufferValuesToGPU(re::FrameCount, NS::SharedPtr<MTL::Fence>) 10497629
+CoreRE re::DrawingManager::executeFrameInternal(re::RenderFrameWorkload*) 11723279
+CoreRE std::__1::__function::__func<re::RenderThread::doRender(re::WorkloadCommitMode, re::RenderFrameWorkload*, re::FrameCount)::$_0, std::__1::allocator<re::RenderThread::doRender(re::W 12465023
+CoreRE re::runInLocalAutoreleasePool(std::__1::function<void ()> const&) 5031777
+CoreRE re::RenderThread::threadFuncStatic(void*) 12461993
+CoreRE void* std::__1::__thread_proxy[abi:nn190102]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, void (*)(void*),  12464402
+libsystem_pthread.dylib _pthread_start 24069
+libsystem_pthread.dylib thread_start 6231

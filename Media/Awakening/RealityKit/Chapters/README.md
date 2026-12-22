@@ -1,6 +1,6 @@
 # I capitoli in RealityKit
 
-64 schermate con i rispettivi rapporti dal simulatore iPhone 14 Pro Max su iOS 18.6. Scenari predisposti dalle verifiche Debug con GENESIS_COMPACT=1. Geometrie e materiali del gioco, vista 3D ridotta a un terzo per lato sotto l’interfaccia SwiftUI. Immagini ruotate in orizzontale e ridotte per la consultazione. Ogni voce include soltanto le tappe per cui sono presenti sia un rapporto di verifica sia una schermata. I job di provenienza possono comprendere anche prove interrotte. Consultare il [registro Apple](../../../../Docs/APPLE_CHECKS.md).
+82 schermate con i rispettivi rapporti dal simulatore iPhone 14 Pro Max su iOS 18.6. Scenari predisposti dalle verifiche Debug con GENESIS_COMPACT=1. Geometrie e materiali del gioco, vista 3D ridotta a un terzo per lato sotto l’interfaccia SwiftUI. Immagini ruotate in orizzontale e ridotte per la consultazione. Ogni voce include soltanto le tappe per cui sono presenti sia un rapporto di verifica sia una schermata. I job di provenienza possono comprendere anche prove interrotte. Consultare il [registro Apple](../../../../Docs/APPLE_CHECKS.md).
 
 [Gameplay 2.0](../README.md) · [Ripresa dell’evoluzione](../../Portrait/README.md) · [Confronto con la grafica su CPU](../../Chapters/README.md)
 
@@ -16,11 +16,23 @@
 
 [Esiti](12/reports.csv) · [Esecuzione](https://github.com/Cindrime/Genesis/actions/runs/50995014208/job/157434297474) · [pilgrim](12/pilgrim.jpg) · [grotto](12/grotto.jpg) · [crossing](12/crossing.jpg) · [vault](12/vault.jpg) · [lanterns](12/lanterns.jpg) · [vortex](12/vortex.jpg) · [shelterEye](12/shelterEye.jpg)
 
+## 1.3 · Genoma
+
+[![Genoma](13/geneBranches.jpg)](13/geneBranches.jpg)
+
+[Esiti](13/reports.csv) · [Esecuzione](https://github.com/Cindrime/Genesis/actions/runs/51006436505/job/157471718654) · [geneBranches](13/geneBranches.jpg) · [geneBloom](13/geneBloom.jpg) · [geneWhip](13/geneWhip.jpg) · [geneGuard](13/geneGuard.jpg) · [genePhantom](13/genePhantom.jpg) · [geneCloak](13/geneCloak.jpg) · [geneForager](13/geneForager.jpg) · [geneTurbine](13/geneTurbine.jpg)
+
 ## 1.4 · Caccia
 
 [![Caccia](14/huntAim.jpg)](14/huntAim.jpg)
 
 [Esiti](14/reports.csv) · [Esecuzione](https://github.com/Cindrime/Genesis/actions/runs/51006436505/job/157471718727) · [huntAim](14/huntAim.jpg) · [huntRelease](14/huntRelease.jpg) · [huntClasp](14/huntClasp.jpg) · [huntCoil](14/huntCoil.jpg) · [huntCaught](14/huntCaught.jpg) · [huntSlip](14/huntSlip.jpg) · [huntPerfect](14/huntPerfect.jpg) · [huntShell](14/huntShell.jpg) · [huntEye](14/huntEye.jpg) · [huntJaw](14/huntJaw.jpg) · [huntBank](14/huntBank.jpg) · [huntFin](14/huntFin.jpg) · [huntRebuilt](14/huntRebuilt.jpg) · [huntVenom](14/huntVenom.jpg) · [huntFever](14/huntFever.jpg) · [huntCure](14/huntCure.jpg)
+
+## 1.5 · Rete trofica
+
+[![Rete trofica](15/webHunt.jpg)](15/webHunt.jpg)
+
+[Esiti](15/reports.csv) · [Esecuzione](https://github.com/Cindrime/Genesis/actions/runs/51006436505/job/157471718720) · [webHunt](15/webHunt.jpg) · [webCollapse](15/webCollapse.jpg) · [webScarcity](15/webScarcity.jpg) · [webReturn](15/webReturn.jpg) · [webBloom](15/webBloom.jpg) · [webPulse](15/webPulse.jpg) · [webShell](15/webShell.jpg) · [webLunge](15/webLunge.jpg) · [webSlide](15/webSlide.jpg) · [webBite](15/webBite.jpg)
 
 ## 1.6 · Discendenza
 
@@ -41,6 +53,8 @@
 [Esiti](18/reports.csv) · [Esecuzione](https://github.com/Cindrime/Genesis/actions/runs/50995014208/job/157434297271) · [amberGarden](18/amberGarden.jpg) · [blanched](18/blanched.jpg)
 
 ## 1.9 · Cinema e idrofono
+
+[Apri la copia in argento sviluppata nell’app](19/silver-print.jpg)
 
 [![Cinema e idrofono](19/titleReef.jpg)](19/titleReef.jpg)
 

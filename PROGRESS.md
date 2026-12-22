@@ -1,5 +1,15 @@
 # Stato di ripresa · Genesis
 
+## Ultimo riscontro · 2.0.0 candidata, build 20
+
+**Completato.** Raccolti i dieci scenari della rete alimentare in 8823358 e verificata la galleria. [Partita di 54 secondi](Media/Awakening/RealityKit/README.md) e [nove mutazioni in 22 secondi](Media/Awakening/Portrait/README.md). [82 tappe su 87](Media/Awakening/RealityKit/Chapters/README.md) più [12 su 12](Media/Awakening/RealityKit/steps.txt) con RealityKit e Metal su iPhone 14 Pro Max simulato, iOS 18.6 e vista 3D ridotta. Le prove provengono da esecuzioni diverse. Il percorso grafico diagnostico su CPU ha 99 tappe su 99. Le tre biomasse e i minigiochi sono verificati con transazioni locali, senza vendite reali.
+
+**Verifiche.** Sul codice di 37d2644, Linux ha superato 289 test Debug e 285 Release, sette scenari di orchestrazione e cinque di registrazione, più il controllo sintattico Swift nelle configurazioni Debug e GENESIS_COMPACT. L’ultima compilazione Apple confermata è b265850. [Registro dei job](Docs/APPLE_CHECKS.md).
+
+**Blocco.** In Release a risoluzione piena, menu-new non è risultato disponibile. Un avvio indipendente su iOS 18.6 ha registrato un arresto interno al trasferimento di costanti di CoreRE. La ripetizione di Awakening dopo la modifica alla muta ha superato il limite del job. GitHub ha annullato i tentativi successivi senza assegnare un Mac per il capitolo 18 e per tutti e tre i controlli di 37d2644. La build non è convalidata per il rilascio. Le prove sul telefono rimangono rinviate.
+
+**Prossima attività.** Su un Mac con Xcode e Metal funzionante, eseguire Tools/check.sh, poi Tools/simulator.sh --suite e Tools/Release/journey.sh senza renderer di riferimento. Per riprendere dai controlli mancanti, usare --chapter-12 per cove, litCove e midnightSea e --chapter-18 per lastPulse ed extinctionLedger. Riprendere --chapter-20 per confrontare la crisalide e la prima luce della riva con le immagini della build c5af52d. Ogni esecuzione di cattura richiede una cartella DerivedData/Checks libera. Nessun merge su main. Le annotazioni seguenti descrivono fasi precedenti.
+
 ## Prima traversata RealityKit · 2.0.0 candidata
 
 [Filmato di 54 secondi](Media/Awakening/RealityKit/README.md) con 12 tappe confermate dalla nascita alla conquista del nido. Vista tridimensionale ridotta per il simulatore iOS 18.6. Archiviati [35 riscontri dei capitoli precedenti](Media/Awakening/RealityKit/Chapters/README.md). La build b265850 compila su entrambe le destinazioni. Apple ha eseguito 289 test Debug e 285 Release di SwiftPM. Il lettore su tre formati mobili riproduce cinque filmati di questa versione e consente il salto all’emersione e allo scontro con l’Alfa.

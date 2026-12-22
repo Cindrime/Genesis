@@ -1,5 +1,7 @@
 # Dalla laguna alle due lune
 
+[Esplora i capitoli in RealityKit](Chapters/README.md) · [Nove mutazioni isolate](../Portrait/README.md)
+
 [![La prima pozza sotto le due lune](../Native.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Native.mp4)
 
 [Apri il filmato](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Native.mp4) · [12 verifiche di gioco](steps.txt) · [Acquisizione](https://github.com/Cindrime/Genesis/actions/runs/50995014208/job/157434297548) · [Intervalli del montaggio](edit.csv)

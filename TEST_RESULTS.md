@@ -1,5 +1,24 @@
 # Verifiche di Living Abyss
 
+## Risultato cumulativo della grafica nativa
+
+**94 tappe su 99** con rapporti e immagini. Apple iPhone 14 Pro Max simulato, runtime 18.6. La vista RealityKit occupa un terzo della larghezza e dell’altezza prima della composizione con SwiftUI. I risultati riguardano le revisioni indicate nel [registro Apple](Docs/APPLE_CHECKS.md). Una tappa superata conferma i controlli specifici dello scenario. La raccolta è cumulativa e non certifica la stabilità dell’ultima build.
+
+| Versione | Schermate e rapporti | Osservazioni |
+|---|---:|---|
+| 1.1 | 9/9 | Tessuti, recisione e recupero |
+| 1.2 | 7/10 | cove, litCove e midnightSea da completare |
+| 1.3 | 8/8 | 48 tratti e cinque sinergie |
+| 1.4 | 16/16 | Caccia, controllo della presa, ferite, schivata e stati |
+| 1.5 | 10/10 | Collasso e migrazione, tratti della discendenza |
+| 1.6 | 10/10 | Uova e nuova generazione |
+| 1.7 | 7/7 | Organi dei titani e innesti |
+| 1.8 | 2/4 | lastPulse ed extinctionLedger da completare |
+| 1.9 | 13/13 | [Copia in argento](Media/Awakening/RealityKit/Chapters/19/silver-print.jpg), controlli sull’audio e sulla camera |
+| 2.0 | 12/12 | [Emersione e Alfa](Media/Awakening/RealityKit/README.md) prima della correzione grafica |
+
+**Fallito.** Primo avvio del viaggio touch in Release a risoluzione piena. Primo fotogramma in un lancio del capitolo 12. **Non eseguito.** Ripetizioni del ramo 37d2644 senza Mac assegnato. **Da confermare.** Compilazione Apple dell’ultima opzione del simulatore, nuova ripresa della muta e passaggio alla superficie in b265850. L’esaurimento del tempo prima di acquisire le prove resta un risultato incompleto. [Galleria di 82 schermate e rapporti](Media/Awakening/RealityKit/Chapters/README.md).
+
 ## Cattura nativa di Awakening
 
 Superate 12 tappe con RealityKit e Metal in c5af52d, dalla conferma di prima luce all’archivio sul terreno. [Video, indice e valori](Media/Awakening/RealityKit/README.md). I rapporti sono distinti dalle prove effettuate con il renderer Swift su CPU. Confermate 35 tappe precedenti in due sessioni interrotte dal limite di tempo. [Dettagli delle esecuzioni](Docs/APPLE_CHECKS.md). Nel montaggio della prima traversata la creatura sparisce per un istante durante l’apertura della crisalide. Le immagini in apertura della riva mostrano per un istante il fondale di riserva. La compilazione della modifica è riuscita sui due target Apple.

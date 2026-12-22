@@ -1,5 +1,12 @@
 # Identità biologica
 
+## Guida visiva della candidata 2.0
+
+- [Dalla nascita alla prima caccia e all’emersione](Media/Awakening/RealityKit/README.md). Gli input di prova pilotano tre scene distinte.
+- [Il corpo mentre si formano nove innesti](Media/Awakening/Portrait/README.md). Le risorse iniziali del controllo accelerano lo studio della forma.
+- [Anatomia, caccia, nido, titani e fotografia](Media/Awakening/RealityKit/Chapters/README.md). Le immagini hanno un rapporto di gioco per ciascuna tappa.
+- [Il Vivaio e le ricompense](Docs/VIVAIO.md). Le tre biomasse sono disponibili anche con le sole prove gratuite. La coltura permanente migliora la resa in massa della sola varietà scelta.
+
 ## Leggere gli effetti della biomassa
 
 Prima di assimilare una dose, il Vivaio indica il recupero possibile sul corpo attuale. Dopo il salvataggio indica il recupero ottenuto e aggiorna la previsione per la prossima dose. Se una creatura ha 87 salute, una lesione del 50% a sinistra e una del 12,5% a destra, Corallina restituisce 13 salute e ripara rispettivamente 25 e 12,5 punti percentuali. Una seconda dose potrebbe curare ancora il braccio sinistro. La quantità di massa per vittoria è distinta dalla prima dose. [Tabella delle tre varietà](Docs/VIVAIO.md).

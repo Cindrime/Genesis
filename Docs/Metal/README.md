@@ -56,3 +56,10 @@ La versione 6e9db85 ha prodotto sei scatti indipendenti con ARView.snapshot sul 
 Nel lancio successivo la scena del gioco si arresta nel thread di rendering. La traccia di CoreRE include perFrameAlloc e fillConstantBuffer. Le immagini isolate confermano che l’app può visualizzare una singola creatura su questo simulatore. Rimangono da esaminare le interazioni tra più materiali, modificatori della geometria e aggiornamenti continui delle pose.
 
 Con GENESIS_CONTROLS=2 si confrontano la corolla con e senza movimento, una particella, una sorgente, il fondale con la creatura, il menu in quattro configurazioni e il mare. I controlli sono statici e non scrivono nella partita.
+
+## Dal materiale alla scena
+
+- La [sequenza di 352 pose](../../Media/Awakening/Portrait/README.md) verifica il cambio di topologia con il materiale reale in una scena statica attorno alla creatura.
+- Il [filmato di Awakening](../../Media/Awakening/RealityKit/README.md) attraversa dodici verifiche nella scena del gioco, incluse le tre trasformazioni terrestri. La vista ha un terzo della larghezza e dell’altezza del simulatore. Il livello SwiftUI occupa l’intero schermo.
+- Le prove della Faglia hanno confermato le prime sette scene nel gruppo di test. Un successivo lancio indipendente ha prodotto [un arresto nel trasferimento dei parametri di CoreRE](transfer-18.6.txt), dopo la prima posa e prima della conferma della prima luce. Non è possibile attribuirlo con certezza a una causa specifica. Su 18.5 un’esecuzione differente si è interrotta durante [l’inizializzazione del riverbero](audio-18.5.txt).
+- L’esistenza del video è una verifica di quella esecuzione. Non dimostra la ripetibilità a risoluzione piena o le prestazioni su hardware fisico.

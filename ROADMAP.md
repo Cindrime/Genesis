@@ -17,6 +17,8 @@ Dal ciclo 1.1 il collaudo fisico è rinviato. Per ogni tappa registrare test Swi
 
 ## Verso Awakening
 
+Il consuntivo è di 94 tappe native su 99 in più esecuzioni. Restano le tre scene di oscurità del capitolo 1.2, le due di estinzione del capitolo 1.8 e la nuova verifica della visibilità nella muta e sulla riva. Eseguire l’intero percorso dei gesti e la regressione a risoluzione piena prima di considerare convalidata la candidata. [Esiti e limiti](TEST_RESULTS.md).
+
 Confermati su iOS 18.6 i [dodici passaggi della 2.0 con RealityKit](Media/Awakening/RealityKit/README.md). Le [prove degli altri capitoli](Media/Awakening/RealityKit/Chapters/README.md) sono archiviate per singola scena. I video hanno un ritmo di montaggio indipendente dal tempo di calcolo.
 
 Superato il [controllo delle nove mutazioni in RealityKit](Media/Awakening/Portrait/README.md). La regressione della scena con tutti gli organismi e i materiali è tracciata nel [registro Apple](Docs/APPLE_CHECKS.md).
