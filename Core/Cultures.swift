@@ -41,9 +41,9 @@ struct Incubator {
   // state by a reversible sequence of at most six legal taps.
   static func mask(_ i: Int) -> Int {
     var m = 1 << i
-    if i % 3 != 0 { m |= 1 << (i-1) }
-    if i % 3 != 2 { m |= 1 << (i+1) }
-    return m | (1 << ((i+3) % 6))
+    if i % 3 != 0 { m |= 1 << (i - 1) }
+    if i % 3 != 2 { m |= 1 << (i + 1) }
+    return m | (1 << ((i + 3) % 6))
   }
 
   init(_ mode: Mode, _ culture: Culture, seed: UInt64) {
@@ -51,7 +51,7 @@ struct Incubator {
     self.culture = culture
     var x = seed
     sequence = (0..<5).map { _ in
-      x = x &* 6364136223846793005 &+ 1442695040888963407
+      x = x &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
       return Int(x >> 62)
     }
     var start = 63
@@ -65,21 +65,24 @@ struct Incubator {
     switch mode {
     case .echo:
       guard (0..<4).contains(i) else { return }
-      guard sequence[progress] == i else { phase = .lost; return }
+      guard sequence[progress] == i else {
+        phase = .lost
+        return
+      }
       progress += 1
       if progress == sequence.count { phase = .won }
     case .current:
       guard (0..<6).contains(i) else { return }
       cells ^= Self.mask(i)
       progress += 1
-      if cells == 63 { phase = .won }
-      else if progress == 8 { phase = .lost }
+      if cells == 63 { phase = .won } else if progress == 8 { phase = .lost }
     }
   }
 
   mutating func settle(_ world: inout World, owned: Set<Culture>) -> Int? {
     guard phase == .won, world.incubationWait == 0,
-      let granted = world.harvest(culture, starter: false, owned: owned) else { return nil }
+      let granted = world.harvest(culture, starter: false, owned: owned)
+    else { return nil }
     phase = .paid
     return granted
   }

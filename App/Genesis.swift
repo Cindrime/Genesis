@@ -40,25 +40,29 @@ struct Console: View {
     ZStack {
       Color.black.ignoresSafeArea()
       OceanView(game: game).ignoresSafeArea().allowsHitTesting(false)
-      switch game.screen {
-      case .menu: menu
-      case .swim: DiveHUD(game: game)
-      case .pause: DiveJournal(game: game)
-      case .lineage: LineageGallery(game: game)
-      case .genes: GeneLab(game: game)
-      case .photo: PhotoConsole(game: game)
-      case .lost: ending
-      case .molt:
-        VStack(spacing: 4) {
-          Spacer()
-          Text(dna.title.uppercased()).font(.caption.bold()).tracking(4).foregroundStyle(
-            Color.tissue)
-          Text(
-            game.mutation == .fin && dna[.fin] == 2
-              ? "Pinne · " + (dna.finPath ?? .jet).rawValue
-              : game.mutation?.name ?? "Prima pulsazione"
-          ).font(.title2.weight(.light))
-        }.shadow(radius: 6).padding(.bottom, 17)
+      if game.nursery {
+        Nursery(game: game, store: game.store)
+      } else {
+        switch game.screen {
+        case .menu: menu
+        case .swim: DiveHUD(game: game)
+        case .pause: DiveJournal(game: game)
+        case .lineage: LineageGallery(game: game)
+        case .genes: GeneLab(game: game)
+        case .photo: PhotoConsole(game: game)
+        case .lost: ending
+        case .molt:
+          VStack(spacing: 4) {
+            Spacer()
+            Text(dna.title.uppercased()).font(.caption.bold()).tracking(4).foregroundStyle(
+              Color.tissue)
+            Text(
+              game.mutation == .fin && dna[.fin] == 2
+                ? "Pinne · " + (dna.finPath ?? .jet).rawValue
+                : game.mutation?.name ?? "Prima pulsazione"
+            ).font(.title2.weight(.light))
+          }.shadow(radius: 6).padding(.bottom, 17)
+        }
       }
       if let error = game.error {
         HStack {
@@ -71,8 +75,13 @@ struct Console: View {
     .preferredColorScheme(.dark).statusBarHidden()
     .persistentSystemOverlays(.hidden)
     .buttonStyle(Glass())
-    .onChange(of: lifecycle) { _, phase in if phase != .active { game.pause() } }
-    .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+    .task { await game.store.listen() }
+    .onChange(of: lifecycle) { _, phase in
+      if phase != .active { game.pause() } else { Task { await game.store.reconcile() } }
+    }
+    .onReceive(
+      NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)
+    ) { _ in
       game.trimHidden()
     }
     .confirmationDialog("Sostituire la partita salvata?", isPresented: $replace) {
@@ -101,19 +110,29 @@ struct Console: View {
           if game.saved {
             Button(
               w.player.transforming
-                ? "Riprendi la muta · \(Int(w.player.progress * 100))%" : "Continua  ·  " + dna.title
+                ? "Riprendi la muta · \(Int(w.player.progress * 100))%"
+                : "Continua  ·  " + dna.title
             ) { game.start(fresh: false) }.buttonStyle(
-              Glass(active: true)).accessibilityIdentifier("menu-continue")
+              Glass(active: true)
+            ).accessibilityIdentifier("menu-continue")
           }
-          Button("Nuova vita") {
-            if let failure = game.loadFailure, !failure.canStartNewLife {
-              game.error = failure.localizedDescription
-            } else if game.saved || game.loadFailure != nil {
-              replace = true
-            } else {
-              game.start(fresh: true)
+          HStack {
+            Button("Nuova vita") {
+              if let failure = game.loadFailure, !failure.canStartNewLife {
+                game.error = failure.localizedDescription
+              } else if game.saved || game.loadFailure != nil {
+                replace = true
+              } else {
+                game.start(fresh: true)
+              }
+            }.buttonStyle(Glass(active: !game.saved)).accessibilityIdentifier("menu-new")
+            Button {
+              game.nursery = true
+            } label: {
+              Label("Shop", systemImage: "bag")
             }
-          }.buttonStyle(Glass(active: !game.saved)).accessibilityIdentifier("menu-new")
+            .accessibilityIdentifier("shop")
+          }
         }
         Text(
           "Assimila i semi verdi. Evita le sorgenti rosse.\nConsulta i comandi dal menu di pausa."

@@ -1,0 +1,80 @@
+#if targetEnvironment(simulator)
+  import XCTest
+  import StoreKitTest
+
+  final class NurseryJourney: XCTestCase {
+    @MainActor func testLocalCrops() throws {
+      continueAfterFailure = false
+      let session = try SKTestSession(configurationFileNamed: "Vivaio")
+      session.resetToDefaultState()
+      session.clearTransactions()
+      session.disableDialogs = true
+      let app = XCUIApplication()
+      app.launchArguments = ["--local-cultures"]
+      defer { app.terminate(); session.clearTransactions() }
+      func press(_ id: String) {
+        let b = app.buttons[id].firstMatch
+        XCTAssertTrue(b.waitForExistence(timeout: 45), id)
+        if !b.isHittable { app.swipeUp() }
+        b.tap()
+      }
+      func photo(_ name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+      }
+      let owned = app.descendants(matching: .any)["owned"].firstMatch
+      app.launch()
+      press("shop")
+      press("aurora")
+      Thread.sleep(forTimeInterval: 1)
+      photo("Livrea")
+      press("culture-1")
+      press("culture-2")
+      press("culture-0")
+      photo("Shop")
+      press("buy")
+      let accept = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Acquista' AND identifier != 'buy'")).firstMatch
+      XCTAssertTrue(accept.waitForExistence(timeout: 10))
+      accept.tap()
+      XCTAssertTrue(owned.waitForExistence(timeout: 25))
+      photo("AcquistoLocale")
+      app.terminate()
+      app.launch()
+      press("shop")
+      XCTAssertTrue(owned.waitForExistence(timeout: 25))
+      press("restore")
+      XCTAssertTrue(app.staticTexts["Acquisti ripristinati."].waitForExistence(timeout: 20))
+      press("shop-exit")
+      press("menu-new")
+      press("swim-pause")
+      press("grow")
+      press("starter")
+      XCTAssertTrue(app.staticTexts["Assimilata · +6 massa"].waitForExistence(timeout: 5))
+      XCTAssertFalse(app.buttons["starter"].exists)
+      press("current")
+      photo("Corrente")
+      press("back-to-crops")
+      press("echo")
+      let symbols = ["Goccia","Luna","Luce","Foglia"]
+      var sequence = [Int]()
+      for i in 0..<5 {
+        let glyph = app.descendants(matching: .any)["pattern-\(i)"].firstMatch
+        XCTAssertTrue(glyph.waitForExistence(timeout: 6))
+        sequence.append(try XCTUnwrap(symbols.firstIndex(of: glyph.label)))
+      }
+      photo("Eco")
+      press("begin")
+      for index in sequence { press("glyph-\(index)") }
+      press("claim")
+      XCTAssertTrue(app.staticTexts["Assimilata · +9 massa"].waitForExistence(timeout: 6))
+      XCTAssertFalse(app.buttons["claim"].exists)
+      photo("Resa")
+      let payment = try XCTUnwrap(session.allTransactions().first)
+      try session.refundTransaction(identifier: payment.identifier)
+      XCTAssertTrue(owned.waitForNonExistence(timeout: 20))
+      photo("Revoca")
+    }
+  }
+#endif

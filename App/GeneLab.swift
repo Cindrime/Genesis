@@ -193,6 +193,10 @@ struct DiveJournal: View {
           }
         }.buttonStyle(Glass(active: true))
       }
+      Button { game.nursery = true } label: {
+        Label("Biomasse · Prove gratuite e shop", systemImage: "circle.hexagongrid.fill")
+          .frame(maxWidth: .infinity, alignment: .leading)
+      }.accessibilityIdentifier("grow")
       heading("Il tuo ciclo")
       row("Rotta · Ritorno alla Culla", w.objective)
       if let finish = w.homecoming {

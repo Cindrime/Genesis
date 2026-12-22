@@ -1,5 +1,11 @@
 # Stato di ripresa · Genesis
 
+## 1.2.1 · build 12 · Vivaio
+
+184 XCTest Linux superati sia in Debug sia in Release. Testate 512 generazioni del rompicapo, la mancata duplicazione e la parità di accesso ad Apice. Le prove StoreKitTest e visive richiedono ancora un runner Apple.
+
+Verificare il percorso di acquisto simulato, i rimborsi e i due minigiochi. Prossima integrazione, albero delle specializzazioni.
+
 ## 1.2.0 · build 12 · La Faglia
 
 179 XCTest Linux superati in Debug e Release. Controllate geometria, proiezioni, migrazione, energia e visibilità. La prova Apple prevede dieci scene con attraversamento in nuoto, foto e due livelli di dettaglio.

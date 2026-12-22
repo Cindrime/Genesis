@@ -6,6 +6,7 @@ using namespace metal;
     auto g = p.geometry();
     float4 ink = p.uniforms().custom_parameter();
     // Read the transient light from the same vertex buffer as the pose.
+    bool aurora = ink.w > 0.5;
     ink.w = g.uv1().x;
     float time = p.uniforms().time();
     float t = g.uv0().y;
@@ -33,6 +34,12 @@ using namespace metal;
     float vein = max(trunk,0.76*(1.0-smoothstep(0.01,0.076,rib)))+0.36*capillary;
     vein *= smoothstep(0.0,0.21,t)*(1.0-smoothstep(0.82,1.0,t));
     float flux = pow(saturate(cos(7.5*t+2.0*path-time*3.1)),6.0);
+    if (aurora && (organ == 0 || organ == 2 || organ == 6)) {
+        float fringe = 0.5 + 0.5*cos(16.0*t - 4.0*axis + 0.65*sin(4.0*axis+time));
+        float3 silk = mix(float3(0.45,0.12,1.0),float3(1.,0.35,0.53),fringe);
+        col = mix(silk, float3(0.2,0.95,1.0),smoothstep(0.64,1.0,axis));
+        vein += 0.6*pow(fringe,12.0);
+    }
     float3 key = normalize(float3(-0.45,0.86,0.26));
     float fill = 0.16+0.45*saturate(dot(n,key));
     float glint = pow(saturate(dot(n,normalize(float3(-0.29,0.95,0.41)))),27.0);

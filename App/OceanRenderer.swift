@@ -112,6 +112,8 @@ final class Skin {
 @MainActor
 final class OceanRenderer {
   let root = AnchorEntity(world: .zero)
+  var aurora = false
+  private var previousAurora = false
   private var skinMaterials: [V3: CustomMaterial] = [:]
   private func skinMaterial(_ pigment: V3) throws -> CustomMaterial {
     if let cached = skinMaterials[pigment] { return cached }
@@ -374,10 +376,13 @@ final class OceanRenderer {
         continue
       }
       let imprint = i == 0 ? world.imprint : nil
-      let rebuild = skins[i]?.dna != a.dna || skins[i]?.detailed != detailed || skins[i]?.imprint != imprint
+      let rebuild = (i == 0 && aurora != previousAurora) || skins[i]?.dna != a.dna || skins[i]?.detailed != detailed || skins[i]?.imprint != imprint
       if rebuild {
         let pigment = imprint?.pigment ?? colors[a.kind.rawValue]
-        let skin = try Skin(a.dna, detailed, skinMaterial(pigment), imprint)
+        var material = try skinMaterial(pigment)
+        if i == 0 && aurora { material.custom.value = SIMD4(pigment, 1) }
+        let skin = try Skin(a.dna, detailed, material, imprint)
+        if i == 0 { previousAurora = aurora }
         // Install the new topology before detaching its predecessor.
         root.addChild(skin.model)
         skins[i]?.model.removeFromParent()

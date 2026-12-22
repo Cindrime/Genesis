@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## 1.2.1 · build 12 · Vivaio
+
+In Pausa apri Biomasse. Puoi coltivare Ambra, Azzurra e Corallina con Eco o Corrente. Una coltura permanente opzionale dà la prima dose e aumenta la resa della propria varietà del 50%. Nel menu puoi anche provare la livrea Aurora. [Regole e prezzi simulati](Docs/VIVAIO.md).
+
 ## 1.2.0 · build 12 · La Faglia
 
 Sotto le tre volte si apre un canyon. Il Pellegrino lo attraversa in 96 secondi. Segui le larve dorate per recuperare energia e cerca l’occhio delle tempeste di spore. I sensori aiutano nelle insenature buie. Vedi [la Faglia](Docs/TRENCH.md) e [le maree](Docs/PELAGIC.md).

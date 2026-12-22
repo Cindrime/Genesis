@@ -1,5 +1,9 @@
 # Architettura
 
+## Vivaio · 1.2.1
+
+NurseryStore usa StoreKit 2 e accetta solo transazioni verificate del catalogo. Il salvataggio della vita registra il prelievo, il tempo di nuoto e la ricompensa insieme. Il catalogo di prova resta nel target UI. I pagamenti reali sono disabilitati.
+
 ## La Faglia · 1.2.0
 
 Trench condivide le quote tra fondale e colonie. ReefStage proietta la vista sul tetto per aprire un varco. La penombra, il banco e la tempesta di PelagicWeather dipendono da tempo e profondità. PelagicStage gestisce scattering, particelle e banco.

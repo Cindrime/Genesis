@@ -1,4 +1,5 @@
 import XCTest
+
 @testable import GenesisCore
 
 final class CultureTests: XCTestCase {
@@ -55,7 +56,7 @@ final class CultureTests: XCTestCase {
     var a = Incubator(.echo, .amber, seed: 3)
     XCTAssertNil(a.settle(&w, owned: [.amber]))
     a.begin()
-    a.tap((a.sequence[0]+1)%4)
+    a.tap((a.sequence[0] + 1) % 4)
     for i in a.sequence { a.tap(i) }
     XCTAssertEqual(a.phase, .lost)
     XCTAssertNil(a.settle(&w, owned: [.amber]))
@@ -67,7 +68,7 @@ final class CultureTests: XCTestCase {
     var patterns = Set<Int>()
     for seed in 0..<512 {
       var p = Incubator(.current, .coral, seed: UInt64(seed))
-      XCTAssertNotEqual(p.cells,63)
+      XCTAssertNotEqual(p.cells, 63)
       patterns.insert(p.cells)
       let moves = (1...63).first { mask in
         var state = p.cells
@@ -78,16 +79,16 @@ final class CultureTests: XCTestCase {
       for i in 0..<6 where (moves ?? 0) & (1 << i) != 0 { p.tap(i) }
       XCTAssertEqual(p.phase, .won)
       var w = World(seed: 67)
-      XCTAssertEqual(p.settle(&w, owned: []),4)
+      XCTAssertEqual(p.settle(&w, owned: []), 4)
       XCTAssertNil(p.settle(&w, owned: []))
     }
     XCTAssertGreaterThan(patterns.count, 10)
   }
   func testFreeAndBoostedCanBuySameNineRanksWithSameKills() {
-    for boosted in [false,true] {
+    for boosted in [false, true] {
       var w = World(seed: 44)
       var wins = 0
-      for g: Gene in [.fin,.tendril,.thorn,.shell,.volt,.veil,.antenna,.repair,.fin] {
+      for g: Gene in [.fin, .tendril, .thorn, .shell, .volt, .veil, .antenna, .repair, .fin] {
         while w.mass < w.player.dna.price(g) && wins < 50 {
           var a = win(.amber)
           w.tick += 1500

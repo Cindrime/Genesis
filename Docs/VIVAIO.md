@@ -1,0 +1,25 @@
+# Il Vivaio
+
+## Come giocare
+
+Apri Pausa, poi Biomasse nella prima pagina del diario. Scegli un campione. Puoi scegliere liberamente tra due prove. In Eco osserva cinque simboli, nascondili e ricostruisci la sequenza. In Corrente accendi le sei cellule entro otto tocchi. Ogni tocco inverte la cellula e le vicine ortogonali. Non c’è un cronometro. Puoi uscire o riprovare senza perdere risorse. Premi Assimila per incassare e nuota per 25 secondi di simulazione prima della prossima prova. Cambiare campione o riaprire l’app conserva l’intervallo.
+
+| Campione | Vittoria gratuita | Vittoria con la sua coltura | Effetto in entrambe le modalità |
+|---|---:|---:|---|
+| Ambra | 6 | 9 | Maggiore resa in massa |
+| Azzurra | 4 | 6 | 32 energia fino a 100 |
+| Corallina | 4 | 6 | 18 salute fino a 100 e riparazione fino a 25 punti percentuali per arto |
+
+Il negozio è accessibile anche dal menu. Ogni coltura acquistata dà una dose manuale alla resa base per partita, compresa quella corrente. Puoi conservarla per quando serve. Il vantaggio permanente del 50% si applica solo alle vittorie della stessa varietà. Le colture non si sommano su una vittoria. Nessuna modifica alle prede richieste o agli organi disponibili. Aurora è una livrea indipendente con anteprima sul modello.
+
+## Decisioni economiche
+
+L’acquisto permanente limita il costo per giocatore. La soluzione evita valute intermedie, vendita di tentativi, pubblicità, casualità a pagamento e incentivi legati alla sconfitta. I prezzi 1,99 per coltura e 0,99 per Aurora sono dati fittizi del test italiano. Solo StoreKit può mostrare un prezzo effettivo. Non sono stati stabiliti prezzi di vendita.
+
+Con i prezzi evolutivi della 1.2 e nove gradi prefissati, una partita alimentata solo da Ambra richiede 27 prove vinte gratis o 18 con la coltura, escludendo la dose iniziale. Il limite inferiore di nuoto fra prove è rispettivamente 650 e 425 secondi. Il test esclude ricerca delle prede, tempo delle prove e bottino. Ripetere il confronto dopo ogni revisione dell’economia.
+
+## Verifica e attivazione
+
+Eseguire swift test --filter CultureTests e, da un Mac con Xcode, Tools/Release/nursery.sh. Il secondo crea un simulatore pulito, avvia una sessione StoreKitTest con UITests/Vivaio.storekit ed esegue il percorso di acquisto locale. Il catalogo è nel target di test. Non aggiungerlo all’app. Ripristina usa AppStore.sync solo al tocco. Al rientro e all’avvio si rileggono le transazioni verificate del dispositivo. L’archivio della vita non contiene sblocchi commerciali. Il gioco e le prove gratuite funzionano offline. La prima verifica, il catalogo reale e il ripristino possono richiedere rete.
+
+Le build ordinarie hanno le vendite disattivate. Solo un esplicito ciclo successivo autorizzato potrà configurare i quattro ID non consumabili in App Store Connect, gli accordi e i prezzi, collaudare in sandbox e abilitare GENESIS_LIVE_STORE. Prima della vendita verificare anche annullamento, acquisto in attesa, cambio account, ripristino da nuova installazione, rimborsi, uso offline e impatto della crescita sulla difficoltà. Una revoca rimuove il bonus futuro e non cancella la crescita già assimilata.

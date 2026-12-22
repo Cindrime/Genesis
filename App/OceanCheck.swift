@@ -3,17 +3,21 @@
   import RealityKit
 
   @MainActor enum OceanCheck: ChapterCheck {
-    static let stages = ["pilgrim", "grotto", "crossing", "vault", "lanterns", "vortex",
-                         "shelterEye", "cove", "litCove", "midnightSea"]
+    static let stages = [
+      "pilgrim", "grotto", "crossing", "vault", "lanterns", "vortex",
+      "shelterEye", "cove", "litCove", "midnightSea",
+    ]
     enum Failure: Error { case scene, flight, light, energy, cave, gear }
     static func frozen(_ stage: String) -> Bool { stage != "crossing" }
     static func settled(_ stage: String, _ game: Game, _ elapsed: Float) -> Bool {
-      if stage == "crossing" { return game.world.player.pos.y < Trench.gates[0].y - 2.5 || elapsed > 6 }
+      if stage == "crossing" {
+        return game.world.player.pos.y < Trench.gates[0].y - 2.5 || elapsed > 6
+      }
       return elapsed >= 1.65
     }
     static func prepare(_ stage: String, _ game: Game) throws {
       if stage == "crossing" {
-        game.input.move = [0,-1]
+        game.input.move = [0, -1]
         return
       }
       var w = World(seed: 71)
@@ -27,13 +31,13 @@
       w.clock = 1
       switch stage {
       case "pilgrim": w.clock = 0
-      case "grotto": w.animals[0].pos = Trench.gates[0] + V(0,3.8)
+      case "grotto": w.animals[0].pos = Trench.gates[0] + V(0, 3.8)
       case "vault": w.animals[0].pos = Trench.gates[1]
       case "lanterns": w.clock = 20
       case "vortex", "shelterEye":
         w.clock = 52
-        if stage == "vortex" { w.animals[0].pos = [3,0] }
-      case "cove", "litCove": w.animals[0].pos = [9,-5]
+        if stage == "vortex" { w.animals[0].pos = [3, 0] }
+      case "cove", "litCove": w.animals[0].pos = [9, -5]
       default: break
       }
       w.tick = Int(w.clock * 60)
@@ -53,10 +57,13 @@
       game.sceneForCheck?.lastScreen = nil
     }
     static func verify(_ stage: String, _ game: Game) throws -> String {
-      let w = game.world, p = w.player.pos, field = w.pelagic
+      let w = game.world
+      let p = w.player.pos
+      let field = w.pelagic
       guard let r = game.sceneForCheck, r.reef.resident, r.reef.highDetail == game.effectiveHigh,
         r.skins[0]?.model.isEnabled == true, let cut = r.reef.openingRay,
-        (V(cut.x, cut.y) - p).length < 0.32 else { throw Failure.scene }
+        (V(cut.x, cut.y) - p).length < 0.32
+      else { throw Failure.scene }
       let energy = field.energyRate(at: p, shell: 0)
       switch stage {
       case "pilgrim":
@@ -70,7 +77,8 @@
         guard field.umbra(at: p) > 0.9 else { throw Failure.light }
       default: break
       }
-      return "pos=\(p) portal=\(cut) high=\(game.effectiveHigh) lightLoss=\(field.umbra(at:p)) energy=\(energy) vision=\(w.pelagicSight(for:w.player))"
+      return
+        "pos=\(p) portal=\(cut) high=\(game.effectiveHigh) lightLoss=\(field.umbra(at:p)) energy=\(energy) vision=\(w.pelagicSight(for:w.player))"
     }
   }
 #endif

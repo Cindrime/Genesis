@@ -6,7 +6,28 @@ import UIKit
 enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
 
 @MainActor final class Game: NSObject, ObservableObject {
+  let store = NurseryStore()
+  @Published var nursery = false
   var world = World(seed: 2026)
+  // Write the crop and its claim together. On I/O failure neither is applied.
+  func harvest(_ culture: Culture, puzzle: inout Incubator?) -> Int? {
+    guard screen == .pause, nursery, loadFailure == nil else { return nil }
+    var next = world
+    var attempt = puzzle
+    let gain: Int?
+    if attempt != nil {
+      guard attempt?.culture == culture else { return nil }
+      gain = attempt?.settle(&next, owned: store.cultures)
+    } else {
+      gain = next.firstDose(culture, owned: store.cultures)
+    }
+    guard let gain, write(next, fresh: false) else { return nil }
+    puzzle = attempt
+    world = next
+    objectWillChange.send()
+    return gain
+  }
+
   #if DEBUG && targetEnvironment(simulator)
     var sceneForCheck: OceanRenderer? { renderer }
     private let check =
@@ -326,6 +347,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
       synth.update(world, dt: dt, audio: audio, haptic: haptics, volume: scoreVolume)
     }
     do {
+      renderer?.aurora = store.glow
       try renderer?.draw(
         illustration ?? world, mode: screen == .lineage ? .genes : screen, high: effectiveHigh, dt: dt, orbit: orbit,
         magnification: magnification, guidance: guidance

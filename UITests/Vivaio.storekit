@@ -1,0 +1,97 @@
+{
+  "identifier": "94D4682E",
+  "products": [
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "919910",
+      "localizations": [
+        {
+          "description": "Dose iniziale a ogni partita e resa di 9 unità nelle prove Ambra.",
+          "displayName": "Biomassa Ambra",
+          "locale": "it"
+        },
+        {
+          "description": "Dose iniziale a ogni partita e resa di 9 unità nelle prove Ambra.",
+          "displayName": "Biomassa Ambra",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "it.cindrime.genesis.culture.amber",
+      "referenceName": "Biomassa Ambra",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "919911",
+      "localizations": [
+        {
+          "description": "Dose iniziale e 6 massa con energia nelle prove Azzurra.",
+          "displayName": "Biomassa Azzurra",
+          "locale": "it"
+        },
+        {
+          "description": "Dose iniziale e 6 massa con energia nelle prove Azzurra.",
+          "displayName": "Biomassa Azzurra",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "it.cindrime.genesis.culture.azure",
+      "referenceName": "Biomassa Azzurra",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "919912",
+      "localizations": [
+        {
+          "description": "Dose iniziale e 6 massa con riparazione nelle prove Corallina.",
+          "displayName": "Biomassa Corallina",
+          "locale": "it"
+        },
+        {
+          "description": "Dose iniziale e 6 massa con riparazione nelle prove Corallina.",
+          "displayName": "Biomassa Corallina",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "it.cindrime.genesis.culture.coral",
+      "referenceName": "Biomassa Corallina",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "919913",
+      "localizations": [
+        {
+          "description": "Pigmenti iridescenti permanenti per il mantello.",
+          "displayName": "Livrea Aurora",
+          "locale": "it"
+        },
+        {
+          "description": "Pigmenti iridescenti permanenti per il mantello.",
+          "displayName": "Livrea Aurora",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "it.cindrime.genesis.mantle.aurora",
+      "referenceName": "Livrea Aurora",
+      "type": "NonConsumable"
+    }
+  ],
+  "nonRenewingSubscriptions": [],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "it",
+    "_storefront": "ITA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

@@ -13,7 +13,7 @@ trap 'xcrun simctl shutdown "$phone" || true; xcrun simctl delete "$phone"' EXIT
 xcrun simctl boot "$phone"
 xcrun simctl bootstatus "$phone" -b
 status=0
-xcodebuild -project Genesis.xcodeproj -scheme GenesisJourney -configuration Release \
+xcodebuild -project Genesis.xcodeproj -scheme GenesisJourney -configuration Release -only-testing:GenesisUITests/GenesisJourney \
   -destination "id=$phone" -derivedDataPath "$work/build" -parallel-testing-enabled NO \
   -resultBundlePath "$work/run.xcresult" COMPILER_INDEX_STORE_ENABLE=NO test || status=$?
 if [[ "$status" != 0 ]]; then
