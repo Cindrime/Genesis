@@ -21,7 +21,7 @@ concurrency:
 jobs:
   verify:
     if: github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -35,7 +35,7 @@ jobs:
             ARCHS="$(uname -m)" COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO build
   simulator:
     if: (contains(github.event.head_commit.message, '[simulator]') || contains(github.event.head_commit.message, '[all-scenes]') || contains(github.event.head_commit.message, '[second-half]')) && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
-    runs-on: macos-15-intel
+    runs-on: macos-15
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -59,7 +59,7 @@ jobs:
           if-no-files-found: warn
   journey:
     if: contains(github.event.head_commit.message, '[journey]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -77,7 +77,7 @@ jobs:
           if-no-files-found: warn
   nursery:
     if: contains(github.event.head_commit.message, '[shop]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

@@ -117,8 +117,8 @@ using namespace metal;
     }
     if (uv.x > 1.5) {
         float edge = pow(saturate(cos(6.28318 * uv.x)), 5.0);
-        float thread = pow(saturate(cos(12.566 * uv.y - t * 3.0)), 4.0);
-        float crest = edge * (0.19 + 0.78 * thread);
+        float filament = pow(saturate(cos(12.566 * uv.y - t * 3.0)), 4.0);
+        float crest = edge * (0.19 + 0.78 * filament);
         if (uv.x > 3.5) {
             crest += 0.34 * pow(uv.y, 3.0);
             ink.xyz = mix(ink.xyz, float3(0.38,0.87,0.95), 0.36);
