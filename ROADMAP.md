@@ -21,7 +21,7 @@ Dal ciclo 1.1 il collaudo fisico è rinviato. Per ogni tappa registrare test Swi
 |---|---|---|
 | 1.1 | Respiro, digerente, cicatrici, rigenerazione, tentacoli | Confrontare ferita, ricrescita e contatti |
 | 1.2 | Canyon, grotte, giganti, migrazioni e tempeste | Attraversare la volta, misurare energia, luce e spinta |
-| Officina | Shop StoreKit 2, livree e due minigiochi di crescita | Accesso gratuito, vantaggio limitato, acquisto locale, ripristino e revoca |
+| Vivaio | [Tre colture](Docs/VIVAIO.md), livrea, anteprima del recupero, Eco e Corrente | [Prova dei minigiochi](Tools/Vivaio/README.md), acquisto locale, ripristino e revoca |
 | 1.3 | Oltre 50 mutazioni e cinque sinergie | Confrontare corpo e abilità fra rami |
 | 1.4 | Danno locale, presa, veleno, infezioni e imboscate | Schivare e contrastare gli attacchi |
 | 1.5 | Adattamento e catena alimentare | Riprodurre la pressione sulle popolazioni |
@@ -30,5 +30,7 @@ Dal ciclo 1.1 il collaudo fisico è rinviato. Per ogni tappa registrare test Swi
 | 1.8 | Territori persistenti, eventi, endemismi ed estinzioni | Confrontare censimento e stato ripristinato |
 | 1.9 | Cinema, camera, audio dinamico e foto | Provare menu, eventi e scatti |
 | 2.0 | Risalita, polmoni, scheletro, arti, flora, fauna e due lune | Giocare il passaggio a terra, ripetere la regressione e registrare il gameplay |
+
+Per lo stato delle verifiche iOS e i difetti da ritestare consulta il [registro Apple](Docs/APPLE_CHECKS.md).
 
 Nessuna spesa, pubblicazione, distribuzione o integrazione in main.

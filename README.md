@@ -20,6 +20,7 @@ Apri Genesis.xcodeproj in Xcode. Seleziona Genesis e il simulatore di iPhone 14 
 
 - `bash Tools/check.sh` esegue il modulo Swift in Debug e Release. Su macOS compila anche il prodotto generico per iPhone senza firma.
 - `bash Tools/simulator.sh --chapter-20` crea un simulatore temporaneo e registra il passaggio a terra. Sostituisci 20 con un numero da 11 a 19 per i rispettivi scenari. Il risultato si trova in DerivedData/Checks.
+- `bash Tools/simulator.sh --suite` riusa lo stesso simulatore temporaneo e installa una copia pulita per ogni capitolo. Richiede cartelle di prova libere. Vedi il [registro Apple](Docs/APPLE_CHECKS.md).
 - `bash Tools/Release/journey.sh` controlla avvio, gesti, inserimento di una mutazione e riapertura. `bash Tools/Release/nursery.sh` richiede il catalogo locale di StoreKitTest. Le due prove usano simulatori temporanei.
 - `bash Tools/regression.sh` genera e verifica serie estese di partite e geometrie e stampa la cartella di lavoro temporanea.
 

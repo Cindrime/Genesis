@@ -34,7 +34,7 @@ Ogni famiglia di base apre due rami alternativi da tre tratti. Scegli un ramo pe
 
 ## Vivaio · 1.2.1
 
-In Pausa apri Biomasse. Puoi coltivare Ambra, Azzurra e Corallina con Eco o Corrente. Una coltura permanente opzionale dà la prima dose e aumenta la resa della propria varietà del 50%. Nel menu puoi anche provare la livrea Aurora. [Regole e prezzi simulati](Docs/VIVAIO.md).
+In Pausa scegli Stirpe e apri Biomasse. Ambra è adatta alla crescita, Azzurra a recuperare lo scatto e Corallina a riparare le ferite. Il Vivaio calcola quanto è possibile recuperare prima di usare la dose. Puoi coltivare Ambra, Azzurra e Corallina con Eco o Corrente. Una coltura permanente opzionale dà la prima dose e aumenta la resa della propria varietà del 50%. Nel menu puoi anche provare la livrea Aurora. [Regole e prezzi simulati](Docs/VIVAIO.md).
 
 ## La Faglia · 1.2.0
 

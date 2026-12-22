@@ -1,5 +1,11 @@
 # Registro delle modifiche
 
+## Correzioni della candidata 2.0
+
+- Il Vivaio mostra energia, salute e riparazione effettivamente ottenibili prima dell’assimilazione. Il lettore permette di provare entrambi i minigiochi usando gli stati esportati da Swift.
+- Corretto un identificatore riservato nel materiale dei titani. La verifica del punto di fuoco nel simulatore ora usa coordinate Float. Il genoma immutabile e il mondo salvato dichiarano la conformità a Sendable.
+- Aggiunta l’esecuzione dei dieci capitoli con una sola compilazione e installazioni separate. Gli scenari lasciano schermate e rapporti distinti.
+
 ## 2.0.0 · build 20 · Awakening
 
 Dopo il ritorno alla Culla in fase Apice, usa Emergi. Cerca i frutti e le pozze della riva. Sviluppa polmoni, arti e scheletro per allontanarti dall’acqua. Sconfiggi l’Alfa e proteggi il nido sotto le due lune. Puoi tornare alla prima pozza per ritrovare la comunità marina. [Regole e requisiti](Docs/AWAKENING.md) · [Locomozione](Docs/LOCOMOZIONE.md).

@@ -8,14 +8,19 @@ Le versioni nel ramo di sviluppo indicano il contenuto della build. L’esito de
 |---|---|---|
 | 11 | [3798cc4](https://github.com/Cindrime/Genesis/actions/runs/50942243380) | Nessun runner ARM assegnato entro la finestra utile |
 | 12 | [aa76121](https://github.com/Cindrime/Genesis/actions/runs/50943330792) | Job annullati prima dell’esecuzione |
-| 12 con Vivaio | [2f9cc62](https://github.com/Cindrime/Genesis/actions/runs/50944213064) | Richiesta StoreKit e build |
-| 13 | [e4ab3a6](https://github.com/Cindrime/Genesis/actions/runs/50944567633) | Richiesta prova dei rami genetici |
+| 12 con Vivaio | [2f9cc62](https://github.com/Cindrime/Genesis/actions/runs/50944213064) | Nessun esito funzionale |
+| 13 | [e4ab3a6](https://github.com/Cindrime/Genesis/actions/runs/50944567633) | Nessun esito funzionale |
 | 14 | [fc07e4d](https://github.com/Cindrime/Genesis/actions/runs/50944848942) | Build senza firma e XCTest riusciti. Avvio della partita e accesso allo shop falliti |
-| 18 | [0fb9012](https://github.com/Cindrime/Genesis/actions/runs/50946247204) | Richiesti scenari da 15 a 18 |
-| 19 | [67898bc](https://github.com/Cindrime/Genesis/actions/runs/50946731591) | Richieste prove di camera e audio |
-| 20 | [054ada6](https://github.com/Cindrime/Genesis/actions/runs/50947202907) | Richiesta registrazione della traversata e prove di acquisto e di controllo |
-| 20 | [d52b9d9](https://github.com/Cindrime/Genesis/actions/runs/50948672555) | Diagnostica di avvio aggiunta |
-| 20 | [fb4019c](https://github.com/Cindrime/Genesis/actions/runs/50949291352) | Primo fotogramma SwiftUI anticipato. Inizializzazione audio differita. Test acquisti isolato in pausa |
+| 18 | [0fb9012](https://github.com/Cindrime/Genesis/actions/runs/50946247204) | 250 Debug e 249 Release superati. Errore Metal in Abyssal |
+| 19 | [67898bc](https://github.com/Cindrime/Genesis/actions/runs/50946731591) | 260 Debug e 259 Release superati. Errore Metal in Abyssal |
+| 20 | [054ada6](https://github.com/Cindrime/Genesis/actions/runs/50947202907) | 283 Debug e 279 Release superati. Il compilatore Metal respinge thread come nome di variabile |
+| 20 | [d52b9d9](https://github.com/Cindrime/Genesis/actions/runs/50948672555) | Diagnostica di avvio aggiunta. Esecuzione superata dalla correzione Metal |
+| 20 | [fb4019c](https://github.com/Cindrime/Genesis/actions/runs/50949291352) | Primo fotogramma SwiftUI anticipato. Inizializzazione audio differita. Test acquisti isolato in pausa. Esecuzione superata dalla correzione Metal |
+| 20 | [2bc98a5](https://github.com/Cindrime/Genesis/actions/runs/50951088553) | Corretto lo shader dei titani. In coda ARM, annullato dopo il riscontro del compilatore Intel |
+| 20 | [4628154](https://github.com/Cindrime/Genesis/actions/runs/50951273172) | 283 Debug e 279 Release superati. iPhoneOS arm64 senza firma e controlli del prodotto superati. Debug simulatore fallito per conversione da Double a Float in CinemaCheck |
+| 20 | [eca6ef0](https://github.com/Cindrime/Genesis/actions/runs/50953061097) | Anteprima delle tre colture. Prova di StoreKitTest isolata dalla scena RealityKit |
+| 20 | [ab6ddf9](https://github.com/Cindrime/Genesis/actions/runs/50953190402) | Coordinate della lente corrette. Richieste la compilazione di entrambi i prodotti, la prima partita e la traversata |
+| 20 | [84023a0](https://github.com/Cindrime/Genesis/actions/runs/50954092927) | Esecuzione cumulativa dei capitoli da 11 a 20 su ARM |
 
 ## Come leggere un risultato
 

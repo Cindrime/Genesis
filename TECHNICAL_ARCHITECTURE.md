@@ -34,6 +34,8 @@ Genome ricostruisce da una sequenza di innesti validata i tratti attivi, le stat
 
 ## Vivaio · 1.2.1
 
+Culture.recovery calcola quanto manca a energia e salute e tratta separatamente la parte persa di ogni arto. La schermata del Vivaio e l’assegnazione della dose usano la stessa funzione. L’[esportatore di prova](Tools/Vivaio/README.md) calcola da Swift gli stati di Eco e Corrente per il lettore, senza contatti con StoreKit.
+
 NurseryStore usa StoreKit 2 e accetta solo transazioni verificate del catalogo. Il salvataggio della vita registra il prelievo, il tempo di nuoto e la ricompensa insieme. Il catalogo di prova resta nel target UI. I pagamenti reali sono disabilitati.
 
 ## La Faglia · 1.2.0

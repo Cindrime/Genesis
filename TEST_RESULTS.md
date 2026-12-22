@@ -1,5 +1,12 @@
 # Verifiche di Living Abyss
 
+## Candidata 2.0 · Vivaio e compilazione
+
+- Ubuntu, Swift 6.1.2. Tools/check.sh ha completato 288 test Debug e 284 Release senza errori. Nuove prove sul recupero parziale, revoca tra vittoria e assimilazione, saturazione della massa, muta in corso, schiusa di un erede e passaggio tra mare e terra. Nel test a nove gradi il costo è 27 vittorie gratuite o 18 con la coltura Ambra, a parità di cinque prede richieste. È un confronto a percorso fisso senza la prima dose, non una durata media di gioco.
+- [Verificatore indipendente](Tools/Vivaio/README.md) su 64 sequenze, 15 configurazioni e 836 stati del lettore. Superati 2.000 controlli dei tocchi. Chromium touch a 430 × 932, 932 × 430 e 375 × 667 ha completato in ciascun formato tre vittorie in Eco, un errore volontario, una vittoria in Corrente, la selezione delle biomasse, il confronto e l’apertura dei documenti. È una prova web su Linux.
+- Superati quattro test sintetici dell’orchestrazione del simulatore, compresi uno scenario senza primo segnale e un errore intermedio con recupero degli scenari successivi. Non usano gli SDK Apple.
+- Il [job di Xcode su 4628154](https://github.com/Cindrime/Genesis/actions/runs/50951273172/job/157290989658) conferma la correzione Metal, la compilazione iPhoneOS arm64 senza firma e il controllo del pacchetto. Il target Debug del simulatore ha riportato un errore in CinemaCheck a riga 67. Corretto in ab6ddf9. Le ripetizioni e le prove di StoreKit sono annotate nel [registro Apple](Docs/APPLE_CHECKS.md).
+
 ## Avvio e shop
 
 La [tabella delle esecuzioni](Docs/APPLE_CHECKS.md) distingue le verifiche di compilazione da quelle interattive. Nella build 14 il test StoreKitTest è arrivato all’avvio dell’app, che si è chiusa prima del pulsante di accesso allo shop. Acquisto, consegna, ripristino e revoca non sono stati verificati con questo tentativo. Le correzioni di avvio hanno superato la verifica sintattica, cinque scenari di avvio e arresto del registratore e un controllo sintetico di estrazione dei soli dati di arresto.

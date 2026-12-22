@@ -1,14 +1,16 @@
 # Stato di ripresa · Genesis
 
-## Verifiche Apple · build 20
+## Ultimo aggiornamento · prove del Vivaio e di Awakening
 
-- Il ramo dedicato contiene il filmato e i documenti. Gli interventi d52b9d9 e fb4019c aggiungono diagnostica e separano l’avvio grafico dalla prova StoreKit. La [tabella delle esecuzioni](Docs/APPLE_CHECKS.md) riporta i collegamenti ai controlli richiesti. Verificare per primo il commit fb4019c.
-- Sul simulatore Intel la build 14 torna alla Home prima dei comandi. La prima verifica dello shop fallisce anch’essa prima di raggiungere il pulsante. L’ultima modifica è passata al controllo sintattico dei sorgenti e alle prove degli strumenti di acquisizione. Il funzionamento nativo resta aperto.
-- Prossimo intervento, leggere gli esiti di Xcode, controllare le tracce di avvio, correggere e ritestare sul simulatore. Il test sul telefono resta rinviato.
+- Sorgenti e filmato nel ramo feature/living-abyss. In pausa, Azzurra e Corallina mostrano il recupero effettivo. Il [lettore interattivo](Tools/Vivaio/README.md) permette di giocare con tre varietà. Tutte le vendite restano disattivate.
+- Verificati 288 test Debug e 284 Release in Swift su Linux. Verificati i percorsi dei minigiochi e i comandi su tre formati del lettore. La build senza firma per iPhone è riuscita su 4628154. Corretti lo shader dei titani e la coordinata di messa a fuoco della prova fotografica.
+- Il [registro dei tentativi](Docs/APPLE_CHECKS.md) distingue compilazione, avvio dell’app e collaudo di acquisti, scatti e riva. Prossimo intervento, valutare gli esiti di ab6ddf9, 84023a0 e della prova isolata del Vivaio, ispezionare i fotogrammi e correggere i difetti riproducibili. Verifiche sul dispositivo rinviate.
+
+## Cronologia
 
 ## Replay 2.0 e regressione
 
-La [partita Swift](Media/Awakening/README.md) è riproducibile con Tools/Playback. Superati i controlli estesi su Linux. Le verifiche iOS sono in corso. L’avvio della build 14 su simulatore Intel si interrompe prima dei comandi. Prossimo intervento, aggiungere diagnostica di avvio e riprovare il percorso nativo. Il ramo principale resta invariato.
+La [partita Swift](Media/Awakening/README.md) è riproducibile con Tools/Playback. Superati i controlli estesi su Linux. L’avvio della build 14 su simulatore Intel si è interrotto prima dei comandi. Diagnostica aggiunta in d52b9d9. Il ramo principale resta invariato.
 
 ## 2.0.0 · build 20 · Awakening
 
