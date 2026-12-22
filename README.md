@@ -2,6 +2,10 @@
 
 **2.0.0 · build 20** · iPhone in orizzontale · iOS 18+ · offline
 
+[Guarda la partita completa in 63 secondi](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/FullCycle.mp4) · [Indice del filmato e metodo di ripresa](Media/Awakening/README.md)
+
+Replay della simulazione Swift con grafica diagnostica su CPU e audio procedurale.
+
 ## Come giocare
 
 1. Nuota verso i quattro semi iniziali. Scegli un organo in Evolvi e apri Rami per specializzarlo. [I 48 tratti e le 5 fusioni](Docs/GENOME.md).

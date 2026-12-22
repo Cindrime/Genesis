@@ -1,0 +1,1 @@
+seed=2026 fixedSteps=9516 worldTick=8254 outputFrames=1896 kills=20 mutations=9 trophies=4 homecoming=true settled=true

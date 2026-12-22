@@ -1,5 +1,11 @@
 # Verifiche di Living Abyss
 
+## Prove di regressione e video · 2.0
+
+- La regressione estesa di 054ada6 su Linux ha superato le verifiche di apertura, spedizioni, continuità a dieci minuti, geometria e innesti. Il campione comprende 128 aperture e 108 percorsi con tre strategie. I risultati attestano gli invarianti del test. Non implicano che ogni partita sia vinta.
+- [Replay Core](Media/Awakening/README.md) dal seed 2026 con 9 gradi, 4 innesti e 20 catture. Confermati 1.896 fotogrammi, H.264 yuv420p 1280 × 720, 63,2 secondi, traccia AAC stereo e indice MP4 in testa. Decodifica completa senza errori, picco −2,6 dB, nessun intervallo nero sopra 150 ms. Controllati riproduzione, ricerca temporale, link MP4, documenti e calcolatore con Chromium a 430 × 932, 932 × 430 e 375 × 667.
+- Prova 50944848942 su Intel, build 14. La compilazione Debug del simulatore ha avuto successo. I capitoli 11, 12 e 14 non hanno prodotto il primo segnale. La registrazione di XCUITest mostra il ritorno alla schermata Home e manca menu-new. Prova di avvio fallita. La causa non è identificata dalla sola registrazione. Nessuna di queste immagini è stata usata per il filmato Core.
+
 ## 2.0.0 · build 20
 
 Linux Swift 6.1.2 ha superato 283 test Debug e 279 Release. MovieRouteTests ha completato la sequenza a 1, 2 e 4 passi per aggiornamento, con quattro catture terrestri e il nido conquistato in tutti i casi. La prova inizia da un salvataggio preparato per Apice. I passi non sono misure di FPS. [Prova Apple](https://github.com/Cindrime/Genesis/actions/runs/50947202907) richiesta per iPhoneOS, simulatore, StoreKitTest e controlli reali via XCUITest.

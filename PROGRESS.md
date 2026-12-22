@@ -1,5 +1,9 @@
 # Stato di ripresa · Genesis
 
+## Replay 2.0 e regressione
+
+La [partita Swift](Media/Awakening/README.md) è riproducibile con Tools/Playback. Superati i controlli estesi su Linux. Le verifiche iOS sono in corso. L’avvio della build 14 su simulatore Intel si interrompe prima dei comandi. Prossimo intervento, aggiungere diagnostica di avvio e riprovare il percorso nativo. Il ramo principale resta invariato.
+
 ## 2.0.0 · build 20 · Awakening
 
 Linux Swift 6.1.2 ha superato 283 test Debug e 279 Release. MovieRouteTests ha completato la sequenza a 1, 2 e 4 passi per aggiornamento, con quattro catture terrestri e il nido conquistato in tutti i casi. La prova inizia da un salvataggio preparato per Apice. I passi non sono misure di FPS. [Prova Apple](https://github.com/Cindrime/Genesis/actions/runs/50947202907) richiesta per iPhoneOS, simulatore, StoreKitTest e controlli reali via XCUITest.
