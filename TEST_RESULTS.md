@@ -1,5 +1,12 @@
 # Verifiche di Living Abyss
 
+## Candidata 2.0 · correzione del segnale di digestione
+
+- [Percorso dei gesti](https://github.com/Cindrime/Genesis/actions/runs/50958196807/job/157313956248). Un test XCUITest superato in Release sul simulatore Intel con vista su CPU. Stesso salvataggio e copia di sicurezza dopo la riapertura al passo 470. Fallimento successivo dell’analisi cromatica su sei delle sette regioni controllate. L’ispezione ha mostrato una membrana gialla anche durante il digiuno.
+- La codifica di Anatomy vale −1 per il tratto vuoto e si avvicina allo zero con il pasto. La resa Swift interpretava il valore in senso inverso. Dopo la correzione, la nuova prova di dieci pose isolate della creatura iniziale misura da 547 a 654 pixel ciano nella regione centrale a 640 × 296. Con il codice precedente misura 0 o 1 pixel. La soglia della prova isolata è 60. L’analisi dei PNG originali del simulatore ha mantenuto la soglia distinta di 750 pixel.
+- [Prima traversata nel simulatore](https://github.com/Cindrime/Genesis/actions/runs/50958196807/job/157313956704). Segnale iniziale e 12 controlli successivi superati con rendering su CPU prima della correzione cromatica. Dalla configurazione Apice, 14 frutti, tre adattamenti, Alfa sconfitto, nido protetto, salvataggio ricaricabile. Ispezionati fotogrammi e registrazioni.
+- Filmato FullCycle aggiornato con il rasterizzatore corretto, stesso percorso e stesso numero di fotogrammi. La versione cb20169 è di 44.668.873 byte, H.264 yuv420p 1280 × 720, 1.896 fotogrammi a 30 Hz, 63,2 secondi, audio stereo AAC con picco a −2,5 dB. Decodifica completa senza errori, nessuna sequenza nera sopra 150 ms, indice in testa. Le frequenze di esportazione video non misurano il gioco su dispositivo.
+
 ## Vivaio · StoreKitTest sul simulatore iPhone 14 Pro Max
 
 [Il secondo test in Release](https://github.com/Cindrime/Genesis/actions/runs/50956739817/job/157309188240) è terminato con un test XCUITest superato e nessun errore. Verificati anche i metadati del pacchetto del simulatore e [dieci schermate](Media/Vivaio/README.md). I prezzi fittizi valgono solo per il catalogo locale.

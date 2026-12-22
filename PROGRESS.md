@@ -1,5 +1,11 @@
 # Stato di ripresa · Genesis
 
+## Prima registrazione iOS della traversata
+
+La [prova di Awakening](https://github.com/Cindrime/Genesis/actions/runs/50958196807/job/157313956704) ha acquisito il menu, dodici tappe e due filmati con il renderer Swift su CPU nel simulatore Intel. I comandi sono stati verificati separatamente in Release, ma l’analisi dei colori ha trovato un errore nella digestione. Corretto in 3d18c45, con prova di dieci pose e [filmato aggiornato](Media/Awakening/README.md).
+
+Prossima verifica, [nuova traversata e analisi delle immagini](https://github.com/Cindrime/Genesis/actions/runs/50962216613) e [suite SwiftPM nel simulatore](https://github.com/Cindrime/Genesis/actions/runs/50963522089). Integrare i filmati corretti e i relativi rapporti. Rimane il blocco RealityKit su Intel e di disponibilità ARM.
+
 ## Verifiche su macOS e acquisti locali
 
 Test Apple superati sul codice 4e46f3d, inclusi 288 test Debug, 284 Release e la compilazione di entrambi i target. Il Vivaio ha superato il test delle tre colture nella [sessione locale](Media/Vivaio/README.md). Dieci acquisizioni controllate. Nessun acquisto reale.

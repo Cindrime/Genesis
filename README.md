@@ -19,6 +19,7 @@ Replay della simulazione Swift con grafica diagnostica su CPU e audio procedural
 Apri Genesis.xcodeproj in Xcode. Seleziona Genesis e il simulatore di iPhone 14 Pro Max con iOS 18 o successivo. [Dieci schermate del Vivaio su iOS Simulator](Media/Vivaio/README.md). Il target iPhone usa solo framework Apple. Per un dispositivo serve la firma del titolare. I test su telefono sono rinviati. Consulta [risultati e limiti](TEST_RESULTS.md) prima di interpretare la versione come build convalidata.
 
 - `bash Tools/check.sh` esegue il modulo Swift in Debug e Release. Su macOS compila anche il prodotto generico per iPhone senza firma.
+- `bash Tools/Release/core-simulator.sh` esegue i test SwiftPM in un simulatore iOS temporaneo senza inizializzare la scena grafica.
 - `bash Tools/simulator.sh --chapter-20` crea un simulatore temporaneo e registra il passaggio a terra. Sostituisci 20 con un numero da 11 a 19 per i rispettivi scenari. Il risultato si trova in DerivedData/Checks.
 - `bash Tools/simulator.sh --suite` riusa lo stesso simulatore temporaneo e installa una copia pulita per ogni capitolo. Richiede cartelle di prova libere. Vedi il [registro Apple](Docs/APPLE_CHECKS.md).
 - `bash Tools/Release/journey.sh` controlla avvio, gesti, inserimento di una mutazione e riapertura. `bash Tools/Release/nursery.sh` richiede il catalogo locale di StoreKitTest. Le due prove usano simulatori temporanei.

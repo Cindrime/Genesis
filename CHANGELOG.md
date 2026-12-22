@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## Correzione del colore tra due pasti
+
+Il renderer di prova su CPU mantiene la membrana ciano anche a stomaco vuoto. Il passaggio del cibo illumina la regione centrale e la cicatrice ha un colore distinto. Aggiunta una regressione automatica su dieci pose e aggiornato il replay con audio.
+
 ## Collaudo del Vivaio e diagnostica della scena
 
 Tre colture verificate con transazioni StoreKitTest e [schermate del negozio](Media/Vivaio/README.md). Aggiunto un percorso di verifica Swift su CPU attivabile solo nella configurazione esplicita del simulatore. L’app per iPhone usa RealityKit e Metal.

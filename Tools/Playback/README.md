@@ -10,3 +10,5 @@ Servono Swift 6, FFmpeg con libass, libx264 e AAC, ffprobe e un carattere sans s
 - `Mix.swift` combina il sintetizzatore, gli avvisi, il paesaggio sonoro e le voci ambientali di Core. L'overlay di montaggio mostra dati della partita. Non riproduce i controlli touch.
 
 Il film è un montaggio di simulazione Swift renderizzato su CPU. Non è una cattura del simulatore iOS o del dispositivo. Non valida RealityKit, Metal, audio in tempo reale, interfaccia o prestazioni del telefono. Il numero di fotogrammi al secondo del file riguarda soltanto l'esportazione.
+
+La procedura esegue anche VerifyTissue.swift sul corpo iniziale, senza prede o cibo, dopo l’avvio del metabolismo. Il campione centrale deve mostrare almeno 60 pixel di tessuto ciano in ciascuna delle dieci pose. Questa regressione a 640 × 296 è indipendente dai controlli di luminosità sui PNG di XCUIScreen.

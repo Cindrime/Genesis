@@ -24,7 +24,8 @@ Le versioni nel ramo di sviluppo indicano il contenuto della build. L’esito de
 | 20 | [0af7641](https://github.com/Cindrime/Genesis/actions/runs/50954542071) | macOS, 288 Debug e 284 Release superati. iPhoneOS arm64, pacchetto e simulatore compilati con successo |
 | 20 | [3b58aa6](https://github.com/Cindrime/Genesis/actions/runs/50956739817) | [Prova StoreKit superata](../Media/Vivaio/README.md). Tre acquisti locali, riavvio, ripristino, Eco, revoca e totale 23 |
 | 20 | [2578b86](https://github.com/Cindrime/Genesis/actions/runs/50957616239) | Nessun Mac ARM disponibile anche con macOS 26. Annullata da GitHub prima del primo passo |
-| 20 | [4e46f3d](https://github.com/Cindrime/Genesis/actions/runs/50958196807) | Compilazione per simulatore e iPhoneOS riuscita. Test macOS 288 Debug e 284 Release superati. Presentazione su CPU in verifica |
+| 20 | [4e46f3d](https://github.com/Cindrime/Genesis/actions/runs/50958196807) | Compilazione per simulatore e iPhoneOS riuscita. Test macOS 288 Debug e 284 Release superati. [Traversata su CPU](https://github.com/Cindrime/Genesis/actions/runs/50958196807/job/157313956704) riuscita. Gesti XCUITest riusciti ma verifica delle immagini fallita per il colore della membrana |
+| 20 | [3d18c45](https://github.com/Cindrime/Genesis/actions/runs/50962216613) | Ripetizione della traversata e del controllo immagini dopo la correzione della digestione |
 
 ## Diagnosi su Intel
 
