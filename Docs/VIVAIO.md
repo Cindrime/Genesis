@@ -10,7 +10,7 @@ Apri Pausa, poi Biomasse nella prima pagina del diario. Scegli un campione. Puoi
 | Azzurra | 4 | 6 | 32 energia fino a 100 |
 | Corallina | 4 | 6 | 18 salute fino a 100 e riparazione fino a 25 punti percentuali per arto |
 
-Il negozio è accessibile anche dal menu. Ogni coltura acquistata dà una dose manuale alla resa base per partita, compresa quella corrente. Puoi conservarla per quando serve. Il vantaggio permanente del 50% si applica solo alle vittorie della stessa varietà. Le colture non si sommano su una vittoria. Nessuna modifica alle prede richieste o agli organi disponibili. Aurora è una livrea indipendente con anteprima sul modello.
+Il negozio è accessibile anche dal menu. Ogni coltura acquistata dà una dose manuale alla resa base per partita, compresa quella corrente. Puoi conservarla per quando serve. Il vantaggio permanente del 50% si applica solo alle vittorie della stessa varietà. Le colture non si sommano su una vittoria. Chi ha tutte e tre le colture può scegliere di consumare subito le tre dosi, per 14 di massa totali. Vincendo anche la prima prova di Ambra si può iniziare con 23 di massa contro 6 senza colture. Questo vantaggio iniziale permette fino a tre gradi rapidi e richiede ulteriori prove di bilanciamento prima di abilitare vendite. Nessuna modifica alle prede richieste o agli organi disponibili. Aurora è una livrea indipendente con anteprima sul modello.
 
 ## Decisioni economiche
 

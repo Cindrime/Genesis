@@ -13,16 +13,19 @@ enum Culture: Int, CaseIterable, Codable {
     switch self {
     case .amber: return " · resa massima"
     case .azure: return " · +32 energia"
-    case .coral: return " · +18 salute e ricrescita del 25%"
+    case .coral: return " · +18 salute e fino a 25 punti per arto"
     }
   }
   func yields(boosted: Bool) -> Int { mass + (boosted ? mass / 2 : 0) }
 }
 
 struct CultureRecord: Codable {
-  var starter: Set<Culture> = []
+  var starter: [Culture] = []
   var lastWin: Int?
-  func valid(at tick: Int) -> Bool { lastWin.map { (0...tick).contains($0) } ?? true }
+  func valid(at tick: Int) -> Bool {
+    starter.count <= Culture.allCases.count && Set(starter).count == starter.count
+      && (lastWin.map { (0...tick).contains($0) } ?? true)
+  }
 }
 
 /// Two self-contained puzzles, generated independently of the food chain.
@@ -101,7 +104,9 @@ extension World {
     guard !dead, !player.transforming else { return nil }
     var log = cultures ?? CultureRecord()
     if starter {
-      guard owned.contains(c), log.starter.insert(c).inserted else { return nil }
+      guard owned.contains(c), !log.starter.contains(c) else { return nil }
+      log.starter.append(c)
+      log.starter.sort { $0.rawValue < $1.rawValue }
     } else {
       log.lastWin = tick
     }

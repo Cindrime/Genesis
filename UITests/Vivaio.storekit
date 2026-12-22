@@ -12,8 +12,8 @@
           "locale": "it"
         },
         {
-          "description": "Dose iniziale a ogni partita e resa di 9 unità nelle prove Ambra.",
-          "displayName": "Biomassa Ambra",
+          "description": "One first dose per run and 9 biomass per Amber victory.",
+          "displayName": "Amber",
           "locale": "en_US"
         }
       ],
@@ -32,8 +32,8 @@
           "locale": "it"
         },
         {
-          "description": "Dose iniziale e 6 massa con energia nelle prove Azzurra.",
-          "displayName": "Biomassa Azzurra",
+          "description": "One first dose per run and 6 biomass per Azure victory.",
+          "displayName": "Azure",
           "locale": "en_US"
         }
       ],
@@ -52,8 +52,8 @@
           "locale": "it"
         },
         {
-          "description": "Dose iniziale e 6 massa con riparazione nelle prove Corallina.",
-          "displayName": "Biomassa Corallina",
+          "description": "One first dose per run and 6 biomass per Coral victory.",
+          "displayName": "Coral",
           "locale": "en_US"
         }
       ],
@@ -72,8 +72,8 @@
           "locale": "it"
         },
         {
-          "description": "Pigmenti iridescenti permanenti per il mantello.",
-          "displayName": "Livrea Aurora",
+          "description": "Iridescent mantle with no gameplay effects.",
+          "displayName": "Aurora",
           "locale": "en_US"
         }
       ],

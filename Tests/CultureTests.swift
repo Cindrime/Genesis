@@ -3,6 +3,16 @@ import XCTest
 @testable import GenesisCore
 
 final class CultureTests: XCTestCase {
+  func testStableStarterArchiveAndInvalidDuplicate() throws {
+    var w = World(seed: 77)
+    let all = Set(Culture.allCases)
+    for c in Culture.allCases.reversed() { XCTAssertNotNil(w.firstDose(c, owned: all)) }
+    XCTAssertEqual(w.cultures?.starter, Culture.allCases)
+    let saved = try Archive.pack(w)
+    XCTAssertEqual(try Archive.pack(XCTUnwrap(Archive.restore(saved))), saved)
+    w.cultures?.starter = [.coral, .coral]
+    XCTAssertNil(try Archive.restore(Archive.pack(w)))
+  }
   private func win(_ c: Culture) -> Incubator {
     var puzzle = Incubator(.echo, c, seed: 33)
     puzzle.begin()

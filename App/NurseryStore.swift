@@ -26,32 +26,48 @@ import StoreKit
   @Published var preview = false
   var glow: Bool { preview || (equipped && unlocked.contains(Self.aurora)) }
   var cultures: Set<Culture> { Set(Culture.allCases.filter { unlocked.contains($0.sku) }) }
-  private var generation = 0
+  private var scanning = false
+  private var scanQueue = [CheckedContinuation<Void, Never>]()
 
   private func recognized(_ t: Transaction) -> Bool {
     t.productType == .nonConsumable && Self.catalog.contains(t.productID)
   }
 
-  func reconcile() async {
-    guard Self.enabled else { return }
-    generation += 1
-    let ticket = generation
+  @discardableResult
+  func reconcile() async -> Bool {
+    guard Self.enabled, !Task.isCancelled else { return false }
+    if scanning {
+      await withCheckedContinuation { scanQueue.append($0) }
+    }
+    scanning = true
+    defer {
+      if scanQueue.isEmpty { scanning = false } else { scanQueue.removeFirst().resume() }
+    }
+    guard !Task.isCancelled else { return false }
     var access = Set<String>()
     for await result in Transaction.currentEntitlements {
       guard case .verified(let t) = result, recognized(t), t.revocationDate == nil else { continue }
       access.insert(t.productID)
     }
-    if ticket == generation { unlocked = access }
+    guard !Task.isCancelled else { return false }
+    unlocked = access
+    return true
   }
-  func listen() async {
-    guard Self.enabled else { return }
-    async let initial: Void = reconcile()
-    let updates = Transaction.updates
-    await initial
-    for await update in updates {
+  private func watchUpdates() async {
+    for await update in Transaction.updates {
       if Task.isCancelled { break }
       await accept(update)
     }
+  }
+  func listen() async {
+    guard Self.enabled else { return }
+    async let listener: Void = watchUpdates()
+    await reconcile()
+    for await purchase in Transaction.unfinished {
+      if Task.isCancelled { break }
+      await accept(purchase)
+    }
+    await listener
   }
   private func accept(_ result: VerificationResult<Transaction>) async {
     guard case .verified(let transaction) = result else {
@@ -59,10 +75,11 @@ import StoreKit
       return
     }
     guard recognized(transaction) else { return }
-    await reconcile()
+    // Serialize refreshes with restore operations and only finish after
+    // observing a full authoritative scan. A refund may precede a repurchase.
+    guard await reconcile() else { return }
     if transaction.revocationDate != nil {
-      unlocked.remove(transaction.productID)
-      note = "Acquisto revocato."
+      if !unlocked.contains(transaction.productID) { note = "Acquisto revocato." }
     } else {
       guard unlocked.contains(transaction.productID) else {
         note = "Conferma in corso. Controlla il ripristino."

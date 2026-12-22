@@ -151,7 +151,7 @@ struct Nursery: View {
             }
           } else {
             Text(
-              "Torna a nuotare per altri \(game.world.incubationWait) s prima della prossima prova."
+              "Esplora per altri \(game.world.incubationWait) s prima della prossima prova."
             )
             .font(.subheadline)
           }
@@ -162,7 +162,7 @@ struct Nursery: View {
         }
       } else {
         Text(
-          "Gioca gratis in Pausa › Biomasse. Scegli Eco o Corrente e vinci la varietà selezionata."
+          "Gioca gratis in Pausa › Stirpe › Biomasse. Scegli Eco o Corrente e vinci la varietà selezionata."
         )
         .font(.subheadline)
       }
