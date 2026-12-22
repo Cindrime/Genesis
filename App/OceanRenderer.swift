@@ -127,6 +127,7 @@ final class Skin {
 @MainActor
 final class OceanRenderer {
   let root = AnchorEntity(world: .zero)
+  private weak var pendingView: ARView?
   var aurora = false
   private var previousAurora = false
   private var skinMaterials: [V3: CustomMaterial] = [:]
@@ -214,7 +215,7 @@ final class OceanRenderer {
     #endif
     view.environment.background = .color(UIColor(red: 0.01, green: 0.05, blue: 0.12, alpha: 1))
     view.renderOptions.insert(.disableMotionBlur)
-    view.scene.addAnchor(root)
+    pendingView = view
     root.addChild(camera)
     root.addChild(habitat)
     camera.camera.fieldOfViewInDegrees = 49
@@ -284,7 +285,9 @@ final class OceanRenderer {
     return ModelEntity(mesh: try MeshResource.generate(from: [desc]), materials: [m])
   }
   func tint(_ node: ModelEntity, _ ink: SIMD4<Float>) {
-    guard var m = node.model?.materials.first as? CustomMaterial else { return }
+    guard var m = node.model?.materials.first as? CustomMaterial, m.custom.value != ink else {
+      return
+    }
     m.custom.value = ink
     node.model?.materials = [m]
   }
@@ -326,6 +329,20 @@ final class OceanRenderer {
 
   func draw(
     _ world: World, mode: Screen, high: Bool, dt: Float, orbit: Float, magnification: Float = 1, guidance: Bool = true
+  ) throws {
+    try compose(world, mode: mode, high: high, dt: dt, orbit: orbit,
+                magnification: magnification, guidance: guidance)
+    // Publish only after camera, visibility, uniforms and all mesh transfers
+    // for the first pose are submitted. No partial scene on setup failure.
+    if let view = pendingView {
+      view.scene.addAnchor(root)
+      pendingView = nil
+    }
+  }
+
+  private func compose(
+    _ world: World, mode: Screen, high: Bool, dt: Float, orbit: Float,
+    magnification: Float, guidance: Bool
   ) throws {
     let photo = mode == .photo
     defer {

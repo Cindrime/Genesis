@@ -36,6 +36,7 @@ jobs:
             ARCHS="$(uname -m)" COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO build
   simulator:
     env:
+      GENESIS_RUNTIME: ${{ contains(github.event.head_commit.message, '[ios185]') && '18.5' || contains(github.event.head_commit.message, '[ios186]') && '18.6' || 'latest' }}
       GENESIS_REFERENCE: ${{ contains(github.event.head_commit.message, '[cpu]') && '1' || '0' }}
     if: (contains(github.event.head_commit.message, '[simulator]') || contains(github.event.head_commit.message, '[all-scenes]') || contains(github.event.head_commit.message, '[second-half]')) && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
     runs-on: ${{ contains(github.event.head_commit.message, '[intel-sim]') && 'macos-15-intel' || 'macos-15' }}
@@ -62,6 +63,7 @@ jobs:
           if-no-files-found: warn
   journey:
     env:
+      GENESIS_RUNTIME: ${{ contains(github.event.head_commit.message, '[ios185]') && '18.5' || contains(github.event.head_commit.message, '[ios186]') && '18.6' || 'latest' }}
       GENESIS_REFERENCE: ${{ contains(github.event.head_commit.message, '[cpu]') && '1' || '0' }}
     if: contains(github.event.head_commit.message, '[journey]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
     runs-on: ${{ contains(github.event.head_commit.message, '[intel-sim]') && 'macos-15-intel' || 'macos-15' }}

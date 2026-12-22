@@ -4,7 +4,9 @@ import RealityKit
 extension OceanRenderer {
   func scenery(_ sea: Abyss, high: Bool) throws {
     let zone = sea.biome
-    if zone != activeZone {
+    // The lab and opening screen use only the tinted plane. Avoid the 62
+    // colony instances and any titan geometry until the first dive.
+    if habitat.isEnabled, zone != activeZone {
       if let old = activeZone { gardens[old]?.isEnabled = false }
       if gardens[zone] == nil {
         let garden = Entity()
@@ -30,7 +32,8 @@ extension OceanRenderer {
       tint(oceanFloor, SIMD4(sea.hue, sea.depth / Abyss.maximumDepth))
       lastDepth = sea.depth
     }
-    if let garden = gardens[zone], habitat.isEnabled {
+    guard habitat.isEnabled else { return }
+    if let garden = gardens[zone] {
       for (i, node) in garden.children.enumerated() {
         let near = simd_distance(focus, node.position) < zoom * 1.52 + 7
         let visible = near && (high || i % 2 == 0)

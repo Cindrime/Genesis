@@ -12,6 +12,10 @@ Due registrazioni accelerate senza audio, con interfaccia SwiftUI, rendering dia
 
 [Nove capitoli e confronto delle inquadrature](Media/Awakening/Chapters/README.md) · [Cure con le biomasse](Media/Vivaio/Recupero/README.md) · [Corrente e Aurora](Media/Vivaio/Corrente/README.md) · [289 test nel simulatore](Docs/SIMULATOR_TESTS.csv)
 
+[Prima cellula in RealityKit](Docs/Metal/skin.jpg) · [Come sono state acquisite le immagini e i campioni Metal](Docs/Metal/README.md)
+
+La cellula di origine è stata acquisita su iOS 18.6 in una scena isolata del simulatore. Nella build 6e9db85 il processo della scena completa si arresta dopo l’invio della prima posa.
+
 ## Come giocare
 
 1. Nuota verso i quattro semi iniziali. Scegli un organo in Evolvi e apri Rami per specializzarlo. [I 48 tratti e le 5 fusioni](Docs/GENOME.md).

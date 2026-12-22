@@ -34,7 +34,10 @@ xcrun simctl boot "$phone"
 extra=(COMPILER_INDEX_STORE_ENABLE=NO)
 if [[ "${GENESIS_REFERENCE:-0}" == 1 ]]; then
   [[ "${1:-}" == --chapter-20 || "${1:-}" == --chapter-1[1-9] || "${1:-}" == --suite ]] || exit 2
-  extra+=("SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG GENESIS_REFERENCE" SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule)
+  extra+=("SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG GENESIS_REFERENCE")
+fi
+if [[ "${GENESIS_REFERENCE:-0}" == 1 || "${1:-}" == --chapter-* || "${1:-}" == --suite ]]; then
+  extra+=(SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule)
 fi
 xcodebuild -project Genesis.xcodeproj -scheme Genesis -configuration Debug \
   "${extra[@]}" -destination "id=$phone" -derivedDataPath "$PWD/DerivedData" CODE_SIGNING_ALLOWED=NO build
@@ -176,7 +179,12 @@ else
   stages=(origin swim lab molt fins journal forestScene forestCensus deepScene deepCensus)
 fi
 for stage in "${stages[@]}"; do
+  echo "Waiting for $stage"
   for ((n=0;n<190;n++)); do
+    if (( n % 30 == 0 )) && [[ -s "$container/Documents/launch-trace.txt" ]]; then
+      cp "$container/Documents/launch-trace.txt" DerivedData/Checks/
+      tail -1 DerivedData/Checks/launch-trace.txt
+    fi
     if [[ -s "$container/Documents/failure.txt" ]]; then
       cat "$container/Documents/failure.txt"
       xcrun simctl io "$phone" screenshot "DerivedData/Checks/failure.png"
