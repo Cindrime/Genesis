@@ -1,5 +1,11 @@
 # Stato di ripresa · Genesis
 
+## 1.8.0 · build 18 · Province
+
+250 XCTest Debug e 249 Release superati su Linux. Parsing dei sorgenti Swift con destinazione simulatore Intel riuscito. Resta da controllare la prova Apple del capitolo 18.
+
+Prossima integrazione sul ramo dedicato, cinema, fotografia e audio. Registrare gli esiti Apple e correggere le anomalie.
+
 ## 1.7.0 · build 17 · I patti dei titani
 
 240 XCTest Debug e 239 Release superati su Linux. Parsing dei sorgenti Swift con destinazione simulatore Intel riuscito. Resta da controllare la prova Apple del capitolo 17.

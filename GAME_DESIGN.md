@@ -1,5 +1,9 @@
 # Identità biologica
 
+## Province · 1.8.0
+
+Quattro territori ospitano popolazioni locali. Segui nella carta le fioriture e le zone sbiancate. La perdita di una stirpe endemica permane anche se la specie continua a vivere altrove. [Guida alle province](Docs/PROVINCES.md).
+
 ## I patti dei titani · 1.7.0
 
 Individua gli organi vulnerabili e interpreta la risposta dei quattro titani. La Madre richiede vicinanza. Gli altri reagiscono ai colpi. Ogni patto conferisce un innesto visibile. [Guida agli incontri](Docs/COVENANT.md).

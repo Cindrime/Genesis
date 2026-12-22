@@ -1,5 +1,9 @@
 # Architettura
 
+## Province · 1.8.0
+
+Provinces memorizza lo stato locale e i passaggi degli eventi ambientali. ProvinceStage e ProvinceMap condividono la posizione dei territori. La persistenza delle perdite viene verificata con salvataggi e ricariche.
+
 ## I patti dei titani · 1.7.0
 
 L’incontro conserva le finestre di vulnerabilità e la ricompensa per specie. CovenantCheck controlla i segnali di pericolo, la zona sicura e l’applicazione degli innesti.

@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## 1.8.0 · build 18 · Province
+
+Quattro territori ospitano popolazioni locali. Segui nella carta le fioriture e le zone sbiancate. La perdita di una stirpe endemica permane anche se la specie continua a vivere altrove. [Guida alle province](Docs/PROVINCES.md).
+
 ## 1.7.0 · build 17 · I patti dei titani
 
 Individua gli organi vulnerabili e interpreta la risposta dei quattro titani. La Madre richiede vicinanza. Gli altri reagiscono ai colpi. Ogni patto conferisce un innesto visibile. [Guida agli incontri](Docs/COVENANT.md).
