@@ -67,8 +67,8 @@ struct Nursery: View {
           ScrollView {
             VStack(alignment: .leading, spacing: 8) {
               if aurora { mantle } else { crop }
-              if !store.note.isEmpty {
-                Text(store.note).font(.footnote).foregroundStyle(Color.tissue)
+              if !store.message(for: sku).isEmpty {
+                Text(store.message(for: sku)).font(.footnote).foregroundStyle(Color.tissue)
               }
             }.frame(maxWidth: .infinity, alignment: .leading).padding(14)
           }.lagoonPanel().id(sku)
@@ -103,6 +103,9 @@ struct Nursery: View {
     if store.unlocked.contains(sku) {
       Label("Acquistata", systemImage: "checkmark.seal.fill").foregroundStyle(Color.tissue)
         .accessibilityIdentifier("owned")
+    } else if store.awaitingApproval(sku) {
+      Button("Aggiorna stato") { Task { await store.load() } }
+        .disabled(store.busy).accessibilityIdentifier("check-approval")
     } else if let p = store.products[sku] {
       Button("Acquista · " + p.displayPrice) { confirm = sku }
         .disabled(store.busy).accessibilityIdentifier("buy")

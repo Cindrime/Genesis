@@ -19,7 +19,20 @@ import StoreKit
   @Published private(set) var products: [String: Product] = [:]
   @Published private(set) var unlocked: Set<String> = []
   @Published private(set) var busy = false
-  @Published var note = ""
+  // Transactions may complete while a different card is on screen.
+  // Keep global catalog and restore messages independent of the last purchase.
+  private struct Notice {
+    let message: String
+    var product: String? = nil
+    var pending = false
+  }
+  @Published private var notice = Notice(message: "")
+  func message(for id: String) -> String {
+    notice.product == nil || notice.product == id ? notice.message : ""
+  }
+  func awaitingApproval(_ id: String) -> Bool {
+    notice.pending && notice.product == id && !unlocked.contains(id)
+  }
   @Published var equipped = UserDefaults.standard.bool(forKey: "mantleAurora") {
     didSet { UserDefaults.standard.set(equipped, forKey: "mantleAurora") }
   }
@@ -71,7 +84,7 @@ import StoreKit
   }
   private func accept(_ result: VerificationResult<Transaction>) async {
     guard case .verified(let transaction) = result else {
-      note = "Verifica Apple non riuscita. Riprova il ripristino."
+      notice = Notice(message: "Verifica Apple non riuscita. Riprova il ripristino.")
       return
     }
     guard recognized(transaction) else { return }
@@ -79,13 +92,16 @@ import StoreKit
     // observing a full authoritative scan. A refund may precede a repurchase.
     guard await reconcile() else { return }
     if transaction.revocationDate != nil {
-      if !unlocked.contains(transaction.productID) { note = "Acquisto revocato." }
+      if !unlocked.contains(transaction.productID) {
+        notice = Notice(message: "Acquisto revocato.", product: transaction.productID)
+      }
     } else {
       guard unlocked.contains(transaction.productID) else {
-        note = "Conferma in corso. Controlla il ripristino."
+        notice = Notice(
+          message: "Conferma in corso. Controlla il ripristino.", product: transaction.productID)
         return
       }
-      note = "Acquisto verificato."
+      notice = Notice(message: "Acquisto verificato.", product: transaction.productID)
     }
     await transaction.finish()
   }
@@ -100,22 +116,30 @@ import StoreKit
       products = Dictionary(
         uniqueKeysWithValues:
           list.filter { $0.type == .nonConsumable }.map { ($0.id, $0) })
-      note = products.count == Self.catalog.count ? "" : "Alcuni articoli non sono disponibili."
-    } catch { note = "Catalogo offline. Le prove gratuite restano disponibili." }
+      notice = Notice(
+        message: products.count == Self.catalog.count ? "" : "Alcuni articoli non sono disponibili."
+      )
+    } catch { notice = Notice(message: "Catalogo offline. Le prove gratuite restano disponibili.") }
   }
 
   func buy(_ id: String) async {
-    guard Self.enabled, !busy, !unlocked.contains(id), let product = products[id] else { return }
+    guard Self.enabled, !busy, !awaitingApproval(id), !unlocked.contains(id),
+      let product = products[id]
+    else { return }
     busy = true
     defer { busy = false }
     do {
       switch try await product.purchase() {
       case .success(let result): await accept(result)
-      case .pending: note = "In attesa di autorizzazione."
-      case .userCancelled: note = "Acquisto annullato."
-      @unknown default: note = "Esito sconosciuto. Verifica gli acquisti."
+      case .pending:
+        if !unlocked.contains(id) {
+          notice = Notice(message: "In attesa di autorizzazione.", product: id, pending: true)
+        }
+      case .userCancelled: notice = Notice(message: "Acquisto annullato.", product: id)
+      @unknown default:
+        notice = Notice(message: "Esito sconosciuto. Verifica gli acquisti.", product: id)
       }
-    } catch { note = "Acquisto non completato. Riprova più tardi." }
+    } catch { notice = Notice(message: "Acquisto non completato. Riprova più tardi.", product: id) }
   }
 
   func restore() async {
@@ -125,7 +149,8 @@ import StoreKit
     do {
       try await AppStore.sync()
       await reconcile()
-      note = unlocked.isEmpty ? "Nessun acquisto trovato." : "Acquisti ripristinati."
-    } catch { note = "Ripristino non riuscito. Riprova quando sei online." }
+      notice = Notice(
+        message: unlocked.isEmpty ? "Nessun acquisto trovato." : "Acquisti ripristinati.")
+    } catch { notice = Notice(message: "Ripristino non riuscito. Riprova quando sei online.") }
   }
 }
