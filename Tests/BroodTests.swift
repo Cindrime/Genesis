@@ -356,6 +356,38 @@ final class BroodTests: XCTestCase {
     }
   }
 
+  func testChorionClearsTheSensorHousingAndJournalDuringOrbit() {
+    let shell = BroodMesh.chorion().vertices
+    for aspect: Float in [1.33, 1.78, 2.165, 2.4] {
+      var low = V(repeating: 1), high = V.zero
+      for step in 0..<36 {
+        let angle = Float(step) * .pi / 18
+        let (distance, target) = BroodMesh.gallery(aspect: aspect, orbit: angle)
+        let right = V3(cos(angle), 0, -sin(angle))
+        let arm = V3(sin(angle), 0, cos(angle))
+        let axis = arm * 0.5 + V3(0, sin(Float.pi / 3), 0)
+        let down = arm * sin(Float.pi / 3) - V3(0, 0.5, 0)
+        for i in 0..<3 {
+          for beat: Float in [-1, 1] {
+            let pos = BroodMesh.egg(i) + V3(0, 0.16 + beat * 0.065, 0) - target
+            for vertex in shell {
+              let p = pos + vertex.p * (0.63 * 1.17)
+              let scale = BroodMesh.focalRatio / (distance - (p * axis).sum())
+              let x = 0.5 + (p * right).sum() * scale / aspect
+              let y = 0.5 + (p * down).sum() * scale
+              low = V(min(low.x, x), min(low.y, y))
+              high = V(max(high.x, x), max(high.y, y))
+            }
+          }
+        }
+      }
+      XCTAssertGreaterThan(low.x, 0.07)
+      XCTAssertLessThan(high.x, 0.51)
+      XCTAssertGreaterThan(low.y, 0.11)
+      XCTAssertLessThan(high.y, 0.87)
+    }
+  }
+
   func testGalleryMeshesAndPerfEnvelope() {
     var triangles = 0
     for mesh in [BroodMesh.rosette(), BroodMesh.chorion()]

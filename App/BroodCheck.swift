@@ -129,7 +129,7 @@
         else { throw Failure.model }
         #if GENESIS_REFERENCE
           let scene = game.reference.scene
-          guard scene.genes[-1] == branch.parent, scene.bodies[-1]?.vertices.isEmpty == false else {
+          guard scene.waterEggs == 0, scene.genes[-1] == branch.parent, scene.bodies[-1]?.vertices.isEmpty == false else {
             throw Failure.model
           }
           for (i, egg) in branch.eggs.enumerated() {

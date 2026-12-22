@@ -2,6 +2,16 @@ import Foundation
 
 /// XZ coordinates align the three beacons with their siblings in the live habitat.
 enum BroodMesh {
+  /// A 49° vertical camera leaves the panel on the right and a clear strip
+  /// for the sensor housing on the left. Fit the full orbit of all three eggs.
+  static let focalRatio: Float = 0.5 / tan(49 * Float.pi / 360)
+  static func gallery(aspect: Float, orbit: Float) -> (distance: Float, target: V3) {
+    let ratio = min(2.4, max(1.33, aspect))
+    let distance = max(8.45, 16.6 / ratio)
+    let shift = distance * 0.205 * ratio / focalRatio
+    return (distance, V3(cos(orbit), 0, -sin(orbit)) * shift)
+  }
+
   static let parent: V3 = [0, 0.06, -0.98]
   static func egg(_ index: Int) -> V3 {
     let side = Float(index - 1)

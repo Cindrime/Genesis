@@ -42,7 +42,7 @@
       } else { time += dt }
       let hero = world.player
       var shot = Shot(world.onLand ? 9.8 : 8.6, world.onLand ? 0.79 : 1.03, 0)
-      if !world.onLand, world.ocean.giant != nil { shot.distance = 10.6 }
+      if !world.onLand, world.ocean.giant != nil { shot.distance = 12.6 }
       switch game.screen {
       case .menu, .genes, .lineage:
         shot = Shot(4.5 * hero.size, 0.82, game.orbit + time * 0.18)

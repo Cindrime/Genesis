@@ -107,8 +107,9 @@
         guard !scene.giants[g.kind.rawValue].indices.isEmpty else { throw Failure.model }
         if let q = g.target {
           let p = scene.image.lens.screen(v3(q, -0.03))
-          guard !scene.nerve.indices.isEmpty, p.z > 0, p.x >= 0, p.x < Float(scene.image.w),
-            p.y >= 0, p.y < Float(scene.image.h) else { throw Failure.gland }
+          let rim = 0.8 * scene.image.lens.focal * p.z
+          guard !scene.nerve.indices.isEmpty, p.z > 0, p.x > rim, p.x + rim < Float(scene.image.w),
+            p.y > rim, p.y + rim < Float(scene.image.h) else { throw Failure.gland }
         }
         if let marker = g.rite.response {
           guard scene.image.lens.screen(v3(marker)).z > 0, g.rite.outer > g.rite.inner

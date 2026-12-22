@@ -150,10 +150,8 @@ import simd
     guard !organisms.isEmpty else { return }
     let t = ocean.time
     bearing = orbit
-    let ratio = min(2.4, max(1.33, aspect))
-    let distance = max(6.45, 11.6 / ratio)
-    let target = V3(cos(orbit), 0, -sin(orbit)) * (distance * 0.20 * ratio)
-    let lens = V3(0.5 * sin(orbit), 0.866, 0.5 * cos(orbit)) * distance
+    let (distance, target) = BroodMesh.gallery(aspect: aspect, orbit: orbit)
+    let lens = V3(0.5 * sin(orbit), sin(Float.pi / 3), 0.5 * cos(orbit)) * distance
     ocean.camera.look(at: target, from: target + lens, relativeTo: nil)
     if selection != choice {
       for (i, egg) in page.eggs.enumerated() {

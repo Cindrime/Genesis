@@ -13,10 +13,11 @@ extension ReferenceScene {
   /// Use the same branch, camera and growth curves as FamilyStage. Archived
   /// branches must not borrow the current player's anatomy or wounds.
   func renderFamily(_ world: World, depth: Int, selected: Int, orbit: Float, time: Float) -> Int {
-    let ratio = min(2.4, max(1.33, Float(image.w) / Float(image.h)))
-    let distance = max(6.45, 11.6 / ratio)
-    let target = V3(cos(orbit), 0, -sin(orbit)) * (distance * 0.20 * ratio)
-    image.lens = ReferenceLens(image.w, image.h, target, distance, .pi / 3, orbit)
+    waterEggs = 0
+    let (distance, target) = BroodMesh.gallery(
+      aspect: Float(image.w) / Float(image.h), orbit: orbit)
+    image.lens = ReferenceLens(
+      image.w, image.h, target, distance, .pi / 3, orbit, focalRatio: BroodMesh.focalRatio)
     image.clear([0.07, 0.56, 0.81], time)
     defer { image.finish(time: time) }
     guard let page = world.familyBranch(depth) else { return 0 }

@@ -28,11 +28,11 @@ struct ReferenceLens {
   let cx, cy, focal, distance: Float
   init(
     _ width: Int, _ height: Int, _ target: V3, _ zoom: Float, _ elevation: Float, _ orbit: Float,
-    shift: V = .zero
+    shift: V = .zero, focalRatio: Float = 1.232
   ) {
     cx = Float(width) * (0.5 + shift.x)
     cy = Float(height) * (0.5 + shift.y)
-    focal = Float(height) * 1.232
+    focal = Float(height) * focalRatio
     let x = sin(orbit)
     let z = cos(orbit)
     let a = sin(elevation)
