@@ -36,3 +36,23 @@ GENESIS_RUNTIME=18.5 GENESIS_METAL_CHECK=1 GENESIS_CONTROLS=1 bash Tools/simulat
 ```
 
 Il comando crea un simulatore temporaneo. GENESIS_RUNTIME accetta una versione esatta, earliest o latest. Il limite inferiore è iOS 18. La prova Metal tenta la lettura prima di avviare la scena. Il file DerivedData/metal-check.txt conserva il risultato anche in caso di errore della scena successiva. I sei controlli facoltativi avviano processi separati senza toccare un salvataggio esistente. Il comando termina con errore se il test Metal richiesto o una delle tappe dei capitoli fallisce.
+
+## Prime immagini RealityKit
+
+[Simulatore iOS 18.6](https://github.com/Cindrime/Genesis/actions/runs/50982589037/job/157393971999) · [Valori Metal](ios-18.6.txt) · [Traccia della scena completa](termination-18.6.txt)
+
+![Cellula di origine con membrana e nucleo, posa statica in RealityKit](skin.jpg)
+
+La versione 6e9db85 ha prodotto sei scatti indipendenti con ARView.snapshot sul simulatore di iPhone 14 Pro Max. Ogni scatto misura 2796 × 1290 pixel. La cellula sopra usa la stessa topologia, gli stessi attributi e lo stesso shader della partita. Una sola posa a 0,3 secondi, con scrittura diretta nella mesh. Il test del kernel su iOS 18.6 ha prodotto un file identico a quello della prima esecuzione su iOS 18.5.
+
+| Scena isolata | Riscontro visivo su iOS 18.6 |
+|---|---|
+| Vista vuota | Sfondo uniforme RGB 4, 12, 31 |
+| Piano SimpleMaterial e piano UnlitMaterial | Sagome presenti ma centro nero in entrambi i casi, malgrado il colore ciano impostato |
+| [Fondale](custom.jpg) | Piano con venature acquatiche visibili |
+| [Origine](skin.jpg) | Membrana, nucleo e coda riconoscibili |
+| [Origine senza HDR, profondità di campo e ombre di contatto](lean.jpg) | Corpo presente anche in questa configurazione |
+
+Nel lancio successivo la scena del gioco si arresta nel thread di rendering. La traccia di CoreRE include perFrameAlloc e fillConstantBuffer. Le immagini isolate confermano che l’app può visualizzare una singola creatura su questo simulatore. Rimangono da esaminare le interazioni tra più materiali, modificatori della geometria e aggiornamenti continui delle pose.
+
+Con GENESIS_CONTROLS=2 si confrontano la corolla con e senza movimento, una particella, una sorgente, il fondale con la creatura, il menu in quattro configurazioni e il mare. I controlli sono statici e non scrivono nella partita.
