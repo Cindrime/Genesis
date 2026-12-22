@@ -1,0 +1,14 @@
+version,checkpoint,report,run,job
+1.9,titleReef,menuPhase=1.9575366 orbit=0.0 vertices=9876,51006436505,157471718449
+1.9,turnSpecimen,menuPhase=3.4196506 orbit=1.14 vertices=9876,51006436505,157471718449
+1.9,leftThird,tick=0 lens=Terzo sinistro tilt=64,51006436505,157471718449
+1.9,lowAngle,tick=0 lens=Terzo destro tilt=24,51006436505,157471718449
+1.9,exposure19,tick=0 lens=Terzo destro tilt=24 exposure=932x430,51006436505,157471718449
+1.9,amberProof,tick=0 lens=Terzo destro tilt=24 tone=Ambra EV=0.36 blur=0.0,51006436505,157471718449
+1.9,focusProof,tick=0 lens=Terzo destro tilt=24 tone=Argento EV=0.72 blur=0.86,51006436505,157471718449
+1.9,silverPrint,tick=0 lens=Terzo destro tilt=24 print=932x430 changed=1152 chroma=0 bright=1063,51006436505,157471718449
+1.9,clearLens,tick=0 lens=Centro tilt=50,51006436505,157471718449
+1.9,choirLeft,layers=8 biome=0 bed=0.9824491 accent=0.7590713 pan=-0.73648614 engineVoices=2,51006436505,157471718449
+1.9,pursuerEast,layers=8 biome=1 bed=0.9828319 accent=0.73730373 pan=0.7558581 engineVoices=4,51006436505,157471718449
+1.9,pursuerWest,layers=8 biome=2 bed=0.98285455 accent=0.6680693 pan=-0.75584865 engineVoices=3,51006436505,157471718449
+1.9,deepHush,layers=8 biome=3 bed=0.98340005 accent=0.042278126 pan=-8.675859e-06 engineVoices=3,51006436505,157471718449

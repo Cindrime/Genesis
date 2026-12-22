@@ -1,0 +1,17 @@
+version,checkpoint,report,run,job
+1.4,huntAim,tick=605 hp=100.0 marks=2 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1,51006436505,157471718727
+1.4,huntRelease,tick=613 hp=100.0 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1,51006436505,157471718727
+1.4,huntClasp,tick=612 hp=94.0523 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1,51006436505,157471718727
+1.4,huntCoil,tick=627 hp=100.0 marks=1 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1,51006436505,157471718727
+1.4,huntCaught,tick=669 hp=93.16205 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=1,51006436505,157471718727
+1.4,huntSlip,tick=670 hp=93.17105 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1,51006436505,157471718727
+1.4,huntPerfect,tick=636 hp=100.0 marks=1 scale=0.4 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1,51006436505,157471718727
+1.4,huntShell,tick=605 hp=74.63768 marks=0 scale=1.0 woundVertices=294 bite=1.0 eyes=1.0 voltage=1.0 fever=0.0 predator=-1,51006436505,157471718727
+1.4,huntEye,tick=605 hp=74.63768 marks=0 scale=1.0 woundVertices=198 bite=1.0 eyes=0.73 voltage=1.0 fever=0.0 predator=-1,51006436505,157471718727
+1.4,huntJaw,tick=605 hp=74.63768 marks=0 scale=1.0 woundVertices=294 bite=0.65 eyes=1.0 voltage=1.0 fever=0.0 predator=-1,51006436505,157471718727
+1.4,huntBank,tick=605 hp=74.63768 marks=0 scale=1.0 woundVertices=99 bite=1.0 eyes=1.0 voltage=0.5 fever=0.0 predator=-1,51006436505,157471718727
+1.4,huntFin,tick=605 hp=74.63768 marks=0 scale=1.0 woundVertices=294 bite=1.0 eyes=1.0 voltage=1.0 fever=0.0 predator=-1,51006436505,157471718727
+1.4,huntRebuilt,tick=605 hp=74.63768 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=1.0 fever=0.0 predator=-1,51006436505,157471718727
+1.4,huntVenom,tick=605 hp=91.0 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1,51006436505,157471718727
+1.4,huntFever,tick=605 hp=88.0 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=5.0 predator=-1,51006436505,157471718727
+1.4,huntCure,tick=606 hp=88.009 marks=0 scale=1.0 woundVertices=0 bite=1.0 eyes=1.0 voltage=0.0 fever=0.0 predator=-1,51006436505,157471718727

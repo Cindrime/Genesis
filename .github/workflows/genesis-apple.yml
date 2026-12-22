@@ -63,6 +63,7 @@ jobs:
           if-no-files-found: warn
   journey:
     env:
+      GENESIS_COMPACT: ${{ contains(github.event.head_commit.message, '[compact-touch]') && '1' || '0' }}
       GENESIS_RUNTIME: ${{ contains(github.event.head_commit.message, '[ios185]') && '18.5' || contains(github.event.head_commit.message, '[ios186]') && '18.6' || 'latest' }}
       GENESIS_REFERENCE: ${{ contains(github.event.head_commit.message, '[cpu]') && '1' || '0' }}
     if: contains(github.event.head_commit.message, '[journey]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
@@ -183,7 +184,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        part: ${{ fromJSON(contains(github.event.head_commit.message, '[isolate]') && '["14","19","12","13","15","18"]' || contains(github.event.head_commit.message, '[chapter]') && '["awakening"]' || contains(github.event.head_commit.message, '[early]') && '["early"]' || contains(github.event.head_commit.message, '[late]') && '["late"]' || '["early","late","awakening"]') }}
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[ocean]') && '["12","awakening"]' || contains(github.event.head_commit.message, '[isolate]') && '["14","19","12","13","15","18"]' || contains(github.event.head_commit.message, '[chapter]') && '["awakening"]' || contains(github.event.head_commit.message, '[early]') && '["early"]' || contains(github.event.head_commit.message, '[late]') && '["late"]' || '["early","late","awakening"]') }}
     env:
       GENESIS_COMPACT: "1"
       GENESIS_RUNTIME: "18.6"

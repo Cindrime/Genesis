@@ -15,6 +15,8 @@ status=0
 extra=(COMPILER_INDEX_STORE_ENABLE=NO)
 if [[ "${GENESIS_REFERENCE:-0}" == 1 ]]; then
   extra+=("SWIFT_ACTIVE_COMPILATION_CONDITIONS=GENESIS_REFERENCE")
+elif [[ "${GENESIS_COMPACT:-0}" == 1 ]]; then
+  extra+=("SWIFT_ACTIVE_COMPILATION_CONDITIONS=GENESIS_COMPACT")
 fi
 xcodebuild -project Genesis.xcodeproj -scheme GenesisJourney -configuration Release -only-testing:GenesisUITests/GenesisJourney \
   -destination "id=$phone" -derivedDataPath "$work/build" -parallel-testing-enabled NO \

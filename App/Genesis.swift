@@ -60,6 +60,15 @@ struct Console: View {
       false
     #endif
   }
+  #if targetEnvironment(simulator) && (DEBUG || GENESIS_COMPACT)
+    private var reducedViewport: Bool {
+      #if GENESIS_COMPACT
+        return true
+      #else
+        return ProcessInfo.processInfo.arguments.contains("--compact-scene")
+      #endif
+    }
+  #endif
   private var w: World { game.world }
   private var dna: DNA { w.player.dna }
   var body: some View {
@@ -68,8 +77,8 @@ struct Console: View {
       if mountOcean {
         #if GENESIS_REFERENCE && targetEnvironment(simulator)
           ReferenceView(game: game).ignoresSafeArea().allowsHitTesting(false)
-        #elseif DEBUG && targetEnvironment(simulator)
-          if ProcessInfo.processInfo.arguments.contains("--compact-scene") {
+        #elseif targetEnvironment(simulator) && (DEBUG || GENESIS_COMPACT)
+          if reducedViewport {
             // Reduce fill cost on software-backed simulators. The aspect,
             // shader library, scene detail and native SwiftUI overlay stay intact.
             GeometryReader { pane in
