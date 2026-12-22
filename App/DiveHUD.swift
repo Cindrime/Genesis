@@ -43,6 +43,11 @@ struct DiveHUD: View {
     }
     if w.ocean.giant != nil { return nil }
     if w.player.silentDrift { return "Deriva silenziosa" }
+    if let p = w.player.physiology, max(p.leftLoss, p.rightLoss) > 0.02 {
+      if w.player.energy <= 22 { return "Ricrescita sospesa · Cerca cibo" }
+      let side = p.leftLoss > p.rightLoss ? "sinistro" : "destro"
+      return "Tentacolo " + side + " · Ricrescita " + String(Int(100 * (1 - max(p.leftLoss, p.rightLoss)))) + "%"
+    }
     if w.player.injury > 0 { return "Pinna ferita" }
     if w.ocean.temperature < 9 { return "Freddo · Consumo elevato" }
     if w.kills < w.requiredKills { return "Caccia · \(w.kills) / \(w.requiredKills)" }

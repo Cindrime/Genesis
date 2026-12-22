@@ -42,10 +42,19 @@ struct PhotoConsole: View {
       ZStack {
         orbitPad
         if game.photoGuides { Thirds() }
+        if game.photoVitals {
+          VitalCard(animal: game.world.player, compact: compact)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 8).allowsHitTesting(false)
+        }
         VStack(spacing: 0) {
           HStack(spacing: 0) {
-            icon("chevron.backward", "Torna alla pausa") { game.screen = .pause }
-              .frame(width: layout.topGutter, alignment: .leading)
+            HStack(spacing: 6) {
+              icon("chevron.backward", "Torna alla pausa") { game.screen = .pause }
+              icon("waveform.path.ecg", "Fisiologia", lit: game.photoVitals) {
+                game.photoVitals.toggle()
+              }.accessibilityValue(game.photoVitals ? "Visibile" : "Nascosta")
+            }.frame(width: layout.topGutter, alignment: .leading)
             Spacer(minLength: 8)
             presets(layout)
             Spacer(minLength: 8)
@@ -200,5 +209,42 @@ struct PhotoConsole: View {
         }
       }.frame(width: 60, height: 60)
     }.accessibilityLabel(game.capturing ? "Annulla scatto" : "Scatta")
+  }
+}
+
+/// Snapshot of the photographed animal. Like the grid, these annotations
+/// stay outside the RealityKit surface used for image export.
+private struct VitalCard: View {
+  let animal: Animal
+  let compact: Bool
+  private func strand(_ name: String, _ amount: Float, _ color: Color) -> some View {
+    VStack(alignment: .leading, spacing: 3) {
+      HStack {
+        Text(name)
+        Spacer(minLength: 3)
+        Text("\(Int((amount * 100).rounded()))%").monospacedDigit()
+      }
+      ProgressView(value: amount).tint(color)
+    }.accessibilityElement(children: .ignore)
+      .accessibilityLabel(name).accessibilityValue("\(Int((amount * 100).rounded()))%")
+  }
+  var body: some View {
+    let p = animal.physiology ?? Physiology()
+    VStack(alignment: .leading, spacing: compact ? 6 : 10) {
+      Text("FISIOLOGIA").tracking(1.7).foregroundStyle(Color.tissue)
+      strand("Sforzo", p.effort, .cyan)
+      strand("Digestione", p.digestion, .green)
+      if animal.dna[.tendril] > 0 {
+        strand("Braccio sx", 1 - p.leftLoss, .orange)
+        strand("Braccio dx", 1 - p.rightLoss, .orange)
+      }
+      Text("Cicatrici · \(p.scars.count)")
+    }
+    .font(.system(size: compact ? 11 : 13, weight: .semibold, design: .rounded))
+    .lineLimit(1).minimumScaleFactor(0.75)
+    .foregroundStyle(.white).padding(compact ? 9 : 13)
+    .frame(width: compact ? 136 : 170)
+    .background(Color.lagoonInk.opacity(0.87), in: RoundedRectangle(cornerRadius: 16))
+    .accessibilityIdentifier("photo-vitals")
   }
 }

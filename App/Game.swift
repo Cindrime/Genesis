@@ -61,6 +61,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
   @Published var magnification: Float = 1
   @Published private(set) var exposure: URL?
   @Published var photoGuides = true
+  @Published var photoVitals = false
   @Published private var shot = PhotoRequest()
   private let photoVault = PhotoVault()
   var capturing: Bool { shot.busy }
@@ -220,6 +221,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage }
     cancelCapture()
     exposure = nil
     photoGuides = true
+    photoVitals = false
     resetPhoto()
     screen = .photo
   }
