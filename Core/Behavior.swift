@@ -24,6 +24,7 @@ struct Animal: Codable {
   var discharge: Discharge?
   var temperament: Temperament?
   var wounds: Wounds?
+  var physiology: Physiology?
   let kind: Species
   var dna: DNA
   var pos, home: V

@@ -23,7 +23,7 @@ extension Animal {
   }
   var attackAxis: V { intent.length > 0.1 ? intent.unit : V(-sin(yaw), -cos(yaw)) }
   func physicalRange(_ charge: Float) -> Float {
-    size + 0.45 + dna[.tendril] * 0.68 + charge * 0.94
+    size + 0.45 + workingTendrils * 0.68 + charge * 0.94
   }
   var injury: Float { wounds?.fin ?? 0 }
 }
@@ -72,6 +72,7 @@ extension World {
   func attackCost(_ power: Float) -> Float { 3 + player.dna[.volt] * 6 + 8 * power }
 
   mutating func recover(_ i: Int, _ dt: Float) {
+    animals[i].metabolize(dt)
     guard var state = animals[i].wounds, animals[i].hp > 0 else { return }
     let a = animals[i]
     if state.poison > 0 { hurt(i, 3 * min(dt, state.poison), .zero, cause: .poison) }
@@ -151,18 +152,20 @@ extension World {
       var power = i == 0 ? a.dna.power : Float(3 + a.rank * 2)
       if i == 0 && a.dna.pair(.veil, .antenna) && !threats { power *= 1.35 }
       witnessAttack(j, by: i)
-      let impulse: Float = a.dna[.tendril] > 0 ? -3 : 3
+      let canGrip = a.workingTendrils >= 0.16
+      let impulse: Float = canGrip ? -3 : 3
       hurt(
         j, power * (1 + charge * 1.1) + volt * 5 * b.shockFactor, d.unit * impulse,
-        cause: .attack(a.kind))
+        cause: .attack(a.kind), contact: -d)
       struck.insert(j)
       if animals[j].hp <= 0 {
         if i == 0 {
           mass += 2 + b.rank
           kills += 1
         }
+        animals[i].ingest()
         animals[i].energy = min(100, animals[i].energy + 9)
-      } else if i == 0 && a.dna[.tendril] > 0 && d.length < a.physicalRange(charge) + b.size * 0.65
+      } else if i == 0 && canGrip && d.length < a.physicalRange(charge) + b.size * 0.65
       {
         var wounds = animals[j].wounds ?? Wounds()
         if heldPrey == nil && d.length <= a.size * 3 {
@@ -191,6 +194,7 @@ extension World {
         hurt(j, volt * 12 * animals[j].shockFactor, (animals[j].pos - p).unit)
         if animals[j].hp <= 0 {
           kills += 1
+          animals[0].ingest()
           mass += 2 + animals[j].rank
         }
       }

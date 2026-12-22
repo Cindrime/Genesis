@@ -50,13 +50,18 @@ struct World: Codable {
     return V(cos(t), sin(t)) * sqrt(minimum * minimum + random() * (441 - minimum * minimum))
   }
   func current(_ p: V) -> V { V(sin(0.32 * p.y + clock * 0.23), cos(p.x * 0.27)) * 0.43 }
-  mutating func hurt(_ i: Int, _ amount: Float, _ impulse: V, cause: Defeat? = nil) {
+  mutating func hurt(
+    _ i: Int, _ amount: Float, _ impulse: V, cause: Defeat? = nil, contact: V? = nil
+  ) {
     guard animals[i].hp > 0 else { return }
     if i == 0 && impulse.length > 0 {
       guard player.immunity <= 0 else { return }
       animals[0].immunity = 1.1
     }
     let damage = amount * animals[i].dna.armor
+    if impulse.length > 0 {
+      animals[i].registerImpact(damage, source: contact ?? -impulse)
+    }
     if impulse.length > 0 && damage >= 7 && animals[i].dna[.fin] > 0 {
       var wounds = animals[i].wounds ?? Wounds()
       wounds.fin = min(1, wounds.fin + damage / 25)
@@ -163,6 +168,7 @@ struct World: Codable {
         let spot = point()
         food[f] = spot
         animals[i].energy = min(100, animals[i].energy + 18)
+        animals[i].ingest()
         animals[i].play(.feed, 0.31)
         if i == 0 {
           mass += 1 + (abyss?.biomassBonus ?? 0)
