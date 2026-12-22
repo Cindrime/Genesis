@@ -121,6 +121,41 @@ jobs:
           retention-days: 1
           if-no-files-found: warn
 
+  native-graphics:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            runtime: latest
+          - runner: macos-15-intel
+            runtime: earliest
+    env:
+      GENESIS_METAL_CHECK: "1"
+      GENESIS_RUNTIME: ${{ matrix.runtime }}
+    if: contains(github.event.head_commit.message, '[native-check]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 48
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: bash Tools/simulator-test.sh
+      - timeout-minutes: 41
+        run: bash Tools/simulator.sh --suite
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        timeout-minutes: 4
+        with:
+          name: Genesis-Native-${{ matrix.runtime }}
+          path: |
+            DerivedData/ios-runtime.txt
+            DerivedData/metal-check.txt
+            DerivedData/Run-*/**
+            DerivedData/Checks/**
+          retention-days: 1
+          if-no-files-found: warn
+
   reference-tour:
     strategy:
       fail-fast: false

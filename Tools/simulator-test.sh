@@ -17,8 +17,11 @@ cat > bin/xcrun <<'BASH'
 set -eu
 [[ "$1" == simctl ]]
 case "$2" in
-  list) echo '{"runtimes":[{"identifier":"iOS-18","version":"18.0","isAvailable":true}]}' ;;
-  create) echo Disposable ;;
+  list) echo '{"runtimes":[{"identifier":"iOS-18","version":"18.0","isAvailable":true},{"identifier":"iOS-18-5","version":"18.5","isAvailable":true},{"identifier":"iOS-17","version":"17.5","isAvailable":true}]}' ;;
+  create)
+    if [[ "${GENESIS_RUNTIME:-latest}" == earliest ]]; then [[ "$5" == iOS-18 ]]
+    else [[ "$5" == iOS-18-5 ]]; fi
+    echo Disposable ;;
   install) echo install >> calls ;;
   get_app_container) printf "%s/test%s\n" "$PWD" "$(wc -l < calls | tr -d ' ')" ;;
   launch)
@@ -54,7 +57,7 @@ signal.pause()' "$6" ;;
 esac
 BASH
 chmod +x bin/*
-unset GENESIS_PART GENESIS_REFERENCE
+unset GENESIS_PART GENESIS_REFERENCE GENESIS_METAL_CHECK GENESIS_RUNTIME
 for SCENARIO in ok fault missing single early late; do
   export SCENARIO
   mkdir "$SCENARIO"
@@ -62,7 +65,7 @@ for SCENARIO in ok fault missing single early late; do
   (
     cd "$SCENARIO"
     mode=--suite
-    if [[ "$SCENARIO" == single ]]; then mode=--chapter-11; fi
+    if [[ "$SCENARIO" == single ]]; then mode=--chapter-11; export GENESIS_RUNTIME=earliest; fi
     if [[ "$SCENARIO" == early || "$SCENARIO" == late ]]; then
       export GENESIS_REFERENCE=1 GENESIS_PART="$SCENARIO"
     fi

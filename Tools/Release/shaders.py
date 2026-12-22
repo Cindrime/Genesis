@@ -8,7 +8,7 @@ def conflicts(text):
     return re.findall(types+'('+reserved+r')\b',source)
 assert conflicts('float thread = 0; float2 half = 1;') == ['thread','half']
 assert not conflicts('// float thread\nfloat filament; half4 edge;')
-for path in sorted(Path('App').glob('*.metal')):
+for path in sorted(Path('App').glob('*.metal')) + [Path('App/Chromatophore.h')]:
     bad=conflicts(path.read_text())
     if bad: raise SystemExit(f'{path} reserved local names: {bad}')
 print("Metal local identifier preflight passed.")

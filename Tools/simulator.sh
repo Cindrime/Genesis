@@ -6,7 +6,10 @@ source Tools/record.sh
 mkdir -p DerivedData/Checks
 runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys
 allR=[r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and "iOS-" in r["identifier"] and int(r["version"].split(".")[0])>=18]
-print(max(allR,key=lambda r:tuple(map(int,r["version"].split("."))))["identifier"])')
+order=sorted(allR,key=lambda r:tuple(map(int,r["version"].split("."))))
+print("Installed iOS runtimes:",[r["version"] for r in order],file=sys.stderr)
+print(order[0 if sys.argv[1]=="earliest" else -1]["identifier"])' "${GENESIS_RUNTIME:-latest}")
+echo "Using $runtime"
 phone=$(xcrun simctl create GenesisQA com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max "$runtime")
 finish_simulation() {
   local result=$?
@@ -40,6 +43,15 @@ fi
 xcodebuild -project Genesis.xcodeproj -scheme Genesis -configuration Debug \
   "${extra[@]}" -destination "id=$phone" -derivedDataPath "$PWD/DerivedData" CODE_SIGNING_ALLOWED=NO build
 xcrun simctl bootstatus "$phone" -b
+# A Metal test gets its own process. Even an unavailable device or a
+# failure before readback must not suppress the normal ARView attempt.
+if [[ "${GENESIS_METAL_CHECK:-0}" == 1 ]]; then
+  echo "$runtime" > DerivedData/ios-runtime.txt
+  if ! bash Tools/Release/metal-simulator.sh "$phone" > DerivedData/metal-check.txt 2>&1; then
+    echo "Metal probe unsuccessful. Proceeding to the ordinary app."
+  fi
+  cat DerivedData/metal-check.txt
+fi
 app=it.cindrime.genesis
 # Every run is scoped to the freshly created GenesisQA device above.
 # A subshell gives each chapter its own recording trap and failure status.
@@ -302,4 +314,7 @@ for chapter in "${chapters[@]}"; do
   xcrun simctl uninstall "$phone" "$app"
 done
 : > "$runPath"
+if [[ "${GENESIS_METAL_CHECK:-0}" == 1 ]]; then
+  grep -q '^Verified 30 Metal samples$' DerivedData/metal-check.txt || result=1
+fi
 exit "$result"
