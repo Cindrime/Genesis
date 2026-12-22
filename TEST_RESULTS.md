@@ -1,5 +1,9 @@
 # Verifiche di Living Abyss
 
+## 2.0.0 · build 20
+
+Linux Swift 6.1.2 ha superato 283 test Debug e 279 Release. MovieRouteTests ha completato la sequenza a 1, 2 e 4 passi per aggiornamento, con quattro catture terrestri e il nido conquistato in tutti i casi. La prova inizia da un salvataggio preparato per Apice. I passi non sono misure di FPS. [Prova Apple](https://github.com/Cindrime/Genesis/actions/runs/50947202907) richiesta per iPhoneOS, simulatore, StoreKitTest e controlli reali via XCUITest.
+
 ## 1.9.0 · build 19
 
 260 XCTest Debug e 259 Release superati su Linux. Generato un montaggio audio dimostrativo di 30 secondi con il banco Swift. La [prova Apple](https://github.com/Cindrime/Genesis/actions/runs/50946731591) include menu, obiettivo, pixel della stampa e quattro scenari audio.

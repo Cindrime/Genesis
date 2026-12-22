@@ -1,5 +1,9 @@
 # Architettura
 
+## Awakening · 2.0.0
+
+La partita conserva due comunità. La comunità inattiva è sospesa in un archivio separato per evitare la ricorsione. Shore, LandCycle e LandRoute separano passaggio, bisogni, combattimento, raccolta e guida. Gait pianifica i contatti dei piedi. Amphibian e Locomotion deformano il corpo anche tra due appoggi. ShoreStage compone la riva, i due astri e la telecamera. Il salvataggio contiene la progressione. Il pilota delle prove è disponibile solo in Debug.
+
 ## Camera oscura e idrofono · 1.9.0
 
 TitleStage anima la rosetta. FilmRecipe descrive la resa dei colori e l’area di fuoco. FilmSession prepara una prova e un JPEG alla risoluzione di partenza, con annullamento dei calcoli precedenti. Hydrophone prepara il mix direzionale e attenua i fondali durante gli avvisi. [Note audio](Docs/HYDROPHONE.md).

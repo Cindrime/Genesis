@@ -1,8 +1,27 @@
-# Genesis — Living Abyss
+# Genesis — Awakening
 
-**1.9.0 · build 19** · iPhone in orizzontale · iOS 18+ · offline
+**2.0.0 · build 20** · iPhone in orizzontale · iOS 18+ · offline
 
-## Prima immersione e recupero
+## Come giocare
+
+1. Nuota verso i quattro semi iniziali. Scegli un organo in Evolvi e apri Rami per specializzarlo. [I 48 tratti e le 5 fusioni](Docs/GENOME.md).
+2. In pausa, usa Stirpe per il [Vivaio](Docs/VIVAIO.md) e il [nido](Docs/BROOD.md). Le prove di crescita sono gratuite. Lo shop usa StoreKit 2 con vendite reali disattivate.
+3. Scendi seguendo [le correnti](Docs/PELAGIC.md). Sorveglia [le province](Docs/PROVINCES.md), la [rete trofica](Docs/FOOD_WEB.md) e i segnali di [imboscata](Docs/Hunt.md). Cerca gli organi vulnerabili dei [quattro titani](Docs/COVENANT.md).
+4. Torna nella Culla all’Apice e scegli [Emergi](Docs/AWAKENING.md). Cerca pozze di ossigeno, sviluppa arti e proteggi il nido terrestre.
+5. In pausa apri [Fotocamera](Docs/CINEMA.md) per inquadrare la tua creatura e sviluppare lo scatto. [Audio di prova](Media/Awakening/Hydrophone.m4a).
+
+### Compilazione e verifiche
+
+Apri Genesis.xcodeproj in Xcode. Seleziona Genesis e il simulatore di iPhone 14 Pro Max con iOS 18 o successivo. Il target iPhone usa solo framework Apple. Per un dispositivo serve la firma del titolare. I test su telefono sono rinviati. Consulta [risultati e limiti](TEST_RESULTS.md) prima di interpretare la versione come build convalidata.
+
+- `bash Tools/check.sh` esegue il modulo Swift in Debug e Release. Su macOS compila anche il prodotto generico per iPhone senza firma.
+- `bash Tools/simulator.sh --chapter-20` crea un simulatore temporaneo e registra il passaggio a terra. Sostituisci 20 con un numero da 11 a 19 per i rispettivi scenari. Il risultato si trova in DerivedData/Checks.
+- `bash Tools/Release/journey.sh` controlla avvio, gesti, inserimento di una mutazione e riapertura. `bash Tools/Release/nursery.sh` richiede il catalogo locale di StoreKitTest. Le due prove usano simulatori temporanei.
+- `bash Tools/regression.sh` genera e verifica serie estese di partite e geometrie e stampa la cartella di lavoro temporanea.
+
+## Archivio delle prove precedenti
+
+### Prima immersione e recupero
 
 [![Ultima muta](Media/Candidate/mature10.jpg)](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Candidate/Recovery.mp4)
 
