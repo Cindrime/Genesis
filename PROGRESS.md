@@ -1,5 +1,11 @@
 # Stato di ripresa · Genesis
 
+## Verifiche in corso · candidata 2.0
+
+Ultimo intervento, riepilogo delle dosi dopo il salvataggio. Aggiunte le prove di [partita gratuita e Aurora](https://github.com/Cindrime/Genesis/actions/runs/50966921401), dei [capitoli precedenti su simulatore Intel](https://github.com/Cindrime/Genesis/actions/runs/50967771853) e di [recupero e autorizzazione locale](https://github.com/Cindrime/Genesis/actions/runs/50968033603). In locale superati i nove test di CultureTests, sei scenari di orchestrazione e cinque di registrazione. In un banco di prova Linux, il centro della branchia di fireGills era sotto l’immagine. Correzione con distanza 10,6 nella vista diagnostica del titano.
+
+Prossimo compito, raccogliere le immagini e i rapporti delle prove Apple, correggere gli errori e ripetere. Restano aperte la disponibilità di un Mac con RealityKit funzionante e la verifica visiva nella configurazione ordinaria.
+
 ## Stato attuale · candidata 2.0, build 20
 
 [Gameplay e registrazioni](Media/Awakening/README.md) · [Gesti e foto](Media/Awakening/Journey/README.md) · [Vivaio](Media/Vivaio/README.md) · [Verifiche Apple](Docs/APPLE_CHECKS.md)

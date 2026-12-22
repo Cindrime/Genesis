@@ -1,5 +1,11 @@
 # Registro delle modifiche
 
+## Vivaio e scene diagnostiche della candidata 2.0
+
+- Il riepilogo della dose indica energia, salute e riparazione per lato. L’anteprima successiva tiene conto delle cure appena ricevute.
+- Nuovi percorsi XCUITest per completare Corrente senza acquisti, provare la livrea Aurora, verificare un acquisto in attesa e seguire il recupero dopo un riavvio.
+- Nella configurazione di prova del simulatore sono visibili le uova nel nido, l’albero genealogico, le traiettorie d’attacco, le tempeste, le lanterne e i cambiamenti delle province. Allargata la visuale diagnostica vicino ai titani per includere la branchia esposta.
+
 ## Gameplay e prove della candidata 2.0
 
 Disponibili due [registrazioni di iOS Simulator](Media/Awakening/README.md) con grafica Swift su CPU, [dieci immagini della prima partita](Media/Awakening/Journey/README.md) e il [registro delle 54 suite](Docs/SIMULATOR_TESTS.csv) eseguite su iOS. Ripetuto con successo il controllo del colore della creatura. L’avvio della configurazione RealityKit nel simulatore rimane da convalidare.

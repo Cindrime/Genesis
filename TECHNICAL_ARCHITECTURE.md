@@ -1,5 +1,13 @@
 # Architettura
 
+## Diagnostica dei capitoli e dose assimilata
+
+Su iOS Simulator con GENESIS_REFERENCE, ReferenceView produce un’immagine da 640 × 296. Ogni capitolo mantiene la stessa preparazione di gioco della prova RealityKit. Le asserzioni di scena dipendono dal renderer. La diagnosi Swift legge i vertici di Anatomy, le traiettorie, le posizioni degli organi e le transizioni degli schermi. Le prove ordinarie continuano a verificare ModelEntity, materiali e uniformi. Il confronto delle immagini non sostituisce il controllo GPU.
+
+In App/Reference, Family usa slot negativi per distinguere le anteprime di genitori ed embrioni dagli animali nella partita. Conditions legge correnti, lanterne e stato delle colonie senza modificare il mondo. Il sistema di mira legge gli stessi HuntSignal che informano l’attacco. Il campo si allarga in presenza del titano. Nei report il prefisso renderer=SwiftCPU distingue il percorso diagnostico.
+
+Il Vivaio calcola il recupero sui valori della creatura in pausa. Game.harvest salva una copia insieme al registro delle dosi prima di aggiornare lo schermo. Solo dopo la riuscita compare il riepilogo. Cambiando varietà o avviando una prova si cancella il riepilogo. Le transazioni verificate restano separate dalla partita.
+
 ## Due percorsi di rappresentazione nel collaudo
 
 L’app usa normalmente RealityKit e Metal. La configurazione esplicita GENESIS_REFERENCE è limitata al simulatore. Permette di collaudare la logica della prima partita e di Awakening quando la macchina virtuale Intel si arresta dentro ARView.init. App/Reference condivide il rasterizzatore Swift con Tools/Playback. ReferenceView converte i fotogrammi RGB in un’immagine di UIKit. La simulazione riceve i comandi e aggiorna la scena durante l’esecuzione. Il lettore MP4 non fa parte dell’app.

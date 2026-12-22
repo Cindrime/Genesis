@@ -1,5 +1,9 @@
 # Identità biologica
 
+## Leggere gli effetti della biomassa
+
+Prima di assimilare una dose, il Vivaio indica il recupero possibile sul corpo attuale. Dopo il salvataggio indica il recupero ottenuto e aggiorna la previsione per la prossima dose. Se una creatura ha 87 salute, una lesione del 50% a sinistra e una del 12,5% a destra, Corallina restituisce 13 salute e ripara rispettivamente 25 e 12,5 punti percentuali. Una seconda dose potrebbe curare ancora il braccio sinistro. La quantità di massa per vittoria è distinta dalla prima dose. [Tabella delle tre varietà](Docs/VIVAIO.md).
+
 ## Awakening · 2.0.0
 
 Dopo il ritorno alla Culla in fase Apice, usa Emergi. Cerca i frutti e le pozze della riva. Sviluppa polmoni, arti e scheletro per allontanarti dall’acqua. Sconfiggi l’Alfa e proteggi il nido sotto le due lune. Puoi tornare alla prima pozza per ritrovare la comunità marina. [Regole e requisiti](Docs/AWAKENING.md) · [Locomozione](Docs/LOCOMOZIONE.md).

@@ -12,7 +12,7 @@ Apri Pausa, poi Biomasse nella prima pagina del diario. Scegli un campione. Puoi
 | Azzurra | 4 | 6 | 32 energia fino a 100 |
 | Corallina | 4 | 6 | 18 salute fino a 100 e riparazione fino a 25 punti percentuali per arto |
 
-In pausa, controlla il recupero indicato accanto al campione e alla fine della prova. Per esempio, con energia a 97,5, Azzurra restituisce 2,5 punti di energia e tutta la massa indicata. Corallina calcola separatamente il recupero dei due arti. Se sei al massimo l’anteprima avverte che otterrai solo massa. Puoi tenere la prima dose per dopo. Una vittoria va riscossa prima di uscire dalla prova.
+In pausa, controlla il recupero indicato accanto al campione e alla fine della prova. Per esempio, con energia a 97,5, Azzurra restituisce 2,5 punti di energia e tutta la massa indicata. Corallina calcola separatamente il recupero dei due arti. Se sei al massimo l’anteprima avverte che otterrai solo massa. Dopo il salvataggio, la riga Recupero indica i benefici appena ottenuti e l’anteprima mostra quanto darebbe un’altra dose. Puoi tenere la prima dose per dopo. Una vittoria va riscossa prima di uscire dalla prova.
 
 Il negozio è accessibile anche dal menu. Ogni coltura acquistata dà una dose manuale alla resa base per partita, compresa quella corrente. Puoi conservarla per quando serve. Il vantaggio permanente del 50% si applica solo alle vittorie della stessa varietà. Le colture non si sommano su una vittoria. Chi ha tutte e tre le colture può scegliere di consumare subito le tre dosi, per 14 di massa totali. Vincendo anche la prima prova di Ambra si può iniziare con 23 di massa contro 6 senza colture. Questo vantaggio iniziale permette fino a tre gradi rapidi e richiede ulteriori prove di bilanciamento prima di abilitare vendite. Nessuna modifica alle prede richieste o agli organi disponibili. Aurora è una livrea indipendente con anteprima sul modello.
 
@@ -29,3 +29,13 @@ Eseguire swift test --filter CultureTests e, da un Mac con Xcode, Tools/Release/
 Il [lettore di prova](../Tools/Vivaio/README.md) usa un insieme di problemi generati in Swift e permette tentativi immediati e indipendenti. Non trasferisce risorse al gioco.
 
 Le build ordinarie hanno le vendite disattivate. Solo un esplicito ciclo successivo autorizzato potrà configurare i quattro ID non consumabili in App Store Connect, gli accordi e i prezzi, collaudare in sandbox e abilitare GENESIS_LIVE_STORE. Prima della vendita verificare anche annullamento, acquisto in attesa, cambio account, ripristino da nuova installazione, rimborsi, uso offline e impatto della crescita sulla difficoltà. Una revoca rimuove il bonus futuro e non cancella la crescita già assimilata.
+
+## Ripetere le prove in isolamento
+
+Ogni comando usa un simulatore nuovo. Il catalogo dei test contiene soltanto acquisti locali.
+
+- `bash Tools/Release/nursery.sh` controlla le tre varietà, il ripristino, Eco e il rimborso.
+- `bash Tools/Release/nursery.sh --free-journey` risolve Corrente con i controlli accessibili e verifica la ricompensa gratuita. Poi usa StoreKitTest per Aurora. Questo percorso include la grafica diagnostica su CPU.
+- `bash Tools/Release/nursery.sh --recovery` parte dalla pausa con una creatura a 68 energia e 87 salute, due lesioni e nessuno sblocco. Prova la richiesta di autorizzazione simulata di Azzurra e la cura con Corallina. Dopo il riavvio deve leggere i valori dal salvataggio.
+
+Gli esiti delle esecuzioni sono nel [registro Apple](APPLE_CHECKS.md).
