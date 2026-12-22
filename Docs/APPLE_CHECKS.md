@@ -18,9 +18,19 @@ Le versioni nel ramo di sviluppo indicano il contenuto della build. L’esito de
 | 20 | [fb4019c](https://github.com/Cindrime/Genesis/actions/runs/50949291352) | Primo fotogramma SwiftUI anticipato. Inizializzazione audio differita. Test acquisti isolato in pausa. Esecuzione superata dalla correzione Metal |
 | 20 | [2bc98a5](https://github.com/Cindrime/Genesis/actions/runs/50951088553) | Corretto lo shader dei titani. In coda ARM, annullato dopo il riscontro del compilatore Intel |
 | 20 | [4628154](https://github.com/Cindrime/Genesis/actions/runs/50951273172) | 283 Debug e 279 Release superati. iPhoneOS arm64 senza firma e controlli del prodotto superati. Debug simulatore fallito per conversione da Double a Float in CinemaCheck |
-| 20 | [eca6ef0](https://github.com/Cindrime/Genesis/actions/runs/50953061097) | Anteprima delle tre colture. Prova di StoreKitTest isolata dalla scena RealityKit |
-| 20 | [ab6ddf9](https://github.com/Cindrime/Genesis/actions/runs/50953190402) | Coordinate della lente corrette. Richieste la compilazione di entrambi i prodotti, la prima partita e la traversata |
-| 20 | [84023a0](https://github.com/Cindrime/Genesis/actions/runs/50954092927) | Esecuzione cumulativa dei capitoli da 11 a 20 su ARM |
+| 20 | [eca6ef0](https://github.com/Cindrime/Genesis/actions/runs/50953061097) | 284 Debug e 280 Release superati. iPhoneOS compilato. Simulatore Debug fallito sulla coordinata fotografica. StoreKitTest interrotto per tempo dopo Revoca |
+| 20 | [ab6ddf9](https://github.com/Cindrime/Genesis/actions/runs/50953190402) | 284 Debug e 280 Release superati. iPhoneOS e simulatore compilati. Avvio della partita fallito su Intel, errore CoreRE alla creazione di ARView |
+| 20 | [84023a0](https://github.com/Cindrime/Genesis/actions/runs/50954092927) | Nessun Mac ARM assegnato dopo più tentativi. GitHub ha annullato la prova per capacità insufficiente |
+| 20 | [0af7641](https://github.com/Cindrime/Genesis/actions/runs/50954542071) | macOS, 288 Debug e 284 Release superati. iPhoneOS arm64, pacchetto e simulatore compilati con successo |
+| 20 | [3b58aa6](https://github.com/Cindrime/Genesis/actions/runs/50956739817) | [Prova StoreKit superata](../Media/Vivaio/README.md). Tre acquisti locali, riavvio, ripristino, Eco, revoca e totale 23 |
+| 20 | [2578b86](https://github.com/Cindrime/Genesis/actions/runs/50957616239) | Nessun Mac ARM disponibile anche con macOS 26. Annullata da GitHub prima del primo passo |
+| 20 | [4e46f3d](https://github.com/Cindrime/Genesis/actions/runs/50958196807) | Compilazione per simulatore e iPhoneOS riuscita. Test macOS 288 Debug e 284 Release superati. Presentazione su CPU in verifica |
+
+## Diagnosi su Intel
+
+La [traccia di avvio in Debug](https://github.com/Cindrime/Genesis/actions/runs/50953190402/job/157297375914) indica SwiftUI e la presenza di Metal. Il processo termina con EXC_ARITHMETIC e SIGFPE in CoreRE, re::TextureManager::init, nella creazione di ARView. Non ha raggiunto il codice che costruisce la scena. La [prova dei comandi in Release](https://github.com/Cindrime/Genesis/actions/runs/50953190402/job/157297375335) non ha rilevato menu-new. Queste osservazioni non identificano la causa interna ad Apple e non dimostrano un difetto o una compatibilità su dispositivo fisico.
+
+[Il primo tentativo isolato del Vivaio](https://github.com/Cindrime/Genesis/actions/runs/50953061097/job/157296937905) ha attraversato conferma locale, riapertura, ripristino, prima dose, selezione di Corrente, vittoria in Eco, resa di 9 e revoca. Il limite di 21 minuti ha interrotto il job dopo la chiusura dell’app. L’esito complessivo è fallito, senza esportazione delle schermate.
 
 ## Come leggere un risultato
 
@@ -32,4 +42,4 @@ Le versioni nel ramo di sviluppo indicano il contenuto della build. L’esito de
 
 ## Criteri aperti
 
-Verificare il controllo multitocco, l’acquisto locale, la revoca e il ripristino, l’integrità delle immagini, il caricamento della scena, il passaggio a terra e il ritorno in acqua. Prima di eventuali acquisti reali servono una decisione commerciale e una sessione sandbox Apple autorizzata. La prova della batteria, la temperatura e la misurazione dei fotogrammi richiedono il dispositivo.
+Verificare il controllo multitocco, l’integrità delle immagini, il caricamento della scena, il passaggio a terra e il ritorno in acqua. Prima di eventuali acquisti reali servono una decisione commerciale e una sessione sandbox Apple autorizzata. La prova della batteria, la temperatura e la misurazione dei fotogrammi richiedono il dispositivo.

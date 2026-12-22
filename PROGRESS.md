@@ -1,5 +1,11 @@
 # Stato di ripresa · Genesis
 
+## Verifiche su macOS e acquisti locali
+
+Test Apple superati sul codice 4e46f3d, inclusi 288 test Debug, 284 Release e la compilazione di entrambi i target. Il Vivaio ha superato il test delle tre colture nella [sessione locale](Media/Vivaio/README.md). Dieci acquisizioni controllate. Nessun acquisto reale.
+
+Il simulatore Intel si è arrestato in CoreRE alla creazione di ARView. GitHub ha annullato le due richieste ARM per indisponibilità dei runner. Verificare ora i comandi e la riva con il percorso diagnostico su CPU e conservare separate le immagini. Rieseguire la suite grafica ordinaria quando sarà disponibile un simulatore con RealityKit funzionante. Il telefono fisico resta rinviato.
+
 ## Ultimo aggiornamento · prove del Vivaio e di Awakening
 
 - Sorgenti e filmato nel ramo feature/living-abyss. In pausa, Azzurra e Corallina mostrano il recupero effettivo. Il [lettore interattivo](Tools/Vivaio/README.md) permette di giocare con tre varietà. Tutte le vendite restano disattivate.

@@ -1,5 +1,19 @@
 # Verifiche di Living Abyss
 
+## Vivaio · StoreKitTest sul simulatore iPhone 14 Pro Max
+
+[Il secondo test in Release](https://github.com/Cindrime/Genesis/actions/runs/50956739817/job/157309188240) è terminato con un test XCUITest superato e nessun errore. Verificati anche i metadati del pacchetto del simulatore e [dieci schermate](Media/Vivaio/README.md). I prezzi fittizi valgono solo per il catalogo locale.
+
+Acquisto di Ambra, persistenza dopo la chiusura dell’app e ripristino. Prima dose da 6, apertura di Corrente e uscita, vittoria in Eco per altri 9, revoca con ritorno all’offerta e conservazione della crescita. Acquisto separato e dose da 4 per Azzurra e Corallina, totale finale 23. La prova non avvia il fondale 3D e non verifica Aurora, la sandbox dei server Apple, il pagamento reale o una vittoria touch in Corrente.
+
+Il [controllo successivo di 4e46f3d](https://github.com/Cindrime/Genesis/actions/runs/50958196807/job/157313956944) ha superato i 288 test Debug e i 284 Release su macOS, compilazione iPhoneOS arm64, controlli del pacchetto e compilazione Debug del simulatore nelle configurazioni ordinarie.
+
+## Verifiche Apple e controllo del renderer Swift
+
+- [Build 0af7641](https://github.com/Cindrime/Genesis/actions/runs/50954542071/job/157301914737) su macOS. 288 test Debug e 284 Release senza errori. Compilazioni iPhoneOS arm64 e simulatore riuscite. Controllati iOS minimo 18.0, versione, orientamento, icona, libreria Metal e manifesto privacy del prodotto senza firma.
+- [Registro di esecuzione](Docs/APPLE_CHECKS.md). La creazione della vista RealityKit sul simulatore Intel si è interrotta in CoreRE prima di costruire la scena. La richiesta separata di macOS 15 ARM non ha ottenuto una macchina disponibile.
+- Rasterizzatore di riferimento su Linux. Verificata la produzione di 90 immagini in mare e 90 sulla riva a 640 × 296 con ispezione di un campione di ciascuna serie. Dopo la condivisione dei sorgenti, il comando INSPECT ha riprodotto il percorso di 9.516 passi e 1.896 fotogrammi del filmato, con 20 catture, nove mutazioni e quattro trofei. Questo controllo non collauda le immagini di RealityKit.
+
 ## Candidata 2.0 · Vivaio e compilazione
 
 - Ubuntu, Swift 6.1.2. Tools/check.sh ha completato 288 test Debug e 284 Release senza errori. Nuove prove sul recupero parziale, revoca tra vittoria e assimilazione, saturazione della massa, muta in corso, schiusa di un erede e passaggio tra mare e terra. Nel test a nove gradi il costo è 27 vittorie gratuite o 18 con la coltura Ambra, a parità di cinque prede richieste. È un confronto a percorso fisso senza la prima dose, non una durata media di gioco.

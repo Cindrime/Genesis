@@ -1,5 +1,7 @@
 # Il Vivaio
 
+[Galleria delle dieci schermate del test su iOS Simulator](../Media/Vivaio/README.md)
+
 ## Come giocare
 
 Apri Pausa, poi Biomasse nella prima pagina del diario. Scegli un campione. Puoi scegliere liberamente tra due prove. In Eco osserva cinque simboli, nascondili e ricostruisci la sequenza. In Corrente accendi le sei cellule entro otto tocchi. Ogni tocco inverte la cellula e le vicine ortogonali. Non c’è un cronometro. Puoi uscire o riprovare senza perdere risorse. Premi Assimila per incassare e nuota per 25 secondi di simulazione prima della prossima prova. Cambiare campione o riaprire l’app conserva l’intervallo.

@@ -1,5 +1,11 @@
 # Architettura
 
+## Due percorsi di rappresentazione nel collaudo
+
+L’app usa normalmente RealityKit e Metal. La configurazione esplicita GENESIS_REFERENCE è limitata al simulatore. Permette di collaudare la logica della prima partita e di Awakening quando la macchina virtuale Intel si arresta dentro ARView.init. App/Reference condivide il rasterizzatore Swift con Tools/Playback. ReferenceView converte i fotogrammi RGB in un’immagine di UIKit. La simulazione riceve i comandi e aggiorna la scena durante l’esecuzione. Il lettore MP4 non fa parte dell’app.
+
+Con questa opzione restano da verificare separatamente il rendering RealityKit, i materiali e gli shader Metal, la composizione del menu, la fedeltà dei colori, l’acquisizione nativa tramite ARView.snapshot e le scene specifiche dei capitoli da 11 a 19. Il collaudo della riva dichiara il renderer in ogni rapporto. I due percorsi non possono essere usati per confrontare FPS o consumi.
+
 ## Awakening · 2.0.0
 
 La partita conserva due comunità. La comunità inattiva è sospesa in un archivio separato per evitare la ricorsione. Shore, LandCycle e LandRoute separano passaggio, bisogni, combattimento, raccolta e guida. Gait pianifica i contatti dei piedi. Amphibian e Locomotion deformano il corpo anche tra due appoggi. ShoreStage compone la riva, i due astri e la telecamera. Il salvataggio contiene la progressione. Il pilota delle prove è disponibile solo in Debug.

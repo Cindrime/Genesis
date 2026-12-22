@@ -1,5 +1,9 @@
 # Registro delle modifiche
 
+## Collaudo del Vivaio e diagnostica della scena
+
+Tre colture verificate con transazioni StoreKitTest e [schermate del negozio](Media/Vivaio/README.md). Aggiunto un percorso di verifica Swift su CPU attivabile solo nella configurazione esplicita del simulatore. L’app per iPhone usa RealityKit e Metal.
+
 ## Correzioni della candidata 2.0
 
 - Il Vivaio mostra energia, salute e riparazione effettivamente ottenibili prima dell’assimilazione. Il lettore permette di provare entrambi i minigiochi usando gli stati esportati da Swift.
