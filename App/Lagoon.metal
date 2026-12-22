@@ -52,13 +52,34 @@ using namespace metal;
     float flash = ink.w > 1.5 ? 0.21 * sin(M_PI_F * growth) : max(0.,ink.w);
     glow += flash*float3(0.38,0.72,1.);
     glow = mix(glow,float3(1.,0.21,0.14),saturate(-ink.w));
+    // A physiological signal -s or 1+s (if V is mirrored) decodes to s.
+    // The mantle carries two mutually exclusive fields. The meal shines
+    // through the ventral tract and an old scar takes precedence on its rim.
+    float bio = max(0.0, abs(g.uv1().y - 0.5) - 0.5);
+    float scar = 0.0;
+    float window = 0.0;
+    if (organ == 0 && bio > 0.0) {
+        float aperture = 1.0 - smoothstep(0.18, 0.78, flank);
+        window = aperture * (1.0 - rim) * smoothstep(0.0, 0.16, t)
+                 * (1.0 - smoothstep(0.78, 1.0, t));
+        float scatter = saturate(1.0 - bio) * aperture;
+        glow += scatter * float3(0.66, 0.72, 0.10);
+        scar = smoothstep(1.04, 1.48, bio);
+        float stitch = 0.5 + 0.5 * cos(76.0 * axis + 44.0 * t);
+        float3 callus = mix(float3(0.40, 0.13, 0.20), float3(1.0, 0.69, 0.39),
+                            saturate(0.12 + 0.38 * stitch + 0.56 * scar));
+        glow = mix(glow, callus, scar);
+    }
+    if (organ == 1) glow += bio * float3(0.95, 0.31, 0.15);
+    if (organ == 2) glow = mix(glow, float3(1.0, 0.42, 0.17), saturate(bio * 2.2));
+    if (organ == 7) glow += bio * float3(1.14, 1.00, 0.16);
     // Submerge colonies below the swimming plane in blue scattering.
     float depth = smoothstep(0.35,3.8,-g.world_position().y);
     float3 fog = float3(0.008,0.058,0.093);
     glow = mix(glow,fog,depth*0.94);
     p.surface().set_emissive_color(half3(glow));
     float opacity = 1.0;
-    if (organ==0) opacity = saturate(0.44+0.46*rim+0.18*vein);
+    if (organ==0) opacity = saturate(0.44 + 0.46*rim + 0.18*vein - 0.19*window + 0.54*scar);
     if (organ==2) opacity = saturate(0.68+0.24*rim+0.08*vein);
     if (organ==6) opacity = 0.19+0.32*rim+0.16*vein;
     p.surface().set_opacity(half(mix(opacity,1.0,release)));

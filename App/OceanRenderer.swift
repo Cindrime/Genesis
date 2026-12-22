@@ -398,6 +398,10 @@ final class OceanRenderer {
         var pose = a
         if show && !a.transforming { pose.action = .idle }
         if i == 0 { skin.surface.grasp = show ? nil : world.grasp(at: time) }
+        skin.surface.physiology = a.physiology ?? Physiology()
+        if a.dna[.tendril] > 0 {
+          skin.surface.armContact.prepare(world: world, index: i, time: time, isolated: show)
+        }
         skin.update(pose, time + Float(i), batch)
       }
     }

@@ -56,10 +56,52 @@ private struct Sweep {
   var base, first, rings, sides: Int
   var frame: V3
 }
+/// A wave continues along the digestive tract even when swimming interrupts
+/// the short feeding animation. Its diffuse reflection travels under the skin.
+private struct VitalPose {
+  let effort, travel, digestion, heart, cycle: Float
+
+  init(_ state: Physiology?, time: Float, exertion: Float, grace: Float) {
+    effort = state?.effort ?? 0
+    travel = state?.digestion ?? 0
+    digestion = min(1, min(travel * 8, (1 - travel) * 5)) * grace
+    // Integrate effort over time, so that changing speed cannot skip a heartbeat.
+    let phase = time * 6 + exertion * 5
+    let systole = pow(max(0, sin(phase)), 5)
+    let second = pow(max(0, sin(phase - 1.53)), 8)
+    heart = (systole + 0.41 * second) * grace
+    cycle = 3 * time + exertion * 2.4
+  }
+
+  func bolus(_ t: Float) -> Float {
+    guard digestion > 0 else { return 0 }
+    let distance = t - travel
+    return digestion * exp(-72 * distance * distance)
+  }
+}
+
+/// Follow a diagonal tear in the undeformed coordinates of this flank. The
+/// indentation and its coloured rim stay attached when the animal bends.
+private func scarDepth(_ wounds: [BattleScar], axial: Float, across: Float) -> Float {
+  var depth: Float = 0
+  for wound in wounds where abs(wound.t - axial) < 0.21 {
+    let side = across * wound.side
+    guard side > 0.12 else { continue }
+    let branch = 0.19 * (side - 0.55) + 0.014 * sin(18 * side)
+    let edge = max(0, 1 - abs(axial - wound.t - branch) / 0.065)
+    let taper = min(1, 4 * (side - 0.12))
+    depth = max(depth, edge * taper * (0.54 + 0.46 * wound.severity))
+  }
+  return depth
+}
+
 struct Anatomy {
   let parts: [Tissue]
   var budding = Set<Int>()
   var injury: Float = 0
+  var physiology: Physiology?
+  var armContact = ArmContact()
+  private var exertion: Float = 0
   var grasp: Grasp?
   private(set) var indices: [UInt32] = []
   private(set) var vertices: [Vertex] = []
@@ -162,13 +204,21 @@ struct Anatomy {
     let snap = action == .bite ? beat * beat : 0
     let gulp = action == .feed ? beat : 0
     let decay = action == .death ? progress : 0
+    let grace: Float = 1 - decay
     let drive = min(1, max(-1, bend))
-    let contraction = pow(max(0, sin(time * 6)), 5)
-    let breath = 1 + 0.048 * sin(3 * time) + 0.23 * bloom + 0.19 * shock
+    if let physiology, elapsed > 0 && elapsed <= 0.12 {
+      exertion += elapsed * physiology.effort * grace
+    }
+    let vital = VitalPose(physiology, time: time, exertion: exertion, grace: grace)
+    let active = physiology != nil
+    let marks = physiology?.scars ?? []
+    let contraction = active ? vital.heart : pow(max(0, sin(time * 6)), 5)
+    let respiration = active ? (0.064 + vital.effort * 0.064) * grace : 0.048
+    let breath = 1 + respiration * sin(vital.cycle) + 0.23 * bloom + 0.19 * shock
     let grip = action == .bite ? sin(2 * Float.pi * progress) : 0
-    let grace = 1 - decay
     // Borrow once per pose. Each sweep owns (rings + 1) * sides consecutive vertices.
     // End caps are written separately, so normal sampling stays inside its sweep.
+    armContact.begin()
     vertices.withUnsafeMutableBufferPointer { vertices in
       for k in parts.indices {
         let o = parts[k]
@@ -178,8 +228,13 @@ struct Anatomy {
         let bud: Float =
           action == .molt && budding.contains(k) ? max(0.012, u * u * (3 - 2 * u)) : 1
         let scar = min(1, max(0, injury))
-        let growth =
-          o.organ == .fin && side < 0 && o.origin.x < -0.1 ? bud * (1 - 0.74 * scar) : bud
+        let loss: Float = o.organ == .tendril ? (physiology?.loss(side: side) ?? 0) : 0
+        let growth: Float
+        if o.organ == .fin && side < 0 && o.origin.x < -0.1 {
+          growth = bud * (1 - 0.74 * scar)
+        } else {
+          growth = bud * (1 - 0.83 * loss)
+        }
         let flexible =
           o.organ == .tendril || o.organ == .sensory || o.organ == .flagellum
           || o.organ == .streamer
@@ -227,9 +282,16 @@ struct Anatomy {
           case .gut:
             c.x += 0.068 * sin(t * 11 + time * 1.7)
             c.y += 0.045 * sin(t * 8 - time * 3)
+            if active {
+              c.y += 0.088 * sin(Float.pi * t) + 0.05 * vital.bolus(t)
+              c.x += 0.057 * sin(9 * t + vital.cycle) * vital.digestion
+            }
           case .gill:
             c.x += side * q * 0.035 * sin(4 * time - 4 * z)
             c.y += q * 0.028 * cos(4 * time - 4 * z)
+            if active {
+              c.y += q * (0.043 + 0.068 * vital.effort) * sin(vital.cycle - 4 * z) * grace
+            }
           case .spine:
             c.z += q * q * Spine.sweep
             c.y += q * (0.09 * shock - 0.12 * decay)
@@ -265,6 +327,12 @@ struct Anatomy {
           previousGoal = c
         }
 
+        if o.organ == .tendril && action != .death && action != .molt {
+          armContact.solve(
+            points: &points, velocities: &velocities, first: shape.first,
+            rings: shape.rings, tissue: o, growth: bud * (1 + 0.04 * loss))
+        }
+
         // Project each tip after spring integration. A smooth displacement distributes
         // the correction along the arm without moving its root or changing the spring state.
         let tip = shape.first + shape.rings
@@ -273,7 +341,7 @@ struct Anatomy {
         var control = V3.zero
         var end = V3.zero
         if o.organ == .tendril, let grasp, action != .molt && action != .death {
-          hold = grasp.weight
+          hold = grasp.weight * (1 - loss)
           let span = abs(o.extent.z)
           end = grasp.contact(side: side, span: span)
           let back = max(0, min(1, grasp.center.z + 0.28))
@@ -304,11 +372,34 @@ struct Anatomy {
           let vertical = unit3(cross3(tangent, lateral), fallback: [0, 1, 0])
           lateral = unit3(cross3(vertical, tangent), fallback: shape.frame)
           var radius = growth * (1 - 0.75 * decay)
+          var signal = light
+          if active {
+            // Negative values are unambiguously distinguishable from ordinary
+            // UVs, even in a renderer which mirrors the vertical UV axis.
+            switch o.organ {
+            case .heart:
+              signal.y = -(0.12 * grace + 0.88 * contraction)
+            case .mantle:
+              let meal = vital.bolus((t - 0.066) / 0.874)
+              signal.y = -1 + 0.82 * meal
+              radius *= 1 + 0.083 * meal
+            case .tendril where loss > 0:
+              // Compress length more than girth and let the tip swell as it regrows.
+              let tipBud = max(0, (t - 0.59) / 0.41)
+              signal.y = -loss * tipBud * grace
+              radius = bud * (1 - 0.75 * decay) * (1 - loss * (0.44 - 0.48 * tipBud))
+            case .gut:
+              let meal = vital.bolus(t)
+              signal.y = -(0.035 * grace + 0.965 * meal)
+              radius *= 1 + 1.09 * meal
+            default: break
+            }
+          }
           if o.organ == .heart { radius *= 1 + 0.22 * contraction }
           if o.organ == .mantle || o.organ == .keel {
             radius *= breath + 0.035 * sin(3 * time - 7 * t) + 0.28 * gulp * (1 - t)
           }
-          if o.organ == .gut {
+          if o.organ == .gut && !active {
             let bolus = t - progress
             radius *= 1 + 1.4 * gulp * exp(-40 * bolus * bolus)
           }
@@ -326,8 +417,17 @@ struct Anatomy {
               let notch = max(0, 1 - abs(t - 0.43) * 7)
               point.x *= 1 - 0.21 * scar * notch
             }
+            var vertexLight = signal
+            if o.organ == .mantle && !marks.isEmpty {
+              let across = (vertices[i].uv.x - o.pigment) / 0.19 - 1
+              let ridge = scarDepth(marks, axial: t, across: across)
+              if ridge > 0 {
+                point += (centre - point) * (0.17 * ridge)
+                vertexLight.y = -1 - ridge
+              }
+            }
             vertices[i].p = point
-            vertices[i].light = light
+            vertices[i].light = vertexLight
             if r == 0 { vertices[i].n = -tangent }
             if r == shape.rings { vertices[i].n = tangent }
           }
