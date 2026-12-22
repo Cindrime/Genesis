@@ -79,6 +79,24 @@
       XCTAssertTrue(owned.waitForNonExistence(timeout: 20))
       XCTAssertTrue(app.buttons["buy"].waitForExistence(timeout: 10))
       photo("Revoca")
+
+      // The other two SKUs must unlock independently of the refunded one.
+      // Starter doses are also available while the next puzzle is cooling down.
+      for index in [1, 2] {
+        press("culture-\(index)")
+        XCTAssertFalse(owned.exists)
+        press("buy")
+        XCTAssertTrue(accept.waitForExistence(timeout: 10))
+        accept.tap()
+        XCTAssertTrue(owned.waitForExistence(timeout: 25))
+        press("starter")
+        XCTAssertTrue(app.staticTexts["Assimilata · +4 massa"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["starter"].exists)
+        photo("Dose-\(index)")
+      }
+      press("culture-0")
+      XCTAssertFalse(owned.exists)
+      XCTAssertTrue(app.staticTexts["Biomassa  23"].waitForExistence(timeout: 8))
     }
   }
 #endif

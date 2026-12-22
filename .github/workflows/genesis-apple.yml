@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    if: "!contains(github.event.head_commit.message, '[suite-only]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false"
+    if: "!contains(github.event.head_commit.message, '[ui-only]') && !contains(github.event.head_commit.message, '[suite-only]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false"
     # Compile iPhoneOS and the simulator independently of ARM runner availability.
     runs-on: ${{ contains(github.event.head_commit.message, '[intel-build]') && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 18
@@ -43,12 +43,12 @@ jobs:
       matrix:
         chapter: ${{ fromJSON(contains(github.event.head_commit.message, '[all-scenes]') && '[11,12,13,14,15,16,17,18,19]' || contains(github.event.head_commit.message, '[second-half]') && '[15,16,17,18,19]' || '[0]') }}
     # Leave room to collect intermediate screens when CoreSimulator stalls.
-    timeout-minutes: 24
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - timeout-minutes: 20
+      - timeout-minutes: 35
         run: ./Tools/simulator.sh ${{ matrix.chapter != 0 && format('--chapter-{0}', matrix.chapter) || contains(github.event.head_commit.message, '[chapter]') && '--chapter-20' || contains(github.event.head_commit.message, '[performance]') && '--performance' || contains(github.event.head_commit.message, '[guide]') && '--guide' || contains(github.event.head_commit.message, '[presentation]') && '--presentation' || contains(github.event.head_commit.message, '[titans]') && '--titans' || contains(github.event.head_commit.message, '[contact]') && '--contact' || contains(github.event.head_commit.message, '[fins]') && '--fins' || contains(github.event.head_commit.message, '[restart]') && '--restart' || contains(github.event.head_commit.message, '[deep]') && '--deep' || '' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -61,12 +61,12 @@ jobs:
   journey:
     if: contains(github.event.head_commit.message, '[journey]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
     runs-on: ${{ contains(github.event.head_commit.message, '[intel-sim]') && 'macos-15-intel' || 'macos-15' }}
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - timeout-minutes: 21
+      - timeout-minutes: 35
         run: ./Tools/Release/journey.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -79,12 +79,12 @@ jobs:
   nursery:
     if: contains(github.event.head_commit.message, '[shop]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
     runs-on: ${{ contains(github.event.head_commit.message, '[intel-sim]') && 'macos-15-intel' || 'macos-15' }}
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - timeout-minutes: 21
+      - timeout-minutes: 35
         run: ./Tools/Release/nursery.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
