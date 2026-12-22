@@ -19,4 +19,4 @@ La partita parte dal seed 2026 con un organismo appena nato. Un pilota invia gli
 | 00:46 | Primi passi |
 | 00:52 | Sfida del nido |
 
-Il rapporto del pilota è in [route.txt](route.txt). La cadenza impostata per l’esportazione video non misura le prestazioni dell’app.
+La versione aggiornata applica alla membrana il segnale di digestione corretto, mantenendo lo stesso percorso. Il rapporto del pilota è in [route.txt](route.txt). La cadenza impostata per l’esportazione video non misura le prestazioni dell’app.
