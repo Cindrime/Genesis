@@ -26,7 +26,7 @@ assert not any(privacy[k] for k in ('NSPrivacyTracking', 'NSPrivacyTrackingDomai
                                     'NSPrivacyCollectedDataTypes'))
 assert not (app / 'PlugIns').exists(), 'unexpected embedded extension or test'
 binary = (app / info['CFBundleExecutable']).read_bytes()
-for marker in [b'--genesis-check', b'--after-restart', b'--performance', b'SimulatorCheck', b'--chapter-11', b'TissueCheck']:
+for marker in [b'--genesis-check', b'--native-control', b'--after-restart', b'--performance', b'SimulatorCheck', b'--chapter-11', b'TissueCheck']:
     assert marker not in binary, marker
 print('Verified', app, 'version', info['CFBundleShortVersionString'], 'build', info['CFBundleVersion'],
       'landscape, icon, shaders, privacy manifest, no simulator harness markers')

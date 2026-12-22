@@ -57,7 +57,7 @@ signal.pause()' "$6" ;;
 esac
 BASH
 chmod +x bin/*
-unset GENESIS_PART GENESIS_REFERENCE GENESIS_METAL_CHECK GENESIS_RUNTIME
+unset GENESIS_CONTROLS GENESIS_PART GENESIS_REFERENCE GENESIS_METAL_CHECK GENESIS_RUNTIME
 for SCENARIO in ok fault missing single early late; do
   export SCENARIO
   mkdir "$SCENARIO"
@@ -69,6 +69,7 @@ for SCENARIO in ok fault missing single early late; do
     if [[ "$SCENARIO" == early || "$SCENARIO" == late ]]; then
       export GENESIS_REFERENCE=1 GENESIS_PART="$SCENARIO"
     fi
+    if [[ "$SCENARIO" == early ]]; then export GENESIS_RUNTIME=18.5; fi
     status=0
     bash Tools/simulator.sh "$mode" >log 2>&1 || status=$?
     [[ "$(grep -c ^build calls)" == 1 && "$(grep -c ^delete calls)" == 1 ]]

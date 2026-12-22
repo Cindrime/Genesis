@@ -5,7 +5,19 @@ struct GenesisApp: App {
   #if DEBUG && targetEnvironment(simulator)
     init() { LaunchTrace.probe() }
   #endif
-  var body: some Scene { WindowGroup { Console() } }
+  var body: some Scene {
+    WindowGroup {
+      #if DEBUG && targetEnvironment(simulator)
+        if let control = NativeControl.selected {
+          NativeControl(mode: control).ignoresSafeArea()
+        } else {
+          Console()
+        }
+      #else
+        Console()
+      #endif
+    }
+  }
 }
 
 extension Color {

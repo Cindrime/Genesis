@@ -8,7 +8,13 @@ runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys
 allR=[r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and "iOS-" in r["identifier"] and int(r["version"].split(".")[0])>=18]
 order=sorted(allR,key=lambda r:tuple(map(int,r["version"].split("."))))
 print("Installed iOS runtimes:",[r["version"] for r in order],file=sys.stderr)
-print(order[0 if sys.argv[1]=="earliest" else -1]["identifier"])' "${GENESIS_RUNTIME:-latest}")
+requested=sys.argv[1]
+if requested in ("earliest","latest"):
+    print(order[0 if requested=="earliest" else -1]["identifier"])
+else:
+    exact=next((r for r in order if r["version"]==requested),None)
+    if not exact: sys.exit("Unavailable iOS runtime "+requested)
+    print(exact["identifier"])' "${GENESIS_RUNTIME:-latest}")
 echo "Using $runtime"
 phone=$(xcrun simctl create GenesisQA com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max "$runtime")
 finish_simulation() {
@@ -51,6 +57,9 @@ if [[ "${GENESIS_METAL_CHECK:-0}" == 1 ]]; then
     echo "Metal probe unsuccessful. Proceeding to the ordinary app."
   fi
   cat DerivedData/metal-check.txt
+fi
+if [[ "${GENESIS_CONTROLS:-0}" == 1 ]]; then
+  bash Tools/Release/controls.sh "$phone"
 fi
 app=it.cindrime.genesis
 # Every run is scoped to the freshly created GenesisQA device above.

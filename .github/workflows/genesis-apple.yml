@@ -125,12 +125,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: macos-latest
-            runtime: latest
-          - runner: macos-15-intel
-            runtime: earliest
+        include: ${{ fromJSON(contains(github.event.head_commit.message, '[controls]') && '[{"runner":"macos-15-intel","runtime":"18.5"},{"runner":"macos-15-intel","runtime":"18.6"}]' || '[{"runner":"macos-latest","runtime":"latest"},{"runner":"macos-15-intel","runtime":"earliest"}]') }}
     env:
+      GENESIS_CONTROLS: ${{ contains(github.event.head_commit.message, '[controls]') && '1' || '0' }}
       GENESIS_METAL_CHECK: "1"
       GENESIS_RUNTIME: ${{ matrix.runtime }}
     if: contains(github.event.head_commit.message, '[native-check]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
@@ -149,6 +146,7 @@ jobs:
         with:
           name: Genesis-Native-${{ matrix.runtime }}
           path: |
+            DerivedData/NativeControls/**
             DerivedData/ios-runtime.txt
             DerivedData/metal-check.txt
             DerivedData/Run-*/**
