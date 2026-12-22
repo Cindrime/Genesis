@@ -68,6 +68,18 @@ struct Console: View {
       if mountOcean {
         #if GENESIS_REFERENCE && targetEnvironment(simulator)
           ReferenceView(game: game).ignoresSafeArea().allowsHitTesting(false)
+        #elseif DEBUG && targetEnvironment(simulator)
+          if ProcessInfo.processInfo.arguments.contains("--compact-scene") {
+            // Reduce fill cost on software-backed simulators. The aspect,
+            // shader library, scene detail and native SwiftUI overlay stay intact.
+            GeometryReader { pane in
+              OceanView(game: game)
+                .frame(width: pane.size.width / 3, height: pane.size.height / 3)
+                .scaleEffect(3, anchor: .topLeading)
+            }.ignoresSafeArea().allowsHitTesting(false)
+          } else {
+            OceanView(game: game).ignoresSafeArea().allowsHitTesting(false)
+          }
         #else
           OceanView(game: game).ignoresSafeArea().allowsHitTesting(false)
         #endif

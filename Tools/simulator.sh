@@ -138,7 +138,12 @@ PY
 fi
 if [[ "${1:-}" =~ ^--chapter-[0-9][0-9]$ ]]; then
   docs="$container/Documents"
-  launch=$(xcrun simctl launch "$phone" "$app" --genesis-check "$1")
+  args=(--genesis-check "$1")
+  if [[ "${GENESIS_COMPACT:-0}" == 1 ]]; then
+    echo "Compact RealityKit scene in the full-resolution SwiftUI interface"
+    args+=(--compact-scene)
+  fi
+  launch=$(xcrun simctl launch "$phone" "$app" "${args[@]}")
   echo "$launch"
   echo "${launch##* }" > DerivedData/Checks/launch.pid
   for ((n=0;n<150;n++)); do

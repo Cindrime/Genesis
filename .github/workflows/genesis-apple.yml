@@ -177,6 +177,36 @@ jobs:
           retention-days: 1
           if-no-files-found: warn
 
+  compact:
+    if: contains(github.event.head_commit.message, '[compact]') && github.repository == 'Cindrime/Genesis' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[chapter]') && '["awakening"]' || contains(github.event.head_commit.message, '[early]') && '["early"]' || contains(github.event.head_commit.message, '[late]') && '["late"]' || '["early","late","awakening"]') }}
+    env:
+      GENESIS_COMPACT: "1"
+      GENESIS_RUNTIME: "18.6"
+      GENESIS_PART: ${{ matrix.part }}
+    runs-on: macos-15-intel
+    timeout-minutes: 72
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - timeout-minutes: 60
+        run: bash Tools/simulator.sh ${{ matrix.part == 'awakening' && '--chapter-20' || '--suite' }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        timeout-minutes: 10
+        with:
+          name: Genesis-Compact-${{ matrix.part }}
+          compression-level: 0
+          path: |
+            DerivedData/Run-*/**
+            DerivedData/Checks/**
+          retention-days: 1
+          if-no-files-found: warn
+
   reference-tour:
     strategy:
       fail-fast: false

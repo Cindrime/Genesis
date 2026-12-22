@@ -28,6 +28,7 @@ case "$2" in
     docs="$("$0" simctl get_app_container)/Documents"
     mkdir -p "$docs"
     echo "fixture" > "$docs/launch-trace.txt"
+    if [[ "$SCENARIO" == native ]]; then [[ "$7" == --compact-scene ]]; fi
     name="test${6##*-}"
     if [[ "$name" == test20 ]]; then name=strike20; fi
     if [[ "$SCENARIO" == missing ]]; then
@@ -57,7 +58,7 @@ signal.pause()' "$6" ;;
 esac
 BASH
 chmod +x bin/*
-unset GENESIS_CONTROLS GENESIS_PART GENESIS_REFERENCE GENESIS_METAL_CHECK GENESIS_RUNTIME
+unset GENESIS_COMPACT GENESIS_CONTROLS GENESIS_PART GENESIS_REFERENCE GENESIS_METAL_CHECK GENESIS_RUNTIME
 ! echo '{"runtimes":[]}' | python3 Tools/Release/runtime.py >runtime.txt 2>&1
 grep -q 'No installed' runtime.txt
 ! xcrun simctl list runtimes -j | GENESIS_RUNTIME=19.0 python3 Tools/Release/runtime.py >runtime.txt 2>&1
@@ -81,7 +82,7 @@ for SCENARIO in ok fault missing single early late native; do
     if [[ "$SCENARIO" == early || "$SCENARIO" == late ]]; then
       export GENESIS_REFERENCE=1 GENESIS_PART="$SCENARIO"
     fi
-    if [[ "$SCENARIO" == native ]]; then export GENESIS_PART=late; fi
+    if [[ "$SCENARIO" == native ]]; then export GENESIS_PART=late GENESIS_COMPACT=1; fi
     if [[ "$SCENARIO" == early ]]; then export GENESIS_RUNTIME=18.5; fi
     status=0
     bash Tools/simulator.sh "$mode" >log 2>&1 || status=$?
