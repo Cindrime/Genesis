@@ -112,13 +112,18 @@ struct ShoreActions: View {
 }
 
 struct ShoreArrival: View {
-  @State private var visible = true
+  let elapsed: Float
   var body: some View {
+    // Stay in sync with the emerging camera even if the app is paused
+    // or a new set of shoreline materials takes longer to become visible.
+    let t = min(1, max(0, Double(elapsed - 0.28) / 0.92))
+    let fade = 1 - t * t * (3 - 2 * t)
     LinearGradient(
-      colors: [Color.orange.opacity(0.6), .cyan.opacity(0.28)],
+      colors: [Color(red: 0.99, green: 0.56, blue: 0.32),
+               Color(red: 0.98, green: 0.86, blue: 0.62),
+               Color(red: 0.13, green: 0.69, blue: 0.76)],
       startPoint: .top, endPoint: .bottom
     )
-    .ignoresSafeArea().allowsHitTesting(false).opacity(visible ? 1 : 0)
-    .onAppear { withAnimation(.easeOut(duration: 1.25)) { visible = false } }
+    .ignoresSafeArea().allowsHitTesting(false).opacity(fade * 0.91)
   }
 }

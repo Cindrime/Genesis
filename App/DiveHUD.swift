@@ -128,7 +128,7 @@ struct DiveHUD: View {
             .blur(radius: 17).ignoresSafeArea().allowsHitTesting(false)
         }
       }
-      .background { if let shore = w.shore, shore.elapsed < 1.5 { ShoreArrival() } }
+      .background { if let shore = w.shore, shore.elapsed < 1.5 { ShoreArrival(elapsed: shore.elapsed) } }
       .onAppear { if !held.active { held = HeldControls() } }
       .onDisappear {
         if game.screen == .swim { retireControls() }

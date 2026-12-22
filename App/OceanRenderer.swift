@@ -194,6 +194,9 @@ final class OceanRenderer {
   var frame = 0
   var focus = V3.zero
   var zoom: Float = 4
+  // Draw the body before the transparent chrysalis and shock ring. Delay
+  // depth writes until all members have contributed to the same image.
+  private let moltGroup = ModelSortGroup(depthPass: .postPass)
   let wave = ModelEntity()
   let shock = ModelEntity()
   let habitat = Entity()
@@ -258,6 +261,8 @@ final class OceanRenderer {
     shell = try sculpture(Seascape.cocoon(), "chrysalis", "openCyst", [0.2, 1.0, 0.83, 0])
     shell.isEnabled = false
     root.addChild(shell)
+    shell.components.set(ModelSortGroupComponent(group: moltGroup, order: 1))
+    wave.components.set(ModelSortGroupComponent(group: moltGroup, order: 2))
     threat = ModelEntity(
       mesh: .generatePlane(width: 2.5, depth: 2.5),
       materials: [try paint("strikeBoundary", [1, 0.20, 0.05, 1])])
@@ -485,6 +490,13 @@ final class OceanRenderer {
         skin.surface.budding = world.landBuds(in: skin.surface.parts)
       }
       let node = skin.model
+      if i == 0 && (rebuild || lastScreen != mode || node.components[ModelSortGroupComponent.self] != nil && !changing) {
+        if changing {
+          node.components.set(ModelSortGroupComponent(group: moltGroup, order: 0))
+        } else {
+          node.components.remove(ModelSortGroupComponent.self)
+        }
+      }
       if !node.isEnabled { node.isEnabled = true }
       let elevation = world.bodyY(i, at: time)
       node.position = [a.pos.x, elevation, a.pos.y]
@@ -523,7 +535,15 @@ final class OceanRenderer {
             height: elevation, yaw: yaw, growth: i == 0 ? world.landGrowth : 1,
             ground: Shore.ground(at:))
         }
-        skin.update(pose, time + Float(i), batch)
+        // A single direct write for a changing hero keeps the pose and
+        // its growth attributes together when the topology is replaced.
+        if i == 0 && (changing || rebuild || lastScreen == .molt) {
+          let direct = PoseBatch(nil)
+          skin.update(pose, time, direct)
+          direct.finish()
+        } else {
+          skin.update(pose, time + Float(i), batch)
+        }
       }
     }
     try regalia.draw(self, world, mode: mode)
