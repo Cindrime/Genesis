@@ -1,0 +1,7 @@
+egg21 tick=5868 chapter=9 pearls=11 pools=[] moisture=22.0 guard=0.0
+log21 tick=5868 chapter=9 pearls=11 pools=[] moisture=22.0 guard=0.0
+market21 tick=5868 chapter=9 pearls=9 pools=[] moisture=22.0 guard=0.0
+guard21 tick=6034 chapter=9 pearls=9 pools=[] moisture=20.800018 guard=1.0166664
+south21 tick=6377 chapter=9 pearls=9 pools=[2] moisture=20.41669 guard=0.0
+victory21 tick=6756 chapter=10 pearls=10 pools=[2, 3] moisture=0.0 guard=0.0
+dye21 tick=6756 chapter=10 pearls=10 pools=[2, 3] moisture=0.0 guard=0.0

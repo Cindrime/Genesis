@@ -6,6 +6,7 @@
 - Finale terrestre con umidità, due rotte, difesa, colonie curative, diario di vittoria ed esplorazione libera.
 - Introdotti lo scambio gratuito di perle, tre pigmenti da conquistare, record locale e anteprima nel negozio. Nessun nuovo prodotto a pagamento.
 - Corretto il calcolo del metabolismo nelle colonie. Aggiunti test sulle spese, sull’eredità e sul salvataggio, confronto economico e controlli Apple dedicati.
+- Raccolti [sette stati del finale e il primo diario](Media/Exodus/README.md). Corretta l’indicazione del luogo sulla riva e il singolare del saldo. Il materiale di impatto conserva il pigmento al centro della membrana. Il controllo visivo rifiuta fotogrammi identici.
 
 ## 2.0.0 candidata · riscontri dei capitoli
 

@@ -3,7 +3,7 @@
 ## Esodo · 2.1 in verifica
 
 1. Implementati percorso di dieci tappe, otto prove, due rotte di crescita marina, scambi in perle, colonie e trofei. [Risultati dei tre profili economici](Docs/Exodus/README.md).
-2. Confrontare i sette stati di `--chapter-21` con i controlli accessibili. Verificare su giocatori la comprensione della prima mutazione, della risalita e del ritorno al nido. Confrontare il tutorial con e senza le tre dosi iniziali prima di valutare qualsiasi prezzo.
+2. Sette stati di [Esodo](Media/Exodus/README.md) verificati nel simulatore. Aumentare il contrasto fra uovo e appendici e misurare la riconoscibilità del carico in movimento. Verificare su giocatori la comprensione della prima mutazione, della risalita e del ritorno al nido. Confrontare il tutorial con e senza le tre dosi iniziali prima di valutare qualsiasi prezzo.
 3. Provare una camera posteriore sulla riva dove la profondità è già leggibile. In mare mantenere la vista inclinata fino a una prova separata di inseguimento verticale e leggibilità degli attacchi. Nessuna modifica alla tecnologia degli asset.
 
 Dal ciclo 1.1 il collaudo fisico è rinviato. Per ogni tappa registrare test Swift, build, prove sul simulatore e difetti aperti. Le versioni indicano obiettivi di sviluppo. Per gli esiti consultare [il registro](PROGRESS.md).

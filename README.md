@@ -6,6 +6,8 @@ Fonda due colonie sotto le lune. Apri **Pausa › Missioni** per leggere la tapp
 
 [Schermate 2.1 dal simulatore iPhone](Media/Exodus/README.md) · [Missioni](Media/Exodus/Missioni.jpg) · [Tentacoli](Media/Exodus/Organi.jpg) · [Shop e minigiochi](Media/Exodus/Vivaio.jpg)
 
+[![Difesa della prima colonia](Media/Exodus/guard21.jpg)](Media/Exodus/README.md)
+
 ## Filmati della precedente 2.0
 
 Queste registrazioni precedono la campagna Esodo e il nuovo Vivaio.

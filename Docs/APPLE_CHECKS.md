@@ -10,6 +10,10 @@ Le versioni nel ramo di sviluppo indicano il contenuto della build. L’esito de
 - [Percorso touch Release 325d4f0](https://github.com/Cindrime/Genesis/actions/runs/52505282292/job/162437210062) su iOS 18.6 in modalità compatta. Test XCUITest superato, compresi diario, accesso al Vivaio, foto, ripresa e laboratorio. Bundle 2.1.0 build 21 verificato e copie del salvataggio identiche al tick 1165. Il controllo grafico successivo è fallito. 02-Swim e 08-Coast registrano 43 pixel di luce turchese e 82 di tessuto contro una soglia di 750 per ciascun conteggio. Le due catture originali hanno lo stesso SHA-256. La [cattura](../Media/Exodus/Impatto.jpg) mostra la creatura in rosso durante il colpo. Con il segnale di impatto a −1 il materiale sostituiva interamente il colore.
 - In 6a9c795 il bordo della membrana segnala l’impatto insieme al nucleo e alle appendici, lasciando leggibile la pigmentazione principale. Il test esige due immagini distinte con un’attesa limitata. Restano le soglie originali. Due nuovi campioni Metal verificano membrana e nucleo a parità di impulso.
 
+### Dalla raccolta all’eredità
+
+[Sette controlli su sette in 82e0102](https://github.com/Cindrime/Genesis/actions/runs/52506079947/job/162439946587). Xcode ha compilato l’app Debug per iPhone 14 Pro Max simulato su iOS 18.6 con GENESIS_COMPACT. [Immagini](../Media/Exodus/README.md) e [stati](../Media/Exodus/checkpoints.txt) confermano le due rotte, il saldo dopo una dose, il presidio e la vittoria salvata, poi il pigmento nel menu. La prova inizia da Pilot.sample e avanza fra tappe predisposte. Non misura né una partita umana né una sessione continua. In 932ff18 sono state corrette la dicitura della zona nel diario e la profondità mostrata nel menu sulla terraferma. Le immagini restano quelle acquisite prima della correzione.
+
 ## Registro dei tentativi precedenti
 
 | Build | Riferimento | Risultato osservato |
