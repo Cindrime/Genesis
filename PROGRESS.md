@@ -2,13 +2,13 @@
 
 ## Esodo · 2.1.0 in sviluppo, build 21
 
-**Ultimo intervento.** Introdotti dieci obiettivi e otto prove biologiche, finale giocabile, pigmenti da conquistare, perle nel Vivaio e confronto di 108 campagne. [Guida e risultati](Docs/Exodus/README.md). Codice nel ramo feature/living-abyss. Nessun merge, acquisto o rilascio.
+**Ultimo intervento.** [Esodo](Docs/Exodus/README.md) introduce dieci tappe, otto prove, due colonie, perle, tre pigmenti e record locale. Raccolte le [schermate native](Media/Exodus/README.md) e corretti il colore della membrana all’impatto, il controllo dei duplicati, la località del diario e il saldo singolare. Codice in 932ff18 sul ramo feature/living-abyss. Nessun merge, acquisto o rilascio.
 
-**Verifiche.** 297 test Debug e 291 Release superati su Linux. Le forme miste hanno subito cinque sconfitte di gioco in 36 tentativi. I due profili restanti hanno completato 72 campagne. [Stato delle prove](TEST_RESULTS.md).
+**Verifiche.** [Registro Apple](Docs/APPLE_CHECKS.md). Compilazioni Xcode 16.4 per iPhoneOS Release senza firma e simulatore Debug superate su 932ff18. Sulla stessa revisione, 297 test Debug nel simulatore e 297 Debug più 291 Release su Linux e macOS senza errori. Sette tappe del finale verificate in 82e0102. Percorso touch Release e 32 campioni Metal superati su 6a9c795. Prove 3D del simulatore a risoluzione ridotta. Gli scatti precedono le modifiche testuali finali.
 
-**Ultimo controllo esteso.** [Analisi delle 36 risalite](Docs/Exodus/Regression/README.md) e confronto della strategia di caccia.
+**Bilanciamento.** [103 vittorie su 108 tentativi](TEST_RESULTS.md) del pilota. Le cinque morti sono avvenute con la forma mista. [Confronto delle 36 risalite](Docs/Exodus/Regression/README.md). Lo scenario di spesa dimostra un vantaggio iniziale delle colture. Nessuna decisione su prezzi reali.
 
-**Prossimo compito.** Verificare ingresso nel diario, acquisto gratuito, leggibilità delle due schiuse e anteprima di Alba nelle immagini native. Misurare il tempo di scoperta delle prove con giocatori prima di cambiare l’economia. Resta aperto il collaudo del rendering a piena risoluzione. Il telefono è rinviato. La 2.0 e i filmati sotto sono documentazione storica.
+**Prossimi compiti.** Distinguere l’uovo dal carapace e dalle pinne. Riprendere un impatto dopo la correzione e ricontrollare le diciture sullo schermo. Misurare su giocatori la comprensione delle prove, il tempo di scoperta dei titani, la difficoltà del trasporto e l’effetto dell’accelerazione. Restano aperti il collaudo a piena risoluzione e la prova su telefono rinviata. I filmati della 2.0 sotto sono storici.
 
 ## Ultimo riscontro · 2.0.0 candidata, build 20
 

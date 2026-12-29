@@ -47,3 +47,11 @@ Anche a saldo zero si possono giocare Eco o Corrente. Due perle permettono di ot
 ## Come leggere la prova del primo nuoto
 
 Le tre schermate arrivano dal [percorso touch Release di 325d4f0](https://github.com/Cindrime/Genesis/actions/runs/52505282292/job/162437210062). I gesti di XCUITest e la riapertura del salvataggio sono riusciti. Il job ha segnalato una perdita di luce durante un [impatto in mare](Impatto.jpg). Al centro la creatura è rossa. La modifica successiva al materiale in 6a9c795 conserva il pigmento sulla membrana e applica il rosso ai bordi, al nucleo e alle appendici. Questa serie precede la modifica.
+
+### Nuovo controllo dopo la correzione
+
+[Nuoto](Nuoto.jpg) · [Dopo il rilascio del joystick](Inerzia.jpg) · [Misure di luminosità](light.txt) · [Campioni Metal](mantle.txt)
+
+![Il primo nuoto nella Culla](Nuoto.jpg)
+
+Il [percorso touch di 6a9c795](https://github.com/Cindrime/Genesis/actions/runs/52510594136/job/162455093922) ha superato i controlli. I due scatti mostrano posizioni diverse dei semi e della coda. Non mostrano un nuovo colpo. L'impulso di danno è stato verificato separatamente eseguendo su Metal la stessa funzione di colore del gioco con parametri noti. La membrana vista frontalmente ha conservato il colore di base e il nucleo è diventato rosso.
