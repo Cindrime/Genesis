@@ -6,6 +6,8 @@
 
 **Verifiche.** 297 test Debug e 291 Release superati su Linux. Le forme miste hanno subito cinque sconfitte di gioco in 36 tentativi. I due profili restanti hanno completato 72 campagne. [Stato delle prove](TEST_RESULTS.md).
 
+**Ultimo controllo esteso.** [Analisi delle 36 risalite](Docs/Exodus/Regression/README.md) e confronto della strategia di caccia.
+
 **Prossimo compito.** Verificare ingresso nel diario, acquisto gratuito, leggibilità delle due schiuse e anteprima di Alba nelle immagini native. Misurare il tempo di scoperta delle prove con giocatori prima di cambiare l’economia. Resta aperto il collaudo del rendering a piena risoluzione. Il telefono è rinviato. La 2.0 e i filmati sotto sono documentazione storica.
 
 ## Ultimo riscontro · 2.0.0 candidata, build 20

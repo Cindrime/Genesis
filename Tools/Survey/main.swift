@@ -8,6 +8,8 @@ let builds: [[Gene]] = [
   [.fin, .veil, .antenna, .tendril, .fin, .veil, .tendril, .antenna, .volt],
 ]
 let runs = Int(CommandLine.arguments.dropFirst().first ?? "12") ?? 12
+// Only constrain the driver's decisions. The new simulation still runs normally.
+let classic = CommandLine.arguments.contains("--classic-policy")
 let endless = CommandLine.arguments.contains("--endless")
 let full = endless || CommandLine.arguments.contains("--return")
 print(
@@ -19,7 +21,8 @@ for (index, build) in builds.enumerated() {
     for tick in 0..<14400 {
       let me = w.player
       var goal = w.food.min { ($0 - me.pos).length < ($1 - me.pos).length }!
-      if w.kills < w.requiredKills && me.energy >= 10,
+      let hunt = classic ? (me.dna.total >= 8 ? 5 : me.dna.total >= 4 ? 2 : 0) : w.requiredKills
+      if w.kills < hunt && me.energy >= 10,
         let prey = w.animals.dropFirst().filter({ $0.hp > 0 && $0.rank < me.rank }).min(by: {
           ($0.pos - me.pos).length < ($1.pos - me.pos).length
         })
@@ -31,7 +34,9 @@ for (index, build) in builds.enumerated() {
       }
       _ = w.step(
         Input(move: (goal - me.pos).unit, attack: active, dash: w.threats && me.energy > 45))
-      _ = w.evolve(build[me.dna.total], fins: index == 2 ? .sail : .jet)
+      if w.kills >= hunt {
+        _ = w.evolve(build[me.dna.total], fins: index == 2 ? .sail : .jet)
+      }
       if tick % 600 == 0 {
         let snapshot = try Archive.pack(w)
         guard let resumed = Archive.restore(snapshot), try Archive.pack(resumed) == snapshot else {
