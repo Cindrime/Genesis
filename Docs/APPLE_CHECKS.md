@@ -1,8 +1,16 @@
-# Controlli Apple di Awakening
+# Controlli Apple di Genesis
 
 Le versioni nel ramo di sviluppo indicano il contenuto della build. L’esito del simulatore e della compilazione iPhoneOS va letto separatamente. La convalida su iPhone fisico è rinviata.
 
-## Registro dei tentativi
+## Esodo · 2.1, build 21
+
+- [Simulazione iOS su 325d4f0](https://github.com/Cindrime/Genesis/actions/runs/52505282292/job/162437209950) con Xcode 16.4 sul simulatore iPhone 14 Pro Max. Il log riporta 296 test superati e zero errori. Sette test di Esodo coprono portata, contrattacco, mimetismo, progressione esplorativa, limiti di spesa, dati non validi, possibilità di riprovare il trasporto e vittoria con due pozze. SwiftPM carica Core senza avviare RealityKit. Il test aggiuntivo della collezione è successivo a questa revisione.
+- La verifica indipendente iPhoneOS e Debug generico non è partita su [325d4f0](https://github.com/Cindrime/Genesis/actions/runs/52505282292/job/162437209466) e [82e0102](https://github.com/Cindrime/Genesis/actions/runs/52506079947/job/162439946147). GitHub ha annullato entrambi i job senza assegnare un Mac. Nessuna compilazione per telefono confermata dalla 2.1.
+
+- [Percorso touch Release 325d4f0](https://github.com/Cindrime/Genesis/actions/runs/52505282292/job/162437210062) su iOS 18.6 in modalità compatta. Test XCUITest superato, compresi diario, accesso al Vivaio, foto, ripresa e laboratorio. Bundle 2.1.0 build 21 verificato e copie del salvataggio identiche al tick 1165. Il controllo grafico successivo è fallito. 02-Swim e 08-Coast registrano 43 pixel di luce turchese e 82 di tessuto contro una soglia di 750 per ciascun conteggio. Le due catture originali hanno lo stesso SHA-256. La [cattura](../Media/Exodus/Impatto.jpg) mostra la creatura in rosso durante il colpo. Con il segnale di impatto a −1 il materiale sostituiva interamente il colore.
+- In 6a9c795 il bordo della membrana segnala l’impatto insieme al nucleo e alle appendici, lasciando leggibile la pigmentazione principale. Il test esige due immagini distinte con un’attesa limitata. Restano le soglie originali. Due nuovi campioni Metal verificano membrana e nucleo a parità di impulso.
+
+## Registro dei tentativi precedenti
 
 | Build | Riferimento | Risultato osservato |
 |---|---|---|

@@ -4,6 +4,8 @@
 
 Fonda due colonie sotto le lune. Apri **Pausa › Missioni** per leggere la tappa, seguire una prova e scambiare perle con biomassa. [Le dieci missioni e le otto prove](Docs/Exodus/README.md) · [108 partite simulate](Docs/Exodus/README.md#verifica-riproducibile) · [Stato delle verifiche](TEST_RESULTS.md).
 
+[Schermate 2.1 dal simulatore iPhone](Media/Exodus/README.md) · [Missioni](Media/Exodus/Missioni.jpg) · [Tentacoli](Media/Exodus/Organi.jpg) · [Shop e minigiochi](Media/Exodus/Vivaio.jpg)
+
 ## Filmati della precedente 2.0
 
 Queste registrazioni precedono la campagna Esodo e il nuovo Vivaio.
