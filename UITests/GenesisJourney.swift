@@ -11,11 +11,24 @@ final class GenesisJourney: XCTestCase {
         XCTAssertTrue(control.waitForExistence(timeout: 40), "Missing control: \(name)")
         return control
       }
-      func capture(_ name: String) {
-        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+      @discardableResult
+      func capture(_ name: String, after prior: Data? = nil) -> Data {
+        var frame = XCUIScreen.main.screenshot()
+        if let prior {
+          // A slow simulator may hand back the exact same compositor frame.
+          // Wait for a change, never select frames on the basis of colour.
+          for _ in 0..<12 {
+            if frame.pngRepresentation != prior { break }
+            Thread.sleep(forTimeInterval: 0.25)
+            frame = XCUIScreen.main.screenshot()
+          }
+          XCTAssertTrue(frame.pngRepresentation != prior, "Stale capture: " + name)
+        }
+        let shot = XCTAttachment(screenshot: frame)
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
+        return frame.pngRepresentation
       }
 
       app.launch()
@@ -37,9 +50,9 @@ final class GenesisJourney: XCTestCase {
       let center = stick.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
       let north = stick.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
       center.press(forDuration: 0.1, thenDragTo: north, withVelocity: .fast, thenHoldForDuration: 1.4)
-      capture("02-Swim")
+      let swim = capture("02-Swim")
       Thread.sleep(forTimeInterval: 0.65)
-      capture("08-Coast")
+      capture("08-Coast", after: swim)
       pause.tap()
       _ = button("Riprendi")
       XCUIDevice.shared.orientation = .landscapeRight

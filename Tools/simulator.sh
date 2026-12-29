@@ -331,6 +331,6 @@ for chapter in "${chapters[@]}"; do
 done
 : > "$runPath"
 if [[ "${GENESIS_METAL_CHECK:-0}" == 1 ]]; then
-  grep -q '^Verified 30 Metal samples$' DerivedData/metal-check.txt || result=1
+  grep -q '^Verified 32 Metal samples$' DerivedData/metal-check.txt || result=1
 fi
 exit "$result"

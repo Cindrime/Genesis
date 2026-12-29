@@ -39,6 +39,8 @@ func run() throws {
   sample("depth", height: -4)
   sample("lung", organ: 21, bio: -10)
   sample("inhaled", organ: 21, bio: -11)
+  sample("impact-membrane", flash: -1)
+  sample("impact-core", organ: 1, flash: -1)
   for organ in Array(1...12) + Array(22...25) {
     sample("tissue-\(organ)", organ: organ)
   }
@@ -80,6 +82,7 @@ func run() throws {
   try check(pixels[7].y > pixels[7].x && pixels[8].x > pixels[8].y, "toxin and fever")
   try check(pixels[9].x > pixels[9].y && pixels[10].w > 0.99, "trauma and molt")
   try check(pixels[11].y < base.y && pixels[13].x > pixels[12].x, "depth and lungs")
+  try check(pixels[14] == base && pixels[15].x > 3 * pixels[15].y, "identity under attack")
   report("Verified \(count) Metal samples")
 }
 

@@ -41,3 +41,6 @@ PY
 # An accessible button cannot prove that the animated creature was rendered.
 xcrun swiftc -O Tools/ColdLaunch/Region.swift -o "$work/region"
 python3 Tools/ColdLaunch/check.py "$out" "$work/region" | tee "$out/light.txt"
+# Check the impact colours even if no attacker reached the player in this dive.
+bash Tools/Release/metal-simulator.sh "$phone" | tee "$out/mantle.txt"
+grep -q '^Verified 32 Metal samples$' "$out/mantle.txt"

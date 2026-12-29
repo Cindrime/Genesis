@@ -103,7 +103,11 @@ static inline half4 mantleSample(float4 ink, float2 uv, float2 pulse, float3 nor
     float release = ink.w > 1.5 ? 1.0-smoothstep(0.9,1.0,growth) : 0.0;
     float flash = ink.w > 1.5 ? 0.21 * sin(M_PI_F * growth) : max(0.,ink.w);
     glow += flash*float3(0.38,0.72,1.);
-    glow = mix(glow,float3(1.,0.21,0.14),saturate(-ink.w));
+    // Keep species and earned pigments visible through a hit. Only the rim,
+    // the core and the appendages flare. A full wash hid the player in a pack.
+    float impact = saturate(-ink.w);
+    if (organ == 0) impact *= smoothstep(0.24, 0.62, rim);
+    glow = mix(glow, float3(1.,0.21,0.14), impact);
     // A physiological signal -s or 1+s (if V is mirrored) decodes to s.
     // The mantle carries two mutually exclusive fields. The meal shines
     // through the ventral tract and an old scar takes precedence on its rim.
