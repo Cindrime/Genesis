@@ -1,10 +1,16 @@
 # Il Vivaio
 
+## Perle e trofei · 2.1
+
+Le [missioni e prove degli organi](Exodus/README.md) offrono fino a 18 perle per vita. Due perle danno una dose a resa base, indipendente dalle colture e dall’attesa di Eco e Corrente. La conferma mostra i benefici e il saldo residuo. Se il salvataggio fallisce, non viene applicata la spesa. Non esiste un prodotto per acquistare perle. In Menu › Shop › Trofei puoi provare tre tinte ottenibili solo giocando. Aurora resta una livrea opzionale separata. Il catalogo è di prova e le vendite reali sono disattivate.
+
+## Prove precedenti · 2.0
+
 [Tre colture](../Media/Vivaio/README.md) · [Prima e dopo la cura](../Media/Vivaio/Recupero/README.md) · [Corrente gratuita e Aurora](../Media/Vivaio/Corrente/README.md)
 
 ## Come giocare
 
-Apri Pausa, poi Biomasse nella prima pagina del diario. Scegli un campione. Puoi scegliere liberamente tra due prove. In Eco osserva cinque simboli, nascondili e ricostruisci la sequenza. In Corrente accendi le sei cellule entro otto tocchi. Ogni tocco inverte la cellula e le vicine ortogonali. Non c’è un cronometro. Puoi uscire o riprovare senza perdere risorse. Premi Assimila per incassare e nuota per 25 secondi di simulazione prima della prossima prova. Cambiare campione o riaprire l’app conserva l’intervallo.
+Apri Pausa › Missioni › Vivaio. Scegli un campione. Puoi scegliere liberamente tra due prove. In Eco osserva cinque simboli, nascondili e ricostruisci la sequenza. In Corrente accendi le sei cellule entro otto tocchi. Ogni tocco inverte la cellula e le vicine ortogonali. Non c’è un cronometro. Puoi uscire o riprovare senza perdere risorse. Premi Assimila per incassare e nuota per 25 secondi di simulazione prima della prossima prova. Cambiare campione o riaprire l’app conserva l’intervallo.
 
 | Campione | Vittoria gratuita | Vittoria con la sua coltura | Effetto in entrambe le modalità |
 |---|---:|---:|---|
@@ -18,7 +24,7 @@ Il negozio è accessibile anche dal menu. Ogni coltura acquistata dà una dose m
 
 ## Decisioni economiche
 
-L’acquisto permanente limita il costo per giocatore. La soluzione evita valute intermedie, vendita di tentativi, pubblicità, casualità a pagamento e incentivi legati alla sconfitta. I prezzi 1,99 per coltura e 0,99 per Aurora sono dati fittizi del test italiano. Solo StoreKit può mostrare un prezzo effettivo. Non sono stati stabiliti prezzi di vendita.
+L’acquisto permanente limita il costo per giocatore. La soluzione evita la vendita di valute intermedie, vendita di tentativi, pubblicità, casualità a pagamento e incentivi legati alla sconfitta. I prezzi 1,99 per coltura e 0,99 per Aurora sono dati fittizi del test italiano. Solo StoreKit può mostrare un prezzo effettivo. Non sono stati stabiliti prezzi di vendita.
 
 Con i prezzi evolutivi della 2.0 e nove gradi prefissati, una partita alimentata solo da Ambra richiede 27 prove vinte gratis o 18 con la coltura, escludendo la dose iniziale. Il limite inferiore di nuoto fra prove è rispettivamente 650 e 425 secondi. Il test esclude ricerca delle prede, tempo delle prove e bottino. Ripetere il confronto dopo ogni revisione dell’economia.
 

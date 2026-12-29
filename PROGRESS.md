@@ -1,5 +1,13 @@
 # Stato di ripresa · Genesis
 
+## Esodo · 2.1.0 in sviluppo, build 21
+
+**Ultimo intervento.** Introdotti dieci obiettivi e otto prove biologiche, finale giocabile, pigmenti da conquistare, perle nel Vivaio e confronto di 108 campagne. [Guida e risultati](Docs/Exodus/README.md). Codice nel ramo feature/living-abyss. Nessun merge, acquisto o rilascio.
+
+**Verifiche.** 297 test Debug e 291 Release superati su Linux. Le forme miste hanno subito cinque sconfitte di gioco in 36 tentativi. I due profili restanti hanno completato 72 campagne. [Stato delle prove](TEST_RESULTS.md).
+
+**Prossimo compito.** Verificare ingresso nel diario, acquisto gratuito, leggibilità delle due schiuse e anteprima di Alba nelle immagini native. Misurare il tempo di scoperta delle prove con giocatori prima di cambiare l’economia. Resta aperto il collaudo del rendering a piena risoluzione. Il telefono è rinviato. La 2.0 e i filmati sotto sono documentazione storica.
+
 ## Ultimo riscontro · 2.0.0 candidata, build 20
 
 **Completato.** Raccolti i dieci scenari della rete alimentare in 8823358 e verificata la galleria. [Partita di 54 secondi](Media/Awakening/RealityKit/README.md) e [nove mutazioni in 22 secondi](Media/Awakening/Portrait/README.md). [82 tappe su 87](Media/Awakening/RealityKit/Chapters/README.md) più [12 su 12](Media/Awakening/RealityKit/steps.txt) con RealityKit e Metal su iPhone 14 Pro Max simulato, iOS 18.6 e vista 3D ridotta. Le prove provengono da esecuzioni diverse. Il percorso grafico diagnostico su CPU ha 99 tappe su 99. Le tre biomasse e i minigiochi sono verificati con transazioni locali, senza vendite reali.

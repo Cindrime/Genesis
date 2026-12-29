@@ -1,4 +1,12 @@
-# Genesis — Awakening
+# Genesis — Esodo
+
+**2.1.0 in sviluppo · build 21 · iPhone in orizzontale · iOS 18+**
+
+Fonda due colonie sotto le lune. Apri **Pausa › Missioni** per leggere la tappa, seguire una prova e scambiare perle con biomassa. [Le dieci missioni e le otto prove](Docs/Exodus/README.md) · [108 partite simulate](Docs/Exodus/README.md#verifica-riproducibile) · [Stato delle verifiche](TEST_RESULTS.md).
+
+## Filmati della precedente 2.0
+
+Queste registrazioni precedono la campagna Esodo e il nuovo Vivaio.
 
 [Guarda il gameplay in RealityKit e Metal](https://raw.githubusercontent.com/Cindrime/Genesis/feature/living-abyss/Media/Awakening/Native.mp4) · [Le dodici tappe e i limiti della registrazione](Media/Awakening/RealityKit/README.md) · [Galleria dei capitoli 3D](Media/Awakening/RealityKit/Chapters/README.md)
 
@@ -25,10 +33,11 @@ La sequenza di 22 secondi mostra un organismo isolato nel simulatore iOS 18.6. I
 ## Come giocare
 
 1. Nuota verso i quattro semi iniziali. Scegli un organo in Evolvi e apri Rami per specializzarlo. [I 48 tratti e le 5 fusioni](Docs/GENOME.md).
-2. In pausa, usa Stirpe per il [Vivaio](Docs/VIVAIO.md) e il [nido](Docs/BROOD.md). Le prove di crescita sono gratuite. Lo shop usa StoreKit 2 con vendite reali disattivate.
+2. Usa Missioni per il [Vivaio](Docs/VIVAIO.md) e Stirpe per il [nido](Docs/BROOD.md). Le prove di crescita sono gratuite. Lo shop usa StoreKit 2 con vendite reali disattivate.
 3. Scendi seguendo [le correnti](Docs/PELAGIC.md). Sorveglia [le province](Docs/PROVINCES.md), la [rete trofica](Docs/FOOD_WEB.md) e i segnali di [imboscata](Docs/Hunt.md). Cerca gli organi vulnerabili dei [quattro titani](Docs/COVENANT.md).
 4. Torna nella Culla all’Apice e scegli [Emergi](Docs/AWAKENING.md). Cerca pozze di ossigeno, sviluppa arti e proteggi il nido terrestre.
-5. In pausa apri [Fotocamera](Docs/CINEMA.md) per inquadrare la tua creatura e sviluppare lo scatto. [Audio di prova](Media/Awakening/Hydrophone.m4a).
+5. Trasporta un uovo dal nido a nord e il secondo a sud. Proteggi ciascuna schiusa per tre secondi. Cerca le tinte gratuite in Shop › Trofei.
+6. In pausa apri [Fotocamera](Docs/CINEMA.md) per inquadrare la tua creatura e sviluppare lo scatto. [Audio di prova](Media/Awakening/Hydrophone.m4a).
 
 ### Compilazione e verifiche
 
@@ -36,6 +45,7 @@ Apri Genesis.xcodeproj in Xcode. Seleziona Genesis e il simulatore di iPhone 14 
 
 - `bash Tools/check.sh` esegue il modulo Swift in Debug e Release. Su macOS compila anche il prodotto generico per iPhone senza firma.
 - `bash Tools/Release/core-simulator.sh` esegue i test SwiftPM in un simulatore iOS temporaneo senza inizializzare la scena grafica.
+- `GENESIS_COMPACT=1 GENESIS_RUNTIME=18.6 bash Tools/simulator.sh --chapter-21` prepara sette controlli di Esodo in una sessione dedicata.
 - `bash Tools/simulator.sh --chapter-20` crea un simulatore temporaneo e registra il passaggio a terra. Sostituisci 20 con un numero da 11 a 19 per i rispettivi scenari. Il risultato si trova in DerivedData/Checks.
 - `bash Tools/simulator.sh --suite` riusa lo stesso simulatore temporaneo e installa una copia pulita per ogni capitolo. Richiede cartelle di prova libere. Vedi il [registro Apple](Docs/APPLE_CHECKS.md).
 - `bash Tools/Release/journey.sh` controlla avvio, gesti, inserimento di una mutazione e riapertura. `bash Tools/Release/nursery.sh` richiede il catalogo locale di StoreKitTest. Le due prove usano simulatori temporanei.

@@ -1,5 +1,9 @@
 # Risveglio terrestre
 
+## Dopo il radicamento · 2.1
+
+Il nido consegna il primo uovo. Segui la direzione indicata verso una pozza settentrionale e resta al suo interno per tre secondi. Torna al nido e ripeti verso sud. Le zone acide asciugano l’uovo e il carapace lo protegge. La colonia già fondata resiste anche alla perdita del secondo uovo. [Regole di Esodo](Exodus/README.md).
+
 ## Dalla Culla alla riva
 
 Il viaggio parte da una partita nella fase Apice dopo gli incontri con i quattro titani. La risalita a meno di dieci metri registra il ritorno alla Culla. Da quel momento il pulsante **Emergi** permette di raggiungere la riva tutte le volte che vuoi. Entra nella pozza centrale, contrassegnata da un punto nero, e premi **Torna in mare** per riprendere la vita acquatica.

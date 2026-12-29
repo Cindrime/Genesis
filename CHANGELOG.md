@@ -1,5 +1,12 @@
 # Registro delle modifiche
 
+## 2.1.0 in sviluppo · build 21 · Esodo
+
+- Aggiunte dieci missioni collegate alle azioni di gioco, scheda Missioni, prove degli otto organi e via alternativa alle catture marine.
+- Finale terrestre con umidità, due rotte, difesa, colonie curative, diario di vittoria ed esplorazione libera.
+- Introdotti lo scambio gratuito di perle, tre pigmenti da conquistare, record locale e anteprima nel negozio. Nessun nuovo prodotto a pagamento.
+- Corretto il calcolo del metabolismo nelle colonie. Aggiunti test sulle spese, sull’eredità e sul salvataggio, confronto economico e controlli Apple dedicati.
+
 ## 2.0.0 candidata · riscontri dei capitoli
 
 - [82 immagini e rapporti delle versioni 1.1–1.9](Media/Awakening/RealityKit/Chapters/README.md). Verificate tutte le scene di genetica, combattimento, catena alimentare e cinema nella vista ridotta di RealityKit.

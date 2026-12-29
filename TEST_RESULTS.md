@@ -1,5 +1,13 @@
 # Verifiche di Living Abyss
 
+## Esodo · 2.1.0 in sviluppo, build 21
+
+- **Superati localmente.** Swift 6.1.2 su Linux, 297 test XCTest Debug e 291 Release. Integrità dei tre schemi condivisi, identificatori Metal, sintassi Swift dell’app e dei test UI, progetto e manifest privacy. Controllo sintattico aggiuntivo per iOS Simulator in DEBUG e GENESIS_COMPACT. Sette scenari sintetici per gli script del simulatore e cinque per la registrazione.
+- Le otto prove XCTest di Esodo in Debug includono contatti, sonar, crescita senza catture, lesioni, spesa esatta, dati non validi, successione, obiettivi estetici, trasporto, interruzione, due schiuse e ripristino in mare. Sei sono eseguite anche in Release. Il pilota del finale parte da una configurazione Apice. Due test utilizzano il pilota riservato al Debug.
+- **Difetto rilevato e corretto.** Il primo test del recupero registrava 39,937 energia dopo l’ingresso con 40. Il calcolo del metabolismo sovrascriveva il recupero appena applicato. Ora il test sul guadagno netto di salute ed energia passa. Il finale di prova è passato da 325 passi a 888 dopo aver richiesto una traversata e due presidi. Non sono tempi umani.
+- **Partite complete.** [Confronto fra tre economie](Docs/Exodus/README.md#verifica-riproducibile). 103 vittorie su 108 tentativi dalla nascita, senza risorse precaricate. Cinque sconfitte del pilota nella simulazione. Nessuna transazione reale o simulata tramite StoreKit in questa serie.
+- **Apple.** [Verifica della campagna iniziale e dei gesti](https://github.com/Cindrime/Genesis/actions/runs/52505282292) su 325d4f0 e [verifica dei pigmenti e delle sette schermate](https://github.com/Cindrime/Genesis/actions/runs/52506079947) su 82e0102. I risultati della 2.0 riportati sotto non convalidano la 2.1. Test fisico rinviato, nessuna misurazione di FPS su dispositivo.
+
 ## Risultato cumulativo della grafica nativa
 
 **94 tappe su 99** con rapporti e immagini. Apple iPhone 14 Pro Max simulato, runtime 18.6. La vista RealityKit occupa un terzo della larghezza e dell’altezza prima della composizione con SwiftUI. I risultati riguardano le revisioni indicate nel [registro Apple](Docs/APPLE_CHECKS.md). Una tappa superata conferma i controlli specifici dello scenario. La raccolta è cumulativa e non certifica la stabilità dell’ultima build.

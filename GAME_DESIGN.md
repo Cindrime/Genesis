@@ -1,5 +1,11 @@
 # Identità biologica
 
+## Esodo · 2.1
+
+Il giocatore deve assicurare alla sua specie due luoghi di schiusa. Sviluppa gli organi, affronta quattro profondità, torna nella Culla, conquista il nido e trasporta due uova. La vittoria apre il diario e lascia proseguire la partita. [Obiettivi, percorsi e bilanciamento](Docs/Exodus/README.md).
+
+Le scelte di organi rendono possibile una progressione marina senza catture. Puoi usare gli innesti per completare prove diverse, ricevere perle e accedere ai gradi superiori. I patti con i titani e la padronanza di tutte le famiglie danno obiettivi da inseguire dopo la seconda schiusa. Il record e le tinte restano su questo dispositivo.
+
 ## Guida visiva della candidata 2.0
 
 - [Dalla nascita alla prima caccia e all’emersione](Media/Awakening/RealityKit/README.md). Gli input di prova pilotano tre scene distinte.
@@ -45,7 +51,7 @@ Ogni famiglia di base apre due rami alternativi da tre tratti. Scegli un ramo pe
 
 ## Vivaio · 1.2.1
 
-In Pausa scegli Stirpe e apri Biomasse. Ambra è adatta alla crescita, Azzurra a recuperare lo scatto e Corallina a riparare le ferite. Il Vivaio calcola quanto è possibile recuperare prima di usare la dose. Puoi coltivare Ambra, Azzurra e Corallina con Eco o Corrente. Una coltura permanente opzionale dà la prima dose e aumenta la resa della propria varietà del 50%. Nel menu puoi anche provare la livrea Aurora. [Regole e prezzi simulati](Docs/VIVAIO.md).
+In Pausa scegli Missioni e apri Vivaio. Puoi anche aprire Biomasse da Stirpe. Ambra è adatta alla crescita, Azzurra a recuperare lo scatto e Corallina a riparare le ferite. Il Vivaio calcola quanto è possibile recuperare prima di usare la dose. Puoi coltivare Ambra, Azzurra e Corallina con Eco o Corrente. Una coltura permanente opzionale dà la prima dose e aumenta la resa della propria varietà del 50%. Nel menu puoi anche provare la livrea Aurora. [Regole e prezzi simulati](Docs/VIVAIO.md).
 
 ## La Faglia · 1.2.0
 
@@ -84,7 +90,7 @@ Ogni famiglia accetta due gradi. Il prezzo è il costo base moltiplicato per il 
 
 ## Fasi e fauna
 
-Origine ha membrana, nucleo e flagello. Adattamento parte dal primo grado e porta mandibole e addome. Predominio richiede cinque gradi e due catture, aggiunge una coda biforcuta e un segmento. Apice richiede nove gradi e cinque catture, aggiunge una corona laterale e il terzo segmento. Si può proseguire fino a sedici gradi. La morte conclude la partita e disabilita Continua.
+Origine ha membrana, nucleo e flagello. Adattamento parte dal primo grado e porta mandibole e addome. Predominio richiede cinque gradi e due catture oppure cinque gradi e due prove, aggiunge una coda biforcuta e un segmento. Apice richiede nove gradi e cinque catture oppure nove gradi e quattro prove, aggiunge una corona laterale e il terzo segmento. Si può proseguire fino a sedici gradi. La morte conclude la partita e disabilita Continua.
 
 Tra i 32 organismi ci sono filtratori passivi, prede con pinne, cacciatori a presa, guardiani che tornano al territorio, assalitori aggressivi e sifoni elettrici sensibili. Le decisioni dipendono da rango, distanza, risorse e minaccia. Il seed riproduce la disposizione e i ricambi a parità di input e ambiente di calcolo.
 

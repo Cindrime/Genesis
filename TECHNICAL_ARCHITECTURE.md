@@ -1,5 +1,12 @@
 # Architettura
 
+## Esodo · 2.1
+
+- `World.chapter` deriva la tappa da DNA, incontri, ritorno, riva attiva o sospesa e schiuse. Il valore ordinale corrisponde al numero di tappe superate. Mantenerne l’ordine per la compatibilità economica. `Mastery` conta gli eventi di gioco. La registrazione di un traguardo satura al limite e spegne il tracciamento. I requisiti del laboratorio e della simulazione leggono entrambi `requiredKills`.
+- `World.pearls` deriva da tappe e prove concluse meno spese validate. `Game.redeem` persiste una copia contenente il pagamento e il recupero prima di applicarla. Le dosi acquistate, vinte e scambiate condividono il recupero limitato alla capacità residua. Solo la vittoria in un minigioco può ricevere la maggiorazione permanente.
+- `Clutch` vive in Shore. Umidità e presidio si sospendono in mare. La mappa, il suggerimento e la convalida usano gli stessi siti. `ShoreStage` usa il corion e i sepali procedurali con i materiali Metal del nido, un guscio riutilizzato e al massimo due rosette. Lo stato grafico viene ricostruito ai cambi di dettaglio.
+- L’archivio v2 accetta i campi opzionali assenti nei vecchi salvataggi. Una stirpe eredita DNA, non prove o spese. `CollectionBook` vive nelle preferenze locali, separato da StoreKit. I pigmenti cambiano solo il materiale della creatura principale. `ExodusCheck` esiste soltanto in Debug sul simulatore.
+
 ## Verifica grafica dei gesti
 
 In 37d2644 l’opzione GENESIS_COMPACT=1 di Tools/Release/journey.sh passa al compilatore la condizione omonima per eseguire la suite dei gesti con lo stesso rapporto di riduzione dei capitoli. Nella build Release del simulatore questa opzione imposta la dimensione della vista senza aggiungere argomenti diagnostici al prodotto. La condizione è circoscritta alla destinazione simulatore. Il test in coda non ha avuto accesso a un Mac. Il test precedente della suite dei gesti con grafica su CPU resta documentato [separatamente](Media/Awakening/Journey/README.md).
