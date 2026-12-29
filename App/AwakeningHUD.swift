@@ -33,6 +33,10 @@ struct ShoreReadout: View {
           if land.windup > 0 {
             meter("ONDA", amount: 1 - land.windup / Shore.chargeTime, tint: .orange)
           }
+        } else if land.brood.guarding > 0 {
+          meter("SCHIUSA", amount: land.brood.guarding / Clutch.guardTime, tint: .mint)
+        } else if land.brood.carrying {
+          meter("UOVO", amount: land.brood.moisture / Clutch.duration, tint: land.brood.moisture < 6 ? .pink : amber)
         } else if land.roots > 0 && !land.settled {
           meter("NIDO", amount: land.roots / Shore.rootTime, tint: .mint)
         }
@@ -66,6 +70,12 @@ struct ShoreReadout: View {
       }
       for (i, p) in Shore.pools.enumerated() {
         dot(p, scale * CGFloat(Shore.poolRadius), land.visited.contains(i) ? .mint : .blue)
+        if land.brood.pools.contains(i) {
+          dot(p, scale * 1.65, .black)
+          dot(p, scale, .mint)
+        } else if land.brood.carrying && land.brood.accepts(i) {
+          dot(p, scale * 1.55, amber)
+        }
         if i == 0 { dot(p, 2, .black) }
       }
       for p in Shore.hazards { dot(p, scale * CGFloat(Shore.hazardRadius), .red) }
@@ -76,7 +86,7 @@ struct ShoreReadout: View {
         dot(a.pos, a.rank >= 2 ? 2 : 1.35, a.rank >= 2 ? .pink : .green)
       }
       dot(Shore.nest, 4, land.alphaDefeated ? .mint : .orange)
-      dot(Shore.nest, 2, .black)
+      dot(Shore.nest, 2, land.settled && !land.brood.carrying && land.brood.finish == nil ? amber : .black)
       dot(world.player.pos, 4.2, .black)
       dot(world.player.pos, 2.8, .white)
     }

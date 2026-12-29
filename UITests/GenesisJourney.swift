@@ -45,6 +45,11 @@ final class GenesisJourney: XCTestCase {
       XCUIDevice.shared.orientation = .landscapeRight
       Thread.sleep(forTimeInterval: 1.5)
       capture("03-Journal")
+      XCTAssertTrue(app.staticTexts["mission-title"].waitForExistence(timeout: 10))
+      button("grow").tap()
+      _ = button("echo")
+      capture("Missions-FreeNursery")
+      button("shop-exit").tap()
       button("Fotocamera").tap()
       button("Griglia dei terzi").tap()
       button("Scatta").tap()

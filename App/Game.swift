@@ -9,6 +9,25 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
   let store = NurseryStore()
   @Published var nursery = false
   var world = World(seed: 2026)
+  func follow(_ gene: Gene?) {
+    guard screen == .pause, loadFailure == nil else { return }
+    var next = world
+    next.track(gene)
+    if write(next, fresh: false) {
+      world = next
+      objectWillChange.send()
+    }
+  }
+
+  func redeem(_ culture: Culture) -> Int? {
+    guard screen == .pause, nursery, loadFailure == nil else { return nil }
+    var next = world
+    guard let amount = next.exchange(culture), write(next, fresh: false) else { return nil }
+    world = next
+    objectWillChange.send()
+    return amount
+  }
+
   // Write the crop and its claim together. On I/O failure neither is applied.
   func harvest(_ culture: Culture, puzzle: inout Incubator?) -> Int? {
     guard screen == .pause, nursery, loadFailure == nil else { return nil }
@@ -33,7 +52,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
     private let check =
       ProcessInfo.processInfo.arguments.contains("--genesis-check") ? SimulatorCheck() : nil
   #endif
-  @Published var journalPage = JournalPage.life
+  @Published var journalPage = JournalPage.missions
   @Published var screen = Screen.menu {
     didSet {
       if screen != .swim && screen != .molt { cadence.interrupt() }
@@ -282,7 +301,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
     cancelCapture()
     if screen == .swim || screen == .genes || screen == .molt || screen == .lineage || screen == .photo {
       suspendControls()
-      journalPage = .life
+      journalPage = .missions
       screen = world.dead ? .lost : .pause
       save()
     }
@@ -405,6 +424,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
         let wasAlive = !world.dead
         let previousFinish = world.homecoming
         let rooted = world.shore?.settled == true
+        let colonies = world.shore?.clutch?.pools.count ?? 0
         let cues = world.step(input)
         if !cues.isEmpty {
           let scene = Hydrophone(world)
@@ -413,9 +433,17 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
           }
         }
         if (wasAlive && world.dead) || (previousFinish == nil && world.homecoming != nil)
-          || (!rooted && world.shore?.settled == true) { save() }
+          || (!rooted && world.shore?.settled == true)
+          || world.trials?.completedAt == world.tick
+          || (world.shore?.clutch?.pools.count ?? 0) > colonies { save() }
         input.dash = false
         accumulator -= 1 / 60
+        if world.shore?.clutch?.finish == world.tick {
+          suspendControls()
+          journalPage = .missions
+          screen = .pause
+          return
+        }
       }
       if world.dead && world.player.remaining == 0 {
         suspendControls()

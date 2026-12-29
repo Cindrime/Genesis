@@ -103,6 +103,9 @@ struct GeneLab: View {
                 withAnimation(.easeOut(duration: 0.2)) { reader.scrollTo(g, anchor: .center) }
               }
               Text(chosen.effect).font(.footnote).lineLimit(2).minimumScaleFactor(0.75).fixedSize(horizontal: false, vertical: true)
+              Text(w.mastery.earned(chosen) ? "Prova compiuta · 1 perla" : "Prova · " + chosen.trial)
+                .font(.caption.weight(.medium)).lineLimit(2).minimumScaleFactor(0.78)
+                .foregroundStyle(Color.tissue)
               if let imprint = w.imprint {
                 Text("Impronta · " + imprint.crest).font(.caption.bold()).foregroundStyle(
                   Color.tissue)
@@ -122,7 +125,8 @@ struct GeneLab: View {
               Button {
                 game.evolve(chosen, fins: game.study.fins)
               } label: {
-                Text(offer.prompt).frame(maxWidth: .infinity)
+                Text(w.kills < w.requiredKills && dna[chosen] < 2 ? w.missionLine : offer.prompt)
+                  .lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
               }.buttonStyle(Glass(active: offer.ready)).disabled(!offer.ready)
             }.padding(13).frame(width: geo.size.width * 0.52).lagoonPanel()
           }
@@ -134,6 +138,7 @@ struct GeneLab: View {
 }
 
 enum JournalPage: String, CaseIterable {
+  case missions = "Missioni"
   case life = "Stirpe"
   case atlas = "Atlante"
   case provinces = "Zone"
@@ -164,6 +169,7 @@ struct DiveJournal: View {
         ScrollView {
           VStack(alignment: .leading, spacing: 13) {
             switch game.journalPage {
+            case .missions: MissionLog(game: game)
             case .life: lineage
             case .atlas: atlas
             case .provinces: ProvinceMap(world: w)
@@ -248,7 +254,7 @@ struct DiveJournal: View {
         row("Spedizione", "\(coast.fruits) frutti · \(coast.visited.count) pozze · \(coast.hunts) prede")
       }
       heading("Il tuo ciclo")
-      row("Rotta · Ritorno alla Culla", w.objective)
+      row("Esodo · " + w.chapter.title, w.missionLine)
       if let finish = w.homecoming {
         Text("Ritorno in \(finish.tick / 60) s · \(finish.kills) prede · \(Int(finish.depth)) m")
           .font(.caption.monospacedDigit()).foregroundStyle(Color.tissue)

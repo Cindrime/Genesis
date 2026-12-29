@@ -13,6 +13,52 @@ final class ShoreStage {
   }
   private var layer: Layer?
   private var fruits: [ModelEntity] = []
+  private var egg: ModelEntity?
+  private var colonies = [ModelEntity]()
+
+  private func releaseBrood() {
+    egg = nil
+    colonies.removeAll()
+  }
+
+  /// Instantiate only after the alpha encounter. The player's egg dries from
+  /// green to ochre. Settled pools keep pulsing even after a return from sea.
+  private func showBrood(_ shore: Shore, hero: Animal, focus: V3, layer: Layer,
+                         renderer: OceanRenderer) throws {
+    let brood = shore.brood
+    if !shore.settled {
+      egg?.isEnabled = false
+      for node in colonies { node.isEnabled = false }
+      return
+    }
+    if brood.carrying && egg == nil {
+      let node = try renderer.sculpture(BroodMesh.chorion(), "eggFilm", "cradleBeat", [0.4, 1, 0.8, 1])
+      layer.node.addChild(node)
+      egg = node
+    }
+    if let egg {
+      egg.isEnabled = brood.carrying
+      if brood.carrying {
+        let water = brood.moisture / Clutch.duration
+        renderer.tint(egg, [1 - 0.64 * water, 0.38 + 0.62 * water, 0.12 + 0.78 * water, 1])
+        let drift = sin(shore.elapsed * 3.2)
+        egg.position = focus + V3(sin(hero.yaw) * 0.42, 0.56 + drift * 0.035, cos(hero.yaw) * 0.42)
+        egg.scale = V3(repeating: 0.36 + 0.07 * water)
+      }
+    }
+    while colonies.count < brood.pools.count {
+      let rosette = try renderer.sculpture(BroodMesh.rosette(), "cradleVein", "cradleBeat", [0.29, 1, 0.75, 1])
+      layer.node.addChild(rosette)
+      colonies.append(rosette)
+    }
+    for (i, node) in colonies.enumerated() {
+      node.isEnabled = brood.pools.indices.contains(i)
+      guard node.isEnabled else { continue }
+      let p = Shore.pools[brood.pools[i]]
+      node.position = V3(p.x, Shore.ground(at: p) + 0.50, p.y)
+      node.scale = V3(0.95, 0.56, 0.95)
+    }
+  }
   private(set) var active = false
   private(set) var lastCamera: ShoreCamera?
   private(set) var pulse: Float = 0
@@ -61,6 +107,7 @@ final class ShoreStage {
       if world.shore == nil && layer != nil {
         layer?.node.removeFromParent()
         layer = nil
+        releaseBrood()
         fruits.removeAll(keepingCapacity: true)
       }
       return
@@ -69,6 +116,7 @@ final class ShoreStage {
       let next = try build(renderer, high: high)
       renderer.root.addChild(next.node)
       layer?.node.removeFromParent()
+      releaseBrood()
       layer = next
       fruits.removeAll(keepingCapacity: true)
     }
@@ -80,6 +128,7 @@ final class ShoreStage {
     let hero = world.player
     let changing = mode == .molt
     let focus = V3(hero.pos.x, world.bodyY(0, at: renderer.time), hero.pos.y)
+    try showBrood(shore, hero: hero, focus: focus, layer: layer, renderer: renderer)
     let camera: ShoreCamera
     if mode == .photo {
       // The 1.9 rig has already applied pitch, orbit, framing and focal distance.

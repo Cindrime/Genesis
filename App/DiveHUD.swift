@@ -49,9 +49,12 @@ struct DiveHUD: View {
       return w.player.energy <= 22 ? "Recupero sospeso · Cerca semi" : symptom
     }
     if let finish = w.homecoming, w.tick - finish.tick < 360 {
-      return "Ritorno alla Culla · Ciclo compiuto"
+      return "Ritorno alla Culla · Ora puoi emergere"
     }
     if w.ocean.giant != nil { return nil }
+    if let trial = w.trials, let end = trial.completedAt, let gene = trial.last, w.tick - end < 180 {
+      return gene.name + " · Prova compiuta · +1 perla"
+    }
     if let notice = w.pelagicNotice { return notice }
     if w.player.cloaked { return "Mimetismo attivo" }
     if w.player.silentDrift { return "Deriva silenziosa" }
@@ -65,11 +68,11 @@ struct DiveHUD: View {
     if let province = w.provinceNotice { return province }
     if let news = w.foodWebNotice { return news }
     if let hint = w.nestHint { return hint }
-    if w.kills < w.requiredKills { return "Caccia · \(w.kills) / \(w.requiredKills)" }
-    if dna.total == 0 {
-      return w.mass < 4 ? "Segui i semi verdi · \(w.mass) / 4" : "Sviluppa il primo organo"
+    if let g = w.trials?.tracked, w.tick % 480 < 240 {
+      let percent = 100 * w.mastery.count(g) / g.quota
+      return g.name + " · " + String(percent) + "% · " + g.trial
     }
-    if dna.stage == 3 && w.homecoming == nil && w.tick % 900 < 210 { return w.objective }
+    if dna.total == 0 || w.kills < w.requiredKills || w.tick % 720 < 240 { return w.missionLine }
     return nil
   }
   private var warningTint: Color {

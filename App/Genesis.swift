@@ -176,9 +176,10 @@ struct Console: View {
   var menu: some View { CinematicMenu(game: game, replace: $replace) }
   var ending: some View {
     VStack(spacing: 15) {
-      Text(w.homecoming == nil ? "FINE DEL CICLO" : "CICLO COMPIUTO").font(.caption.bold())
+      Text(w.chapter == .victory ? "ESODO COMPIUTO" : "FINE DEL CICLO").font(.caption.bold())
         .tracking(4).foregroundStyle(Color.tissue)
       Text(dna.title).font(.title)
+      Text(w.chapter.title + " · \(w.mastery.total)/8 prove").font(.footnote.bold()).foregroundStyle(Color.tissue)
       Text("\(w.kills) prede · \(dna.total) mutazioni · \(w.currentLifeSeconds) s").monospacedDigit()
       Text("\(w.discoveries.count) specie osservate · \(w.ocean.encounters.count) titani").font(
         .footnote)

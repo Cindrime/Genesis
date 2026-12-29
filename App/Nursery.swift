@@ -12,6 +12,7 @@ struct Nursery: View {
   @State private var harvest = ""
   @State private var recovered = ""
   @State private var confirm: String?
+  @State private var exchange = false
   @Environment(\.accessibilityReduceMotion) private var still
   private let glyphs = ["drop.fill", "moon.fill", "sparkle", "leaf.fill"]
   private var diving: Bool { game.screen == .pause }
@@ -28,7 +29,8 @@ struct Nursery: View {
           Label("Esci", systemImage: "chevron.left")
         }
         .accessibilityIdentifier("shop-exit")
-        Text(diving ? "Biomassa  \(game.world.mass)" : "Vivaio").font(.headline)
+        Text(diving ? "Biomassa  \(game.world.mass)  ·  \(game.world.pearls) perle" : "Vivaio")
+          .font(.headline).lineLimit(1).minimumScaleFactor(0.65)
         Spacer()
         if store.busy { ProgressView() }
         if NurseryStore.enabled {
@@ -84,6 +86,18 @@ struct Nursery: View {
       )
       .onDisappear { store.preview = false }
       .task { await store.load() }
+      .confirmationDialog("Usa 2 perle", isPresented: $exchange, titleVisibility: .visible) {
+        Button("Assimila " + choice.name) {
+          let recovery = choice.recovery(for: game.world.player)
+          if let amount = game.redeem(choice) {
+            harvest = "−2 perle · +\(amount) massa"
+            recovered = recoveryText(recovery)
+          }
+        }
+        Button("Annulla", role: .cancel) {}
+      } message: {
+        Text("+\(choice.mass) massa · " + preview + " Restano \(max(0, game.world.pearls - World.dosePrice)) perle.")
+      }
       .confirmationDialog(
         "Acquisto permanente",
         isPresented: Binding(
@@ -188,6 +202,13 @@ struct Nursery: View {
             )
             .font(.subheadline)
           }
+          if game.world.pearls >= World.dosePrice {
+            Button("Scambia 2 perle · +\(choice.mass) massa") { exchange = true }
+              .accessibilityIdentifier("exchange-dose")
+          } else {
+            Text("Una dose da +\(choice.mass) massa costa 2 perle. Guadagnale in Missioni.")
+              .font(.caption).foregroundStyle(Color.tissue)
+          }
           if owned && game.world.cultures?.starter.contains(choice) != true {
             Button("Assimila la prima dose · +\(choice.mass)") { claim() }
               .accessibilityIdentifier("starter")
@@ -195,14 +216,14 @@ struct Nursery: View {
         }
       } else {
         Text(
-          "Gioca gratis in Pausa › Stirpe › Biomasse. Scegli Eco o Corrente e vinci la varietà selezionata."
+          "Gioca gratis in Pausa › Missioni › Vivaio. Scegli Eco o Corrente e vinci la varietà selezionata."
         )
         .font(.subheadline)
       }
       Divider()
       Text("Coltura permanente · una tantum").font(.headline)
       Text(
-        "Prima dose da +\(choice.mass) a ogni nuova partita. Le vittorie con questa varietà rendono +\(choice.yields(boosted: true)) invece di +\(choice.mass) massa. Gli effetti secondari restano uguali."
+        "Prima dose da +\(choice.mass) a ogni nuova partita. Le vittorie con questa varietà rendono +\(choice.yields(boosted: true)) invece di +\(choice.mass) massa. La cura e le dosi in perle restano uguali. Le prove degli organi richiedono gioco attivo."
       ).font(.footnote)
       offer
     }

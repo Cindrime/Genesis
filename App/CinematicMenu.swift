@@ -34,8 +34,8 @@ struct CinematicMenu: View {
           VStack(alignment: .leading, spacing: compact ? 9 : 15) {
             signature(compact)
             controls(compact)
-            Text(game.saved ? world.ocean.biome.name + "   ·   \(world.currentLifeSeconds) s" :
-                "Assimila i semi verdi. Evita le sorgenti rosse.")
+            Text(game.saved ? world.chapter.title + "   ·   \(world.currentLifeSeconds) s" :
+                "Porta la tua stirpe oltre il mare. Fonda due colonie sotto le lune.")
               .font(.footnote.weight(.medium)).foregroundStyle(.white.opacity(0.78))
               .fixedSize(horizontal: false, vertical: true)
           }
