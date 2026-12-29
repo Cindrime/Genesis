@@ -30,6 +30,7 @@
       if args.contains("--chapter-16") { return BroodCheck.self }
       if args.contains("--chapter-19") { return CinemaCheck.self }
       if args.contains("--chapter-20") { return AwakeningCheck.self }
+      if args.contains("--chapter-21") { return ExodusCheck.self }
       return nil
     }
   }
