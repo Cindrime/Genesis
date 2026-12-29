@@ -1,6 +1,6 @@
 import Foundation
 
-// No scene fixture, entitlements, doses or seeded resources. The driver has
+// The default run has no fixtures, purchases or doses. The driver has
 // full map knowledge. This is a feasibility check, not a human balance test.
 let builds: [[Gene]] = [
   [.fin, .thorn, .shell, .repair, .tendril, .fin, .volt, .antenna, .veil],
@@ -8,6 +8,27 @@ let builds: [[Gene]] = [
   [.antenna, .shell, .fin, .repair, .veil, .fin, .shell, .tendril, .volt],
 ]
 let runs = Int(CommandLine.arguments.dropFirst().first ?? "12") ?? 12
+
+// Stress both routes with identical use of pearls and perfect Echo play.
+// Entitlements are a test input. This utility has no StoreKit access.
+let assisted = CommandLine.arguments.contains("--nursery")
+let licensed = CommandLine.arguments.contains("--cultures")
+precondition(!licensed || assisted)
+let owned = licensed ? Set(Culture.allCases) : Set<Culture>()
+
+func feed(_ w: inout World) {
+  guard assisted, !w.dead, !w.player.transforming else { return }
+  if w.incubationWait == 0 {
+    var puzzle = Incubator(.echo, .amber, seed: UInt64(w.tick))
+    puzzle.begin()
+    for symbol in puzzle.sequence { puzzle.tap(symbol) }
+    precondition(puzzle.settle(&w, owned: owned) == Culture.amber.yields(boosted: licensed))
+  }
+  if w.pearls >= World.dosePrice {
+    let c: Culture = w.player.hp < 65 ? .coral : w.player.energy < 30 ? .azure : .amber
+    precondition(w.exchange(c) == c.mass)
+  }
+}
 
 func roundTrip(_ w: inout World) throws {
   let data = try Archive.pack(w)
@@ -21,7 +42,11 @@ print("build,seed,apexTick,apexKills,homeTick,tick,chapter,masteries,colonies,hp
 for (i, build) in builds.enumerated() {
   for seed in 2026..<(2026 + runs) {
     var w = World(seed: UInt64(seed))
+    for c in Culture.allCases where owned.contains(c) {
+      precondition(w.firstDose(c, owned: owned) == c.mass)
+    }
     for _ in 0..<18000 {
+      feed(&w)
       let me = w.player
       var goal = w.activeFood.min { ($0 - me.pos).length < ($1 - me.pos).length }!
       if i != 2, w.kills < w.requiredKills && me.energy >= 10,

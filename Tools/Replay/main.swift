@@ -317,7 +317,7 @@ for step in 0..<14400 {
   if step % 6 == 0 { render() }
   if w.dead { break }
 }
-precondition(reached == 9 && w.kills >= 5)
+precondition(reached == 9 && (w.kills >= 5 || w.mastery.total >= 4))
 // Travel with the local current. Stay in each band until its guardian passes.
 for target: Float in [44, 85, 123, 164] {
   var observed = 0

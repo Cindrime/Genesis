@@ -36,7 +36,12 @@ for key, outcome in voyage.items():
     if first["status"] != "apex" and first != outcome:
         raise ValueError(f"Journey changed before Apex {key}")
     if outcome["status"] == "returned":
-        if int(outcome["upgrades"]) < 9 or int(outcome["kills"]) < 5:
+        # Historical CSVs have no mastery column and require five kills.
+        for stage in (first, outcome):
+            if (int(stage["upgrades"]) < 9 or
+                (int(stage["kills"]) < 5 and int(stage.get("masteries", 0)) < 4)):
+                raise ValueError(f"Unqualified Apex {key}")
+        if first["status"] != "apex":
             raise ValueError(f"Premature return {key}")
         if outcome["ticks"] != last["finish"] or int(last["restores"]) < 1:
             raise ValueError(f"Lost completion after reloading {key}")

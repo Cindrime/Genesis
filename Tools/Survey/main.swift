@@ -11,7 +11,7 @@ let runs = Int(CommandLine.arguments.dropFirst().first ?? "12") ?? 12
 let endless = CommandLine.arguments.contains("--endless")
 let full = endless || CommandLine.arguments.contains("--return")
 print(
-  "build,seed,ticks,upgrades,kills,births,health,status"
+  "build,seed,ticks,upgrades,kills,births,health,masteries,status"
     + (endless ? ",finish,restores,maxBytes,lastHit" : ""))
 for (index, build) in builds.enumerated() {
   for seed in 0..<runs {
@@ -47,7 +47,7 @@ for (index, build) in builds.enumerated() {
       precondition((w.defeat != nil) == w.dead, "Missing or premature death report")
       let status = w.dead ? "lost" : w.homecoming == nil ? "timeout" : "survived"
       print(
-        "\(index),\(2026+seed),\(w.tick),\(w.player.dna.total),\(w.kills),\(w.ecology?.births ?? 0),\(Int(w.player.hp)),\(status),\(w.homecoming?.tick ?? 0),\(results.checks),\(results.bytes),\(w.defeat?.label ?? "")"
+        "\(index),\(2026+seed),\(w.tick),\(w.player.dna.total),\(w.kills),\(w.ecology?.births ?? 0),\(Int(w.player.hp)),\(w.mastery.total),\(status),\(w.homecoming?.tick ?? 0),\(results.checks),\(results.bytes),\(w.defeat?.label ?? "")"
       )
       continue
     }
@@ -55,7 +55,7 @@ for (index, build) in builds.enumerated() {
       w.homecoming != nil
       ? "returned" : w.dead ? "lost" : w.player.dna.stage == 3 ? "apex" : "timeout"
     print(
-      "\(index),\(2026+seed),\(w.tick),\(w.player.dna.total),\(w.kills),\(w.ecology?.births ?? 0),\(Int(w.player.hp)),\(status)"
+      "\(index),\(2026+seed),\(w.tick),\(w.player.dna.total),\(w.kills),\(w.ecology?.births ?? 0),\(Int(w.player.hp)),\(w.mastery.total),\(status)"
     )
   }
 }
