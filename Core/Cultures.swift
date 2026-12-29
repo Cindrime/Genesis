@@ -133,11 +133,26 @@ extension World {
     }
     let amount = c.yields(boosted: !starter && owned.contains(c))
     guard mass <= 100_000_000 - amount else { return nil }
+    assimilate(c, amount: amount)
+    cultures = log
+    return amount
+  }
+
+  /// The mission exchange never reads StoreKit, advances puzzle timers or
+  /// changes starter eligibility. Each life has a finite number of pearls.
+  mutating func exchange(_ c: Culture) -> Int? {
+    guard !dead, !player.transforming, pearls >= Self.dosePrice,
+      mass <= 100_000_000 - c.mass else { return nil }
+    if trials == nil { trials = Mastery() }
+    trials?.spent += Self.dosePrice
+    assimilate(c, amount: c.mass)
+    return c.mass
+  }
+
+  private mutating func assimilate(_ c: Culture, amount: Int) {
     mass += amount
     animals[0].ingest()
     let recovery = c.recovery(for: player)
     recovery.apply(to: &animals[0])
-    cultures = log
-    return amount
   }
 }

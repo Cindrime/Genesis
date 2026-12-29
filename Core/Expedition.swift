@@ -11,12 +11,12 @@ struct Homecoming: Codable, Equatable {
 extension World {
   var objective: String {
     if onLand { return shoreObjective }
-    if homecoming != nil { return "Ciclo compiuto · Esplorazione libera" }
+    if homecoming != nil { return chapter == .victory ? missionLine : missionLine + " · Esplorazione libera" }
     if dead { return "Ciclo interrotto" }
     switch player.dna.stage {
     case 0: return "Assimila quattro semi e sviluppa il primo organo."
-    case 1: return "Raggiungi Predominio con cinque gradi e due catture."
-    case 2: return "Raggiungi Apice con nove gradi e cinque catture."
+    case 1: return Chapter.growth.goal
+    case 2: return Chapter.apex.goal
     default: break
     }
     let sea = ocean

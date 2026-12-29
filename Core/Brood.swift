@@ -263,6 +263,7 @@ extension World {
     next.animals[0].immunity = 3
     next.animals[0].play(.molt, 1.6)
     next.mutations = egg.history
+    next.trials = nil
     next.kills = 0
     next.mass = 0
     next.abyss = nil

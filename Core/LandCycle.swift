@@ -75,6 +75,10 @@ extension World {
       breathe(&land, dt, &events)
     }
     resolveSanctuary(&land, dt, &events)
+    if land.settled && !dead {
+      if land.clutch == nil { land.clutch = Clutch() }
+      land.clutch?.update(player, tick: tick, dt: dt, sounds: &events)
+    }
     if nearby && !threats { events.append(.danger) }
     threats = nearby
     if dead || (player.hp < before.hp && (before.hp - player.hp > 1 || tick % 45 == 0)) {
@@ -92,6 +96,10 @@ extension World {
     let old = land.oxygen
     if let pool = Shore.pool(at: a.pos) {
       let count = land.visited.count
+      if land.clutch?.pools.contains(pool) == true {
+        animals[0].energy = min(100, animals[0].energy + 12 * dt)
+        animals[0].hp = min(100, animals[0].hp + 5 * dt)
+      }
       land.visit(pool)
       if land.visited.count != count { sounds.append(.tide) }
       land.oxygen = min(100, old + 41 * dt)
@@ -107,8 +115,8 @@ extension World {
     let regen: Float = heal ? 0.54 + a.dna[.repair] * 1.65 + a.healingBonus : 0
     let exertion = a.vel.length * (land.adaptation >= 2 ? 0.31 : 0.52)
     let drain = 0.57 + exertion + p.energy + a.dna[.antenna] * 0.22
-    animals[0].energy = max(0, a.energy - dt * (drain + regen))
-    if heal { animals[0].hp = min(100, a.hp + regen * dt) }
+    animals[0].energy = max(0, player.energy - dt * (drain + regen))
+    if heal { animals[0].hp = min(100, player.hp + regen * dt) }
     if land.oxygen == 0 { hurt(0, dt * 7, .zero, cause: .suffocation) }
     if acid {
       let insulation: Float = land.adaptation >= 3 ? 0.38 : 1

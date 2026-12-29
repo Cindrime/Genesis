@@ -190,8 +190,17 @@ extension World {
       hurt(
         j, strike, direction * impulse,
         cause: .attack(a.kind), contact: -direction)
-      if animals[j].hp < b.hp { onContact(i, j, offset: d, charge: charge) }
-      struck.insert(j)
+      if animals[j].hp < b.hp {
+        onContact(i, j, offset: d, charge: charge)
+        if i == 0 {
+          let edge = a.physicalRange(charge) + b.size * 0.65
+          if canGrip && d.length < edge && d.length >= edge - a.workingTendrils * traits.armSpan {
+            practice(.tendril)
+          }
+          if volt > 0 && !struck.isEmpty { practice(.volt) }
+        }
+        struck.insert(j)
+      }
       if animals[j].hp <= 0 {
         if i == 0 {
           mass += 2 + b.rank
@@ -214,7 +223,9 @@ extension World {
         let multiplier: Float = b.dna[.shell] > 0 && b.hp < 50 ? 1.45 : 1
         let defense = b.dna.phenotype
         let reflected: Float = 6 * b.dna[.thorn] * multiplier * defense.counter
+        let prior = animals[i].hp
         hurt(i, reflected, -direction * defense.recoilSpike, cause: .counter(b.kind))
+        if j == 0 && animals[i].hp < prior { practice(.thorn) }
         if defense.toxic && animals[i].hp > 0 && animals[i].hp < a.hp {
           var wound = animals[i].wounds ?? Wounds()
           wound.poison = max(2, wound.poison)
@@ -232,8 +243,10 @@ extension World {
         (animals[j].pos - p).length < traits.arcRange
       {
         witnessAttack(j, by: 0)
+        let prior = animals[j].hp
         hurt(j, (volt * 12 + traits.arcPower * a.conduction) * animals[j].shockFactor, (animals[j].pos - p).unit,
           cause: .attack(.genesis))
+        if !struck.isEmpty && animals[j].hp < prior { practice(.volt) }
         if animals[j].hp <= 0 {
           kills += 1
           animals[0].ingest()

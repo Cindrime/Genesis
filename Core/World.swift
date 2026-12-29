@@ -9,6 +9,7 @@ struct Input {
   var charge = false
 }
 struct World: Codable, Sendable {
+  var trials: Mastery?
   var shore: Shore?
   var dormantShore: Shore?
   var regions: ProvinceLedger?
@@ -32,7 +33,6 @@ struct World: Codable, Sendable {
   var player: Animal { animals[0] }
   var threats: Bool = false
   static let vents: [V] = [[8, 5], [-10, -4], [0, -15], [13, -10], [-6, 13]]
-  var requiredKills: Int { player.dna.total >= 8 ? 5 : player.dna.total >= 4 ? 2 : 0 }
   var dead: Bool { player.hp <= 0 }
   // A short-lived chemical trail around the hatchling. The first molt disperses it.
   var sheltered: Bool {
@@ -138,7 +138,11 @@ struct World: Codable, Sendable {
     let healing = before.hp < 100 && before.energy > 22
     let drain = 0.62 + before.vel.length * 0.32 + before.dna[.antenna] * 0.27 + traits.energy
     animals[0].energy = max(0, player.energy - dt * (drain + (healing ? regen : 0)))
-    if healing { animals[0].hp = min(100, player.hp + dt * regen) }
+    if healing {
+      let hp = player.hp
+      animals[0].hp = min(100, hp + dt * regen)
+      if player.dna[.repair] > 0 { practice(.repair, recovered: player.hp - hp) }
+    }
     let field = pelagic
     exchangePlankton(field, dt: dt)
     if player.energy == 0 { hurt(0, dt * 3, .zero, cause: .exhaustion) }
@@ -153,6 +157,13 @@ struct World: Codable, Sendable {
     let shelter = sheltered
     var nearby = oceanHazard || field.storm(at: player.pos) > 0.25
     let visibleRange = pelagicSight(for: player)
+    if tick % 6 == 0, player.dna[.antenna] > 0, trials?.earned(.antenna) != true,
+      animals.dropFirst().contains(where: {
+        guard $0.rank >= 2, $0.hp > 0 else { return false }
+        let distance = ($0.pos - player.pos).length
+        return distance > 6 && distance < visibleRange
+      })
+    { practice(.antenna) }
     for i in animals.indices {
       if animals[i].hp <= 0 {
         if i != 0 {
@@ -202,6 +213,7 @@ struct World: Codable, Sendable {
         if i == 0 {
           animals[0].hp = min(100, player.hp + traits.seedHealth)
           mass += 1 + (abyss?.biomassBonus ?? 0)
+          seedTrials()
           events.append(.feed)
         } else {
           animals[i].hp = min(Float(10 + a.kind.strength * 11), animals[i].hp + 3)

@@ -51,6 +51,9 @@ extension World {
     }
     if incoming != nil || springing != nil { return ShoreGuide("Schiva di lato", danger: true) }
     if predatorGrip != nil { return ShoreGuide("Scatta per liberarti", danger: true) }
+    if land.brood.guarding > 0, let pool {
+      return direct("Difendi la schiusa · Resta nella pozza", Shore.pools[pool])
+    }
     if land.oxygen < 32 || (pool != nil && land.oxygen < 74) {
       if pool != nil { return ShoreGuide("Respira nella pozza") }
       if let water = nearest(Shore.pools) {
@@ -66,6 +69,17 @@ extension World {
       }
       return ShoreGuide(
         chargeLevel >= 1 ? "Rilascia per colpire" : "Carica · \(Int(chargeLevel * 100))%")
+    }
+    if land.settled && land.brood.finish == nil {
+      let n = land.brood.pools.count
+      if !land.brood.carrying {
+        return direct("Torna al nido · Prendi un uovo · \(n)/2", Shore.nest)
+      }
+      if let target = land.nextPool(from: pos) {
+        let side = n == 0 ? "nord" : "sud"
+        return direct("Dal nido a \(side) · \(n)/2 · \(Int(ceil(land.brood.moisture))) s",
+          Shore.pools[target], land.brood.moisture < 6)
+      }
     }
     if land.settled {
       if pool == 0 { return ShoreGuide("Il nido vive · Torna in mare o esplora") }

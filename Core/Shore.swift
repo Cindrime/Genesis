@@ -39,6 +39,7 @@ struct Shore: Codable {
   var windup: Float = 0
   var respite: Float = 0
   var roots: Float = 0
+  var clutch: Clutch?
   var settled: Bool { roots >= Self.rootTime }
 
   var title: String {
@@ -94,6 +95,7 @@ struct Shore: Codable {
       (0...20_000_000).contains(elapsed), (0...100_000_000).contains(fruits),
       hunts >= 0, done.kills >= 0, done.kills <= w.kills, hunts <= w.kills - done.kills,
       (0...Self.chargeTime).contains(windup), (0...5).contains(respite),
+      clutch?.valid(self, tick: w.tick) ?? true,
       (0...Self.rootTime).contains(roots), roots == 0 || (alphaDefeated && adaptation == 3),
       !molting || (w.onLand && adaptation > 0),
       !w.onLand || w.ocean.depth < 10,

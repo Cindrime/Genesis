@@ -12,7 +12,7 @@ struct Archive: Codable {
 
   static func restore(_ data: Data) -> World? {
     guard data.count < 2_000_000, let a = try? JSONDecoder().decode(Self.self, from: data),
-      (1...2).contains(a.version), a.world.isPlausible
+      (1...2).contains(a.version), a.world.isPlausible, a.world.trials?.valid(a.world) ?? true
     else { return nil }
     return a.world
   }
