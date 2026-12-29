@@ -17,6 +17,9 @@ final class ExodusTests: XCTestCase {
   func testNonHuntingAscentUsesSimulationAndSurvivesReload() throws {
     var w = specimen([.fin, .shell, .repair, .antenna])
     XCTAssertEqual(w.chapter, .growth)
+    XCTAssertEqual(World.pearlLabel(w.pearls), "1 perla")
+    XCTAssertEqual(World.pearlLabel(0), "0 perle")
+    XCTAssertEqual(World.pearlLabel(2), "2 perle")
     XCTAssertFalse(w.evolve(.veil))
     w.track(.fin)
     w.food = [.zero, .zero, .zero]
@@ -194,6 +197,8 @@ final class ExodusTests: XCTestCase {
 
     func testWinBySteeringFromAlphaThroughTwoSeparatePools() throws {
       var w = try settled()
+      XCTAssertEqual(w.menuPlace, "Riva delle due lune")
+      XCTAssertEqual(w.journalPlace, w.menuPlace)
       var saves = 0
       let start = w.tick
       for _ in 0..<3000 {
@@ -236,7 +241,10 @@ final class ExodusTests: XCTestCase {
       XCTAssertTrue(w.submerge())
       w = try XCTUnwrap(Archive.restore(Archive.pack(w)))
       XCTAssertEqual(w.chapter, .victory)
+      XCTAssertEqual(w.journalPlace, w.ocean.biome.name)
+      XCTAssertTrue(w.menuPlace.hasSuffix(" m"))
       XCTAssertTrue(w.emerge())
+      XCTAssertEqual(w.journalPlace, "Riva delle due lune")
       XCTAssertEqual(w.shore?.brood.finish, finish)
     }
 

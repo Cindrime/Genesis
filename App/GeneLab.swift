@@ -155,7 +155,7 @@ struct DiveJournal: View {
       VStack(alignment: .leading, spacing: 12) {
         Text("PAUSA").tracking(4).font(.caption.bold()).foregroundStyle(Color.tissue)
         Text(dna.title).font(.title3.bold()).lineLimit(1).minimumScaleFactor(0.57)
-        Text(w.ocean.biome.name).font(.subheadline).lineLimit(1).minimumScaleFactor(0.55)
+        Text(w.journalPlace).font(.subheadline).lineLimit(1).minimumScaleFactor(0.55)
         Spacer(minLength: 6)
         action("Riprendi", "play.fill", active: true) { game.start(fresh: false) }
         action("Fotocamera", "camera") { game.photo() }

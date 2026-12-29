@@ -30,7 +30,7 @@ struct Nursery: View {
           Label("Esci", systemImage: "chevron.left")
         }
         .accessibilityIdentifier("shop-exit")
-        Text(diving ? "Biomassa  \(game.world.mass)  ·  \(game.world.pearls) perle" : "Vivaio")
+        Text(diving ? "Biomassa  \(game.world.mass)  ·  \(World.pearlLabel(game.world.pearls))" : "Vivaio")
           .font(.headline).lineLimit(1).minimumScaleFactor(0.65)
         Spacer()
         if store.busy { ProgressView() }
@@ -112,7 +112,7 @@ struct Nursery: View {
         }
         Button("Annulla", role: .cancel) {}
       } message: {
-        Text("+\(choice.mass) massa · " + preview + " Restano \(max(0, game.world.pearls - World.dosePrice)) perle.")
+        Text("+\(choice.mass) massa · " + preview + " Saldo dopo lo scambio · \(World.pearlLabel(max(0, game.world.pearls - World.dosePrice))).")
       }
       .confirmationDialog(
         "Acquisto permanente",

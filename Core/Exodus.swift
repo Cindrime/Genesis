@@ -119,6 +119,13 @@ extension World {
     }
   }
 
+  var journalPlace: String { onLand ? "Riva delle due lune" : ocean.biome.name }
+  var menuPlace: String { onLand ? journalPlace : "\(Int(ocean.depth)) m" }
+
+  static func pearlLabel(_ amount: Int) -> String {
+    amount == 1 ? "1 perla" : "\(amount) perle"
+  }
+
   var missionLine: String {
     if !onLand && dormantShore != nil && chapter != .victory {
       return canEmerge ? "Premi Emergi per tornare alla riva" : "Risali nella Culla a meno di 10 m"

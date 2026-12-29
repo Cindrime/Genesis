@@ -156,7 +156,7 @@ struct CinematicMenu: View {
           .foregroundStyle(Color.tissue)
         HStack(spacing: 7) {
           Image(systemName: "rotate.3d")
-          Text("Generazione \(world.family?.generation ?? 1)  ·  \(Int(world.ocean.depth)) m")
+          Text("Generazione \(world.family?.generation ?? 1)  ·  \(world.menuPlace)")
         }.font(.caption.monospacedDigit())
       }
       .shadow(radius: 3)

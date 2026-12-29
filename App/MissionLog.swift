@@ -19,7 +19,7 @@ struct MissionLog: View {
         )
         .font(.caption.bold()).tracking(1.6).foregroundStyle(complete ? gold : Color.tissue)
         Spacer()
-        Label("\(w.pearls) perle", systemImage: "circle.hexagongrid.fill")
+        Label(World.pearlLabel(w.pearls), systemImage: "circle.hexagongrid.fill")
           .font(.caption.bold().monospacedDigit()).foregroundStyle(gold)
       }
       HStack(spacing: 4) {
