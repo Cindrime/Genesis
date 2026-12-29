@@ -146,6 +146,38 @@ final class ExodusTests: XCTestCase {
     XCTAssertNotNil(try Archive.restore(Archive.pack(heir)))
   }
 
+  func testGoalDyesAreLocalNotForSaleAndRequireProof() throws {
+    var w = specimen([.fin, .shell, .repair, .veil])
+    var book = CollectionBook()
+    book.wear(.orchid)
+    XCTAssertNil(book.equipped)
+    for c in Culture.allCases { XCTAssertNotNil(w.firstDose(c, owned: [c])) }
+    book.observe(w)
+    XCTAssertTrue(book.colors.isEmpty)
+    w.abyss = Abyss()
+    for t in Titan.allCases { w.abyss?.recordEncounter(t) }
+    book.observe(w)
+    XCTAssertTrue(book.colors.isEmpty)
+    for t in Titan.allCases { w.abyss?.award(t) }
+    book.observe(w)
+    XCTAssertEqual(book.colors, [.comet])
+    w.kills = 5
+    for g: Gene in [.volt, .thorn, .antenna, .tendril] { XCTAssertTrue(w.evolve(g)) }
+    for g in Gene.allCases {
+      for _ in 0..<g.quota { w.practice(g, recovered: 1) }
+    }
+    let before = try Archive.pack(w)
+    book.observe(w)
+    book.observe(w)
+    XCTAssertEqual(book.colors, [.comet, .orchid])
+    book.wear(.orchid)
+    XCTAssertEqual(try Archive.pack(w), before)
+    let saved = try JSONEncoder().encode(book)
+    XCTAssertEqual(CollectionBook(data: saved), book)
+    XCTAssertEqual(CollectionBook(data: Data(saved.dropLast())), CollectionBook())
+    XCTAssertEqual(Set(Dye.allCases.map(\.color)).count, 3)
+  }
+
   #if DEBUG
     private func settled() throws -> World {
       var w = try Pilot.sample()
@@ -181,6 +213,15 @@ final class ExodusTests: XCTestCase {
       )
       XCTAssertEqual(w.chapter, .victory)
       XCTAssertEqual(saves, 2)
+      var book = CollectionBook()
+      book.observe(w)
+      XCTAssertTrue(book.colors.contains(.sunrise))
+      book.wear(.sunrise)
+      let best = book.bestTime
+      XCTAssertEqual(best, w.tick / 60)
+      book.observe(World(seed: 9))
+      XCTAssertEqual(book.bestTime, best)
+      XCTAssertEqual(CollectionBook(data: try JSONEncoder().encode(book)), book)
       let finish = try XCTUnwrap(w.shore?.brood.finish)
       XCTAssertEqual(finish, w.tick)
       XCTAssertEqual(Set(w.shore!.brood.pools).count, 2)

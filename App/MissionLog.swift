@@ -40,6 +40,8 @@ struct MissionLog: View {
           systemImage: "laurel.leading"
         )
         .foregroundStyle(gold).font(.subheadline.bold())
+        Text("Hai guadagnato la tinta Alba. Indossala da Menu › Shop › Trofei.")
+          .font(.footnote).foregroundStyle(Color.tissue)
       } else {
         Label(w.missionLine, systemImage: "location.north.circle.fill")
           .font(.footnote.weight(.medium)).foregroundStyle(Color.tissue)

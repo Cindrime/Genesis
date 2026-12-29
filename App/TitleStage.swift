@@ -18,7 +18,8 @@ import UIKit
 
   func draw(_ ocean: OceanRenderer, _ world: World, _ dt: Float, _ batch: PoseBatch, high: Bool) throws {
     let hero = world.player
-    let pigment = world.imprint?.pigment ?? world.history.first?.pigment ?? ocean.colors[0]
+    let base = world.imprint?.pigment ?? world.history.first?.pigment ?? ocean.colors[0]
+    let pigment = ocean.dye?.color ?? base
     let reduced = UIAccessibility.isReduceMotionEnabled
     if !reduced { phase += max(0, dt) }
     if veil == nil {

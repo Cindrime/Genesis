@@ -129,6 +129,8 @@ final class OceanRenderer {
   let root = AnchorEntity(world: .zero)
   private weak var pendingView: ARView?
   var aurora = false
+  var dye: Dye?
+  private var previousDye: Dye?
   private var previousAurora = false
   private var skinMaterials: [V3: CustomMaterial] = [:]
   private func skinMaterial(_ pigment: V3) throws -> CustomMaterial {
@@ -464,9 +466,10 @@ final class OceanRenderer {
       let stage = world.amphibianStage(index: i)
       let anatomyChanged = skins[i]?.amphibianStage != stage
         || (stage != nil && skins[i]?.landRole != a.kind)
-      let rebuild = anatomyChanged || (i == 0 && aurora != previousAurora) || skins[i]?.dna != a.dna || skins[i]?.detailed != detailed || skins[i]?.imprint != imprint || skins[i]?.province != a.province
+      let rebuild = anatomyChanged || (i == 0 && (aurora != previousAurora || dye != previousDye)) || skins[i]?.dna != a.dna || skins[i]?.detailed != detailed || skins[i]?.imprint != imprint || skins[i]?.province != a.province
       if rebuild {
-        let pigment = imprint?.pigment ?? a.province?.pigment ?? colors[a.kind.rawValue]
+        let base = imprint?.pigment ?? a.province?.pigment ?? colors[a.kind.rawValue]
+        let pigment = i == 0 ? (dye?.color ?? base) : base
         var material = try skinMaterial(pigment)
         if i == 0 && aurora { material.custom.value = SIMD4(pigment, 1) }
         let skin = try Skin(a.dna, detailed, material, imprint, stage: stage, role: a.kind)
@@ -476,7 +479,10 @@ final class OceanRenderer {
           skin.model.addChild(shadow)
           skin.soleShadow = shadow
         }
-        if i == 0 { previousAurora = aurora }
+        if i == 0 {
+          previousAurora = aurora
+          previousDye = dye
+        }
         // Install the new topology before detaching its predecessor.
         skin.province = a.province
         root.addChild(skin.model)

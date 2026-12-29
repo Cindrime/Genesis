@@ -8,6 +8,27 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
 @MainActor final class Game: NSObject, ObservableObject {
   let store = NurseryStore()
   @Published var nursery = false
+  @Published private(set) var collection = CollectionBook(
+    data: UserDefaults.standard.data(forKey: "exodus.collection"))
+  @Published var previewDye: Dye?
+  private func keep(_ book: CollectionBook) {
+    guard collection != book, let data = try? JSONEncoder().encode(book) else { return }
+    UserDefaults.standard.set(data, forKey: "exodus.collection")
+    collection = book
+  }
+  private func recordGoals(_ run: World) {
+    var book = collection
+    book.observe(run)
+    keep(book)
+  }
+  func wear(_ dye: Dye?) {
+    guard screen == .menu, nursery else { return }
+    var book = collection
+    book.wear(dye)
+    keep(book)
+    if book.equipped != nil { store.equipped = false }
+    previewDye = nil
+  }
   var world = World(seed: 2026)
   func follow(_ gene: Gene?) {
     guard screen == .pause, loadFailure == nil else { return }
@@ -199,6 +220,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
       world = run
       error = "Partita recuperata dalla copia di sicurezza."
     }
+    recordGoals(world)
     saved = true
     mutation = world.player.dna.lastTrait?.family ?? world.history.last
     world.cancelCharge()
@@ -256,6 +278,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
   private func write(_ run: World, fresh: Bool) -> Bool {
     do {
       let mirrored = try slot.save(run, fresh: fresh)
+      recordGoals(run)
       saved = !run.dead || run.closedNest
       loadFailure = nil
       acknowledge(mirrored)
@@ -424,6 +447,7 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
         let wasAlive = !world.dead
         let previousFinish = world.homecoming
         let rooted = world.shore?.settled == true
+        let pacts = world.trophies.count
         let colonies = world.shore?.clutch?.pools.count ?? 0
         let cues = world.step(input)
         if !cues.isEmpty {
@@ -434,7 +458,8 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
         }
         if (wasAlive && world.dead) || (previousFinish == nil && world.homecoming != nil)
           || (!rooted && world.shore?.settled == true)
-          || world.trials?.completedAt == world.tick
+          || world.trophies.count > pacts
+          || (wasAlive && world.trials?.completedAt == world.tick)
           || (world.shore?.clutch?.pools.count ?? 0) > colonies { save() }
         input.dash = false
         accumulator -= 1 / 60
@@ -477,7 +502,8 @@ enum Screen { case menu, swim, pause, genes, molt, lost, photo, lineage, family 
       }
     #else
     do {
-      renderer?.aurora = store.glow
+      renderer?.aurora = store.glow && previewDye == nil
+      renderer?.dye = previewDye ?? (store.glow ? nil : collection.equipped)
       if screen == .family {
         renderer?.familyDepth = familyDepth
         renderer?.eggIndex = eggIndex

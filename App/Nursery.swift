@@ -9,6 +9,7 @@ struct Nursery: View {
   @State private var choice = Culture.amber
   @State private var trial: Incubator?
   @State private var aurora = false
+  @State private var colors = false
   @State private var harvest = ""
   @State private var recovered = ""
   @State private var confirm: String?
@@ -42,9 +43,11 @@ struct Nursery: View {
         puzzle(trial)
       } else {
         HStack(spacing: 18) {
-          VStack(alignment: .leading, spacing: 6) {
+          VStack(alignment: .leading, spacing: 2) {
             ForEach(Culture.allCases, id: \.self) { c in
               Button {
+                colors = false
+                game.previewDye = nil
                 choice = c
                 aurora = false
                 store.preview = false
@@ -53,38 +56,51 @@ struct Nursery: View {
               } label: {
                 Label(c.name, systemImage: ["sun.max.fill", "bolt.fill", "heart.fill"][c.rawValue])
                   .frame(width: 118, alignment: .leading)
-              }.buttonStyle(Glass(active: !aurora && c == choice))
+              }.buttonStyle(Glass(active: !colors && !aurora && c == choice))
                 .accessibilityIdentifier("culture-\(c.rawValue)")
             }
             if !diving {
               Button {
+                colors = false
+                game.previewDye = nil
                 aurora = true
                 store.preview = true
               } label: {
                 Label("Aurora", systemImage: "wand.and.stars").frame(
                   width: 118, alignment: .leading)
               }.buttonStyle(Glass(active: aurora)).accessibilityIdentifier("aurora")
+              Button {
+                colors = true
+                aurora = false
+                store.preview = false
+                game.previewDye = game.collection.equipped ?? .sunrise
+              } label: {
+                Label("Trofei", systemImage: "trophy.fill").frame(width: 118, alignment: .leading)
+              }.buttonStyle(Glass(active: colors)).accessibilityIdentifier("trophies")
             }
           }
           ScrollView {
             VStack(alignment: .leading, spacing: 8) {
-              if aurora { mantle } else { crop }
-              if !store.message(for: sku).isEmpty {
+              if colors { TrophyRack(game: game) } else if aurora { mantle } else { crop }
+              if !colors && !store.message(for: sku).isEmpty {
                 Text(store.message(for: sku)).font(.footnote).foregroundStyle(Color.tissue)
               }
             }.frame(maxWidth: .infinity, alignment: .leading).padding(14)
-          }.lagoonPanel().id(sku)
-          if !diving && aurora { Spacer().frame(width: 200) }
+          }.lagoonPanel().id(colors ? "trophies" : sku)
+          if !diving && (aurora || colors) { Spacer().frame(width: 174) }
         }
       }
     }.padding(.horizontal, 15).padding(.vertical, 8)
       .background(
         LinearGradient(
-          colors: [.lagoonInk, aurora ? .clear : .lagoonInk.opacity(0.82)],
+          colors: [.lagoonInk, (aurora || colors) ? .clear : .lagoonInk.opacity(0.82)],
           startPoint: .leading, endPoint: .trailing
         ).ignoresSafeArea()
       )
-      .onDisappear { store.preview = false }
+      .onDisappear {
+        store.preview = false
+        game.previewDye = nil
+      }
       .task { await store.load() }
       .confirmationDialog("Usa 2 perle", isPresented: $exchange, titleVisibility: .visible) {
         Button("Assimila " + choice.name) {
@@ -140,6 +156,7 @@ struct Nursery: View {
       offer
       if store.unlocked.contains(sku) {
         Button(store.equipped ? "Rimuovi" : "Indossa") {
+          if !store.equipped { game.wear(nil) }
           store.equipped.toggle()
           store.preview = store.equipped
         }
@@ -331,5 +348,43 @@ private struct CultureArt: View {
         }
       }
     }.accessibilityHidden(true)
+  }
+}
+
+private struct TrophyRack: View {
+  @ObservedObject var game: Game
+  private var book: CollectionBook { game.collection }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      Text("Trofei della stirpe").font(.title3.bold())
+      Text("Tinte gratuite, custodite su questo dispositivo. Tocca una tinta per provarla.")
+        .font(.caption).fixedSize(horizontal: false, vertical: true)
+      if let best = book.bestTime {
+        Label("Esodo · record di vita \(best) s", systemImage: "stopwatch")
+          .font(.footnote.bold()).foregroundStyle(Color.tissue)
+      }
+      ForEach(Dye.allCases, id: \.self) { dye in
+        let owned = book.colors.contains(dye)
+        let selected = game.previewDye == dye
+        let worn = book.equipped == dye
+        Button { game.previewDye = dye } label: {
+          HStack {
+            Circle().fill(Color(red: Double(dye.color.x), green: Double(dye.color.y), blue: Double(dye.color.z)))
+              .frame(width: 15, height: 15)
+            Text(dye.name)
+            Spacer()
+            Image(systemName: worn ? "checkmark.seal.fill" : owned ? "eye.fill" : "lock")
+          }
+        }.buttonStyle(Glass(active: selected)).accessibilityIdentifier("dye-\(dye.rawValue)")
+        if selected {
+          Text(dye.goal).font(.caption).fixedSize(horizontal: false, vertical: true)
+          if owned {
+            Button(worn ? "Togli tinta" : "Applica tinta") { game.wear(worn ? nil : dye) }
+              .accessibilityIdentifier("wear-dye")
+          }
+        }
+      }
+    }
   }
 }
